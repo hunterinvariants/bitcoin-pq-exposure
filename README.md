@@ -57,6 +57,12 @@ let report = scan(&ScanRequest { scripts: vec![script], declarations: vec![] }, 
 println!("{}", serde_json::to_string_pretty(&report).unwrap());
 ```
 
+The same program is in `examples/scan_one.rs`:
+
+```bash
+cargo run --example scan_one
+```
+
 `MemorySource::add_spend` takes the raw spending transaction. The scan accepts
 a reveal only if the input carries bytes that hash to the commitment in the
 scriptPubKey, so a source cannot make it report a reveal that is not in the
