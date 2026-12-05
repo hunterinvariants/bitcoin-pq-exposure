@@ -1,7 +1,33 @@
 //! Classifies Bitcoin outputs by how far their public keys are exposed to an
 //! attacker with a quantum computer, following `spec/exposure-taxonomy.md`.
+//!
+//! The crate implements detection level 1 of that spec. It has no network
+//! code: chain data reaches it through [`source::ChainSource`], and the only
+//! implementation shipped here is the in-memory one the test vectors use.
+//!
+//! ```
+//! use pq_exposure::source::{AsOf, MemorySource};
+//! use pq_exposure::{scan, ScanRequest};
+//!
+//! let source = MemorySource::new(AsOf { height: 978700, block_hash: String::new() });
+//! // a P2TR scriptPubKey: the output key is in the script, so it is exposed at rest
+//! let p2tr = hex::decode("5120a37c3903c8d0db6512e2b40b0dffa05e5a3ab73603ce8c9c4b7771e5412328f9").unwrap();
+//! let report = scan(&ScanRequest { scripts: vec![p2tr], declarations: vec![] }, &source).unwrap();
+//! assert_eq!(report.key_groups[0].exposure.class.as_str(), "at_rest_by_type");
+//! ```
+//!
+//! Not implemented: `MEMPOOL_REVEAL` (no source with a mempool exists yet),
+//! `BARE_OTHER_KEY` (such scripts are reported as `unknown`, which is never
+//! shown as safe), descriptors, migration options and the plan.
 
 pub mod reveal;
 pub mod script;
 pub mod source;
 pub mod taxonomy;
+
+mod scan;
+
+pub use scan::{
+    scan, Attributes, Backend, ClassTotals, Declaration, DeclarationEcho, Evidence, EvidenceKind, Exposure,
+    KeyGroup, OutputEntry, Report, ScanError, ScanRequest, Summary, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
+};

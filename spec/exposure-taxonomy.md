@@ -10,7 +10,9 @@
 This document defines how a scanner classifies Bitcoin outputs by how far their
 public keys are exposed to an attacker with a quantum computer, which codes it
 uses to explain each classification, and how a migration plan is ordered. The
-classification can be reviewed and tested on its own, without a scanner.
+classification can be reviewed and tested on its own, without a scanner. The
+Rust crate in this repository implements detection level 1 of sections 3 to 8;
+it does not implement the registry or the plan (sections 9 and 10).
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -442,7 +444,9 @@ evidence for history reasons.
 
 Not yet covered by a vector: `BARE_OTHER_KEY`, `MEMPOOL_REVEAL`,
 `UNPARSED_SCRIPT`, the declared codes other than `XPUB_SHARED`, and anything
-that needs more than one script in the scan set (rules G2 to G4 and C6).
+that needs more than one script in the scan set (rules G2 to G4 and C6). The
+reference implementation tests those rules by combining vectors, in
+`tests/groups.rs`.
 
 ### What the checker establishes
 
