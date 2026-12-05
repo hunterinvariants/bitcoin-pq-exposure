@@ -15,6 +15,7 @@ serde = { version = "1", features = ["derive"] }
 # need Rust 1.83, above the rust-version of this crate.
 ureq = { version = "2", optional = true, default-features = false, features = ["tls"] }
 serde_json = { version = "1", optional = true }
+clap = { version = "4.5", optional = true, features = ["derive"] }
 
 [dev-dependencies]
 serde_json = "1"
@@ -22,3 +23,9 @@ serde_json = "1"
 [features]
 default = []
 esplora = ["dep:ureq", "dep:serde_json"]
+cli = ["esplora", "dep:clap"]
+
+[[bin]]
+name = "pq-exposure"
+path = "src/bin/pq-exposure.rs"
+required-features = ["cli"]

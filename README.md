@@ -14,20 +14,21 @@ no keys and signs nothing.
   evidence transactions are in `spec/test-vectors/fixtures/`.
 - [`src/`](src/): a Rust library that implements detection level 1 of the
   spec: script parsing, reveal detection, key groups, classes, reasons, flags
-  and scenario outcomes.
+  and scenario outcomes. The `esplora` feature reads an Esplora server, and
+  the `cli` feature is the `pq-exposure scan` command.
 - [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
   in the vector file is backed by chain data. Python 3, standard library only.
 
 ## What is not here yet
 
-- A network backend. The library reads the chain through the `ChainSource`
-  trait; the only implementation is the in-memory one the tests use. There is
-  no Esplora, Electrum or node client.
-- A command-line tool, and address or descriptor input. The library takes
-  scriptPubKeys.
+- Declarations in the command-line tool. The library accepts them; the CLI
+  does not.
+- Descriptors and extended public keys. The tool takes addresses and raw
+  scripts.
+- `MEMPOOL_REVEAL`. Only confirmed history is read.
+- `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
+  reported as `unknown`, never as safe.
 - Migration options, the cost model and the plan (spec sections 9 and 10).
-- `MEMPOOL_REVEAL` and `BARE_OTHER_KEY`. A bare script that is neither P2PK
-  nor multisig is reported as `unknown`, never as safe.
 - Detection level 2 (a chain-wide index of revealed keys).
 
 ## Run the tests
@@ -42,6 +43,42 @@ The tests run offline. `tests/vectors.rs` scans every vector on its own and
 compares the result with the vector file. `tests/groups.rs` covers what needs
 more than one script: sibling scripts, keys seen in other outputs and inputs,
 declarations, the as-of block and input order.
+
+## Scan addresses
+
+```bash
+cargo run --features cli -- scan --esplora https://blockstream.info/api bc1q...
+```
+
+An item is a mainnet address, or `script:` and the scriptPubKey in hex.
+`--input FILE` reads one item per line, and `--input -` reads standard input.
+Blank lines and lines starting with `#` are skipped. `--delay-ms` is the pause
+before each request (500 by default) and `--max-pages` is how many history
+pages to read before stopping (40 by default).
+
+There is no default server. A request to someone else's backend tells that
+server which addresses belong together.
+
+Limits of this backend:
+
+- Public servers refuse to list the unspent outputs of a script that has more
+  than a few hundred of them. The scan then stops and prints the script and
+  the server's message. It does not guess.
+- The server lists unspent outputs at its own tip and leaves out outputs that
+  an unconfirmed transaction is spending. Such an output is missing from the
+  report although it was unspent at the as-of block. If a block arrived during
+  the scan, the tool says so on standard error.
+- The evidence for a spent script is the earliest spend on the newest history
+  page that has one. `exposed_since_height` can therefore be later than the
+  first reveal. The class does not depend on it.
+
+The Esplora client is behind the `esplora` feature. `cargo test` without
+features does not build it. `cargo test --all-features` does, still without
+contacting a server. To scan the vector scripts on a real server:
+
+```bash
+PQ_ESPLORA_URL=https://blockstream.info/api cargo test --all-features --test live_esplora -- --ignored --nocapture
+```
 
 ## Use the library
 

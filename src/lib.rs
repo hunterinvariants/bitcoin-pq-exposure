@@ -17,9 +17,9 @@
 //! assert_eq!(report.key_groups[0].exposure.class.as_str(), "at_rest_by_type");
 //! ```
 //!
-//! Not implemented: `MEMPOOL_REVEAL` (no source with a mempool exists yet),
-//! `BARE_OTHER_KEY` (such scripts are reported as `unknown`, which is never
-//! shown as safe), descriptors, migration options and the plan.
+//! Not implemented: `MEMPOOL_REVEAL` (confirmed history only), `BARE_OTHER_KEY`
+//! (such scripts are reported as `unknown`, which is never shown as safe),
+//! descriptors, declarations on the command line, migration options and the plan.
 
 #[cfg(feature = "esplora")]
 pub mod esplora;
