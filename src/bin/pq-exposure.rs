@@ -1,5 +1,7 @@
 //! Scan Bitcoin addresses or raw scripts and print an exposure report.
 
+#![forbid(unsafe_code)]
+
 use clap::{Parser, Subcommand};
 use pq_exposure::esplora::{EsploraSource, UreqClient};
 use pq_exposure::input::{parse_item, parse_lines};

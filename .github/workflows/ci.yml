@@ -27,6 +27,14 @@ jobs:
       # change that did not touch them.
       - name: Toolchain
         run: rustup toolchain install 1.97.0 --profile minimal --component clippy && rustup default 1.97.0
+      # The tool reads public chain data. Keys and signatures belong in the
+      # tests, never in src/.
+      - name: No signing code in the tool
+        run: |
+          if grep -rnE 'Xpriv|SecretKey|Keypair|sign_ecdsa|sign_schnorr|\.sign\(' src; then
+            echo "::error::src/ must not hold private keys or sign"
+            exit 1
+          fi
       - name: Clippy, all features
         run: cargo clippy --locked --all-features --all-targets -- -D warnings
       - name: Clippy, no features and each feature alone

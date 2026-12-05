@@ -21,6 +21,8 @@
 //! (such scripts are reported as `unknown`, which is never shown as safe),
 //! descriptors, declarations on the command line, migration options and the plan.
 
+#![forbid(unsafe_code)]
+
 #[cfg(feature = "esplora")]
 pub mod esplora;
 pub mod input;

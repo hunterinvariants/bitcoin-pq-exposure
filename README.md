@@ -1,5 +1,15 @@
 # Post-quantum exposure scanner
 
+[![CI](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml?query=branch%3Amain)
+[![Test vectors: 19 mainnet outputs](https://img.shields.io/badge/test%20vectors-19%20mainnet%20outputs-brightgreen)](#check-the-vector-file)
+[![Unsafe code: forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen)](src/lib.rs)
+[![Rust 1.82 or newer](https://img.shields.io/badge/rust-1.82%2B-blue)](#run-the-tests)
+
+[![Private keys: never needed](https://img.shields.io/badge/private%20keys-never%20needed-brightgreen)](SECURITY.md)
+[![Network: only the server you name](https://img.shields.io/badge/network-only%20the%20server%20you%20name-brightgreen)](#scan-addresses)
+[![Spec: exposure taxonomy 0.1.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.1.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
+[![License: MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue)](#license)
+
 Classifies Bitcoin outputs by how far their public keys are exposed to an
 attacker with a quantum computer. It reads public chain data only: it creates
 no keys and signs nothing.
