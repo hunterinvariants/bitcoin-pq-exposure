@@ -1,0 +1,160 @@
+//! Where chain data comes from.
+//!
+//! The classifier reads the chain only through [`ChainSource`]. This crate
+//! ships one implementation, [`MemorySource`], which holds whatever it is
+//! given and is what the test vectors run against. Network backends
+//! (Electrum, Esplora, a node) implement the same trait.
+
+use crate::reveal::input_items;
+use bitcoin::{consensus, Transaction};
+use serde::Serialize;
+use std::collections::BTreeMap;
+use std::fmt;
+
+/// The block at which the chain state is read.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AsOf {
+    pub height: u32,
+    pub block_hash: String,
+}
+
+/// An input that spent an output of some script.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Spend {
+    pub txid: String,
+    pub vin: u32,
+    pub height: u32,
+    /// scriptSig pushes and witness elements of the input.
+    pub items: Vec<Vec<u8>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Utxo {
+    pub txid: String,
+    pub vout: u32,
+    pub value_sat: u64,
+    pub height: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutputRef {
+    pub txid: String,
+    pub vout: u32,
+    pub height: u32,
+}
+
+/// What the chain holds for one scriptPubKey, at or before the as-of block.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ScriptHistory {
+    /// Inputs that spent an output with exactly this scriptPubKey. A source
+    /// may return only some of them, but at least one if any exists.
+    pub spends: Vec<Spend>,
+    /// All outputs with this scriptPubKey that are unspent at the as-of block.
+    pub utxos: Vec<Utxo>,
+    /// Some output with this scriptPubKey, spent or not. `None` if the script
+    /// has never appeared on chain.
+    pub first_output: Option<OutputRef>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SourceError {
+    Decode(String),
+    NoSuchInput { txid: String, vin: u32 },
+    Backend(String),
+}
+
+impl fmt::Display for SourceError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Decode(e) => write!(f, "cannot decode transaction: {e}"),
+            Self::NoSuchInput { txid, vin } => write!(f, "transaction {txid} has no input {vin}"),
+            Self::Backend(e) => write!(f, "backend error: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for SourceError {}
+
+pub trait ChainSource {
+    /// Short name for the report, for example `memory` or `esplora`.
+    fn kind(&self) -> &'static str;
+    fn as_of(&self) -> &AsOf;
+    /// Must not return anything confirmed above the as-of height.
+    fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError>;
+}
+
+/// Builds a [`Spend`] from a raw transaction. The txid is computed from the
+/// bytes, so a caller can check it against the txid it asked for.
+pub fn spend_from_tx(raw_tx: &[u8], vin: u32, height: u32) -> Result<Spend, SourceError> {
+    let tx: Transaction = consensus::deserialize(raw_tx).map_err(|e| SourceError::Decode(e.to_string()))?;
+    let txid = tx.compute_txid().to_string();
+    let input = tx.input.get(vin as usize).ok_or_else(|| SourceError::NoSuchInput { txid: txid.clone(), vin })?;
+    let witness: Vec<Vec<u8>> = input.witness.iter().map(<[u8]>::to_vec).collect();
+    Ok(Spend { txid, vin, height, items: input_items(input.script_sig.as_bytes(), &witness) })
+}
+
+/// An in-memory chain source. Entries above the as-of height are ignored.
+#[derive(Debug, Clone)]
+pub struct MemorySource {
+    as_of: AsOf,
+    scripts: BTreeMap<Vec<u8>, ScriptHistory>,
+}
+
+impl MemorySource {
+    pub fn new(as_of: AsOf) -> Self {
+        Self { as_of, scripts: BTreeMap::new() }
+    }
+
+    fn note_output(&mut self, script_pubkey: &[u8], output: OutputRef) {
+        let first = &mut self.scripts.entry(script_pubkey.to_vec()).or_default().first_output;
+        let earlier = |a: &OutputRef, b: &OutputRef| (a.height, &a.txid, a.vout) < (b.height, &b.txid, b.vout);
+        if first.as_ref().is_none_or(|current| earlier(&output, current)) {
+            *first = Some(output);
+        }
+    }
+
+    /// An output that is unspent at the as-of block.
+    pub fn add_utxo(&mut self, script_pubkey: &[u8], utxo: Utxo) {
+        if utxo.height > self.as_of.height {
+            return;
+        }
+        self.note_output(script_pubkey, OutputRef { txid: utxo.txid.clone(), vout: utxo.vout, height: utxo.height });
+        let utxos = &mut self.scripts.entry(script_pubkey.to_vec()).or_default().utxos;
+        if !utxos.contains(&utxo) {
+            utxos.push(utxo);
+        }
+    }
+
+    /// An output that appeared on chain at or before the as-of block and is
+    /// not in the UTXO set: spent since, or never spendable.
+    pub fn add_output(&mut self, script_pubkey: &[u8], output: OutputRef) {
+        if output.height <= self.as_of.height {
+            self.note_output(script_pubkey, output);
+        }
+    }
+
+    /// Records that input `vin` of `raw_tx`, confirmed at `height`, spent an
+    /// output with this scriptPubKey. Returns the txid computed from the bytes.
+    pub fn add_spend(&mut self, script_pubkey: &[u8], raw_tx: &[u8], vin: u32, height: u32) -> Result<String, SourceError> {
+        let spend = spend_from_tx(raw_tx, vin, height)?;
+        let txid = spend.txid.clone();
+        if height <= self.as_of.height {
+            self.scripts.entry(script_pubkey.to_vec()).or_default().spends.push(spend);
+        }
+        Ok(txid)
+    }
+}
+
+impl ChainSource for MemorySource {
+    fn kind(&self) -> &'static str {
+        "memory"
+    }
+
+    fn as_of(&self) -> &AsOf {
+        &self.as_of
+    }
+
+    fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError> {
+        Ok(self.scripts.get(script_pubkey).cloned().unwrap_or_default())
+    }
+}
