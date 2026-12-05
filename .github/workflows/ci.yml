@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Lints and tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A fixed version, so that the lints of a new release cannot fail a
+      # change that did not touch them.
+      - name: Toolchain
+        run: rustup toolchain install 1.97.0 --profile minimal --component clippy && rustup default 1.97.0
+      - name: Clippy, all features
+        run: cargo clippy --locked --all-features --all-targets -- -D warnings
+      - name: Clippy, no features and each feature alone
+        run: |
+          features=$(cargo metadata --locked --no-deps --format-version 1 | jq -r '.packages[0].features | keys[] | select(. != "default")')
+          cargo clippy --locked --no-default-features --all-targets -- -D warnings
+          for feature in $features; do
+            cargo clippy --locked --no-default-features --features "$feature" --all-targets -- -D warnings
+          done
+      - name: Tests, all features
+        run: cargo test --locked --all-features
+      - name: Tests, no features
+        run: cargo test --locked --no-default-features
+      - name: Test vectors, offline checks
+        run: python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
+
+  msrv:
+    name: Tests on Rust 1.82
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup toolchain install 1.82.0 --profile minimal && rustup default 1.82.0
+      - name: Tests, all features
+        run: cargo test --locked --all-features
