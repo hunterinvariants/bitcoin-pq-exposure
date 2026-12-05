@@ -1,0 +1,491 @@
+# Exposure taxonomy, reason codes and test vectors
+
+| | |
+|---|---|
+| Spec version | 0.1.0 (draft) |
+| Scenario set | 2026-12 |
+| Date | 2026-12-05 |
+| Test vectors | [`test-vectors/v0.1.json`](test-vectors/v0.1.json), checked by [`tools/check_vectors.py`](../tools/check_vectors.py) |
+
+This document defines how a scanner classifies Bitcoin outputs by how far their
+public keys are exposed to an attacker with a quantum computer, which codes it
+uses to explain each classification, and how a migration plan is ordered. The
+classification can be reviewed and tested on its own, without a scanner.
+
+The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+## 1. Scope
+
+In scope: exposure classes, reason codes, flags, scenario outcomes, the
+migration-target registry, planning rules, the report fields that carry them,
+and test vectors.
+
+Out of scope: key generation, signing, transaction construction, and any
+estimate of when a cryptographically relevant quantum computer (CRQC) will
+exist. The spec says what an attacker with a stated capability could do. It
+does not say how likely that attacker is.
+
+**Exposed does not mean at risk today.** Every class and scenario below
+describes a precondition for an attack, not an attack that is known to be
+possible now. Reports MUST keep the two apart in their wording.
+
+## 2. Terms
+
+**Public key.** A byte string that is a valid SEC1 encoding of a secp256k1
+point (33 bytes with prefix `02`/`03`, 65 bytes with prefix `04`, `06` or
+`07`), or a 32-byte x-only key with a valid x coordinate. A push of the right
+length that is not a valid point is data, not a key.
+
+**Revealed.** A key or script is revealed once its bytes are visible to the
+attacker: in a scriptPubKey, in a scriptSig, in a witness, or through an
+off-chain channel.
+
+**Long exposure attack / short exposure attack.** As defined in BIP-360. A long
+exposure attack works on keys that stay revealed for longer than a spending
+transaction needs to confirm. A short exposure attack must recover the key
+while the spending transaction is still unconfirmed, so it needs a faster
+machine.
+
+**Scan set.** The scriptPubKeys the user asks about, given directly or derived
+from descriptors.
+
+**As-of block.** The block (height and hash) at which the chain state is read.
+All classifications are statements about that block.
+
+**Declaration.** A statement by the user about exposure that cannot be seen on
+chain (section 5.3).
+
+## 3. Unit of classification: the key group
+
+Exposure is a property of key material, not of an output. Two outputs locked by
+the same key are exposed together, whatever their address format. The scanner
+therefore classifies **key groups** and assigns every output to exactly one.
+
+A key group is a set of scriptPubKeys from the scan set, joined by these rules:
+
+- **G1.** Identical scriptPubKeys are in the same group.
+- **G2.** Single-key scripts that commit to the same 20-byte key hash `h` are in
+  the same group: P2PKH(`h`), P2WPKH(`h`) and P2SH-P2WPKH(`h`), the last being
+  the P2SH script of redeem script `0014 h`.
+- **G3.** Every public key the scanner learns (from a scriptPubKey, a revealed
+  script, an input, or a descriptor) MUST be expanded into the single-key
+  scripts it can lock and matched against the scan set: P2PK with the
+  compressed and with the uncompressed encoding, and the three G2 scripts for
+  the hash of each encoding. P2WPKH and P2SH-P2WPKH over the hash of an
+  uncompressed key are non-standard to spend but valid under current
+  consensus, so they are included. Matches join the group. Expanding to the
+  BIP-86 P2TR script of the key is OPTIONAL.
+- **G4.** A multi-key script is its own group. Its keys are learned keys for
+  G3.
+
+The group id is `kg_` followed by the first 16 hex characters of the SHA-256 of
+the lexicographically smallest scriptPubKey in the group.
+
+When the scan set comes from descriptors, the scanner also records the
+**account** (the xpub or descriptor) each group was derived from. A declaration
+made for an account applies to all of its groups. This is why no separate rule
+is needed for "xpub plus one broken child key": once an xpub is known to an
+attacker, every unhardened child public key is known to them, so every group of
+that account is already exposed at rest. The fact that one recovered child
+private key then yields all the others lowers the attacker's cost. It does not
+change the class.
+
+## 4. Exposure classes
+
+| Class | Meaning | Seen by |
+|---|---|---|
+| `at_rest_by_type` | The key is in the scriptPubKey itself. | everyone |
+| `at_rest_by_history` | The key, or the script containing it, has appeared on chain. | everyone |
+| `at_rest_declared` | The key is known off chain, according to the user. | whoever received it |
+| `spend_only` | A hash hides the key. No reveal was found and none was declared. | nobody, until it is spent |
+| `not_applicable` | No elliptic-curve key controls the output. | n/a |
+| `unknown` | The scanner cannot analyse the script. | n/a |
+
+Rules:
+
+- **C1.** The scanner collects every reason code (section 5) that applies to a
+  group. The class is the first class in the table order above that has at
+  least one of those reasons.
+- **C2.** `HASHED_NEVER_SHOWN` is emitted only when no `at_rest_*` reason
+  applies.
+- **C3.** Exposure is monotone. A group that is `at_rest_*` at one block is
+  `at_rest_*` at every later block. Moving funds to a new key creates a new
+  group. It does not un-reveal the old key.
+- **C4.** `spend_only` means "no evidence found at this detection level"
+  (section 7). It is never a proof that the key is unknown to everyone.
+- **C5.** `unknown` MUST NOT be reported or summarised as safe.
+- **C6.** A reason from section 5.1 counts for a group only if the script it
+  comes from has appeared in an output at or before the as-of block. A script
+  that exists only in the scan set has published nothing: the P2PK form of a
+  `combo()` descriptor that was never paid to does not expose the P2WPKH
+  outputs of the same key. If no script of the group has ever appeared on
+  chain, the group is classified from all of its scripts as they stand. History
+  reasons and declarations are not restricted by this rule.
+
+For a multi-key script the report also carries `keys_required` and
+`keys_total`. A revealed 3-of-5 script is at rest; the attacker needs three of
+the five keys. For P2TR `keys_required` is always 1, including outputs whose
+output key is a MuSig or FROST aggregate: the attacker targets the single
+output key.
+
+## 5. Reason codes
+
+Each code belongs to exactly one class.
+
+### 5.1 `at_rest_by_type`: decided by the scriptPubKey alone
+
+| Code | Applies when |
+|---|---|
+| `P2PK` | The script is `<key> OP_CHECKSIG` with a valid key. |
+| `BARE_MULTISIG` | The script is `m <key>… n OP_CHECKMULTISIG` and at least `m` of the pushes are valid keys. |
+| `P2TR_OUTPUT_KEY` | Witness v1 with a 32-byte program that is a valid x coordinate. |
+| `BARE_OTHER_KEY` | Any other bare script that contains a valid key under a signature-checking opcode. |
+
+`P2TR_OUTPUT_KEY` applies to every Taproot output, whether or not the wallet
+intends to use the key path. An internal key with no known discrete logarithm
+does not help: the attacker solves for the tweaked output key that is in the
+scriptPubKey and signs a key-path spend with it. A scanner MUST NOT downgrade a
+P2TR output because of anything it knows about the internal key or the script
+tree.
+
+### 5.2 `at_rest_by_history`: decided by chain data up to the as-of block
+
+| Code | Applies when | Level |
+|---|---|---|
+| `SPENT_SAME_SCRIPT` | A confirmed input spent an output with this exact scriptPubKey. The input shows the key (P2PKH, P2WPKH), or the redeem or witness script and with it every key inside (P2SH, P2WSH). | 1 |
+| `SPENT_SIBLING_SCRIPT` | A confirmed input spent a sibling script under rule G2 and showed the key. | 1 |
+| `KEY_SEEN_ELSEWHERE` | The key appears on chain anywhere else: in the clear in an output (P2PK, bare multisig), or inside a script or witness shown by an unrelated input. | 2, or 1 if the other script is in the scan set |
+| `MEMPOOL_REVEAL` | An unconfirmed transaction the backend currently holds shows the key. | 1, if the backend has a mempool |
+
+Receiving more than once on an address is **not** a reason code. Only a spend
+reveals a hashed key. Multiple unspent outputs on one key are recorded with the
+`MULTI_UTXO` flag (section 6), because they matter when the key is first used.
+
+Every `at_rest_by_history` reason MUST come with at least one evidence object:
+
+```json
+{"reason": "SPENT_SAME_SCRIPT", "kind": "input", "txid": "…", "vin": 0, "height": 471276}
+{"reason": "SPENT_SIBLING_SCRIPT", "kind": "input", "txid": "…", "vin": 0, "height": 978609, "sibling_script": "a914…87"}
+{"reason": "KEY_SEEN_ELSEWHERE", "kind": "output", "txid": "…", "vout": 0, "height": 1}
+```
+
+Any qualifying evidence is valid; two scanners may cite different transactions
+for the same group. `exposed_since_height` is the lowest height among the
+evidence a scanner reports. Reporting the earliest reveal is RECOMMENDED.
+
+### 5.3 `at_rest_declared`: supplied by the user
+
+| Code | Declared fact |
+|---|---|
+| `XPUB_SHARED` | The account's xpub or descriptor was given to a third party (wallet backend, cosigner, coordinator, tax or accounting tool). |
+| `SIGNED_MESSAGE` | The key signed a message that left the user's hands. The signature allows the key to be recovered. |
+| `LN_CHANNEL_ANNOUNCED` | The output funds an announced Lightning channel, so its funding keys were gossiped. |
+| `FORK_CHAIN_SPEND` | The same key spent coins on a chain that forked from Bitcoin. |
+| `BROADCAST_UNCONFIRMED` | A transaction showing the key was broadcast and never confirmed (replaced or dropped). |
+| `DECLARED_OTHER` | Any other off-chain disclosure. Requires a free-text note. |
+
+A declaration names a code and a target: a scriptPubKey, a key group, or an
+account. Declarations are part of the scanner's input and MUST be echoed in the
+report.
+
+### 5.4 Other classes
+
+| Code | Class | Applies when |
+|---|---|---|
+| `HASHED_NEVER_SHOWN` | `spend_only` | P2PKH, P2SH, P2WPKH or P2WSH with no `at_rest_*` reason. |
+| `UNSPENDABLE` | `not_applicable` | `OP_RETURN`; a version 0 witness program that is neither 20 nor 32 bytes long (BIP-141 fails it); or a P2PK, bare multisig or P2TR shape without enough valid keys to ever be satisfied. |
+| `NO_EC_KEY` | `not_applicable` | Spendable without any elliptic-curve signature (for example pay-to-anchor). |
+| `UNKNOWN_WITNESS_VERSION` | `unknown` | A witness program whose version has no active consensus meaning. |
+| `UNPARSED_SCRIPT` | `unknown` | Any other script the scanner does not understand. |
+
+## 6. Flags
+
+Flags record facts that matter for planning but are not exposure.
+
+| Flag | Meaning |
+|---|---|
+| `MULTI_UTXO` | The key group holds two or more unspent outputs at the as-of block. The first spend reveals the key for all of them. |
+| `SCRIPT_UNKNOWN` | P2SH or P2WSH whose contents are known neither from a spend nor from a descriptor. The number and kind of keys inside are unknown. |
+| `UNECONOMIC` | At the report's feerate, moving the group costs at least as much as it holds (section 10). |
+
+## 7. Detection levels and limits
+
+A scanner states the level it ran at. A report without a level is not
+conforming.
+
+**Level 1** (required). The scanner MUST:
+
+1. parse every scriptPubKey itself and not rely on a backend's type label
+   (backends disagree: see vector `tv02`);
+2. read the spend history of every script in the scan set up to the as-of
+   block;
+3. read the spend history of the sibling scripts of every key hash in the scan
+   set (rule G2), whether or not those siblings are in the scan set;
+4. apply rule G3 to every key it learns.
+
+**Level 2** (optional). Level 1 plus a chain-wide index of revealed public
+keys: every key in the clear in any output and every key shown by any input.
+This is what makes `KEY_SEEN_ELSEWHERE` detectable for scripts outside the scan
+set. Vectors `tv09` and `tv10` need it.
+
+Limits that hold at every level:
+
+- Off-chain exposure is invisible unless declared.
+- A reveal in a transaction that never confirmed, or in a block that was later
+  reorganised away, still happened. The scanner sees it only while its backend
+  does.
+- Keys shared with wallets or chains outside the scan set are not linked.
+- The result is only as complete as the backend's history.
+
+**Backends.** A scanner MUST derive scripts locally and MUST NOT send xpubs or
+descriptors to a backend. Querying a backend the user does not control tells it
+which scripts belong together, so it SHOULD require an explicit opt-in.
+
+## 8. Scenarios
+
+A scenario is a capability assumption, not a forecast. Scenario set `2026-12`
+defines two, using the BIP-360 terms:
+
+| Scenario | Assumption |
+|---|---|
+| `long_exposure` | An attacker can recover a private key from a public key, but needs longer than a transaction takes to confirm. |
+| `short_exposure` | An attacker can recover a private key within the time a transaction waits for confirmation. |
+
+Outcomes follow from the class alone:
+
+| Class | `long_exposure` | `short_exposure` |
+|---|---|---|
+| `at_rest_by_type`, `at_rest_by_history`, `at_rest_declared` | `affected` | `affected` |
+| `spend_only` | `not_affected` | `affected_on_spend` |
+| `not_applicable` | `not_affected` | `not_affected` |
+| `unknown` | `unknown` | `unknown` |
+
+Notes:
+
+- `spend_only` is `not_affected` under `long_exposure` only if the group is
+  later spent in one go (rule P1). A partial spend turns the rest into
+  `at_rest_by_history`.
+- `affected_on_spend` means the coins are safe while they sit, and every
+  spend that needs an elliptic-curve signature can be raced.
+- For `at_rest_declared`, `affected` refers to the parties that hold the key
+  material, and anyone it leaks to.
+
+New scenario sets get a new identifier. Existing identifiers never change
+meaning.
+
+## 9. Migration-target registry
+
+The registry lists output constructions a group could be moved to. It is
+versioned separately from this spec because the proposals change faster than
+the taxonomy.
+
+| Field | Values |
+|---|---|
+| `id` | registry identifier |
+| `status` | `standard`: valid and relayed today. `nonstandard`: valid under current consensus, not relayed by default. `draft`: needs a consensus change, has a numbered BIP draft. `research`: needs a consensus change, no complete numbered proposal. |
+| `spec` | reference and version, for example `bip360@0.12.1` |
+| `cost_basis` | `exact`: computed from serialized sizes. `estimate`: derived from a draft that may change. `vendor`: taken from the publisher, not reproduced. |
+| `protects` | scenarios the target protects against once funds are there |
+
+Registry `2026-12`:
+
+| id | Construction | `status` | `spec` | `cost_basis` | `protects` |
+|---|---|---|---|---|---|
+| `p2wpkh_fresh` | P2WPKH on a key that was never used or shared | `standard` | BIP-141 | `exact` | `long_exposure` |
+| `p2wsh_fresh` | P2WSH on a script whose keys were never used or shared | `standard` | BIP-141 | `exact` | `long_exposure` |
+| `pqb` | Fireblocks "Post-Quantum Bitcoin" output | `nonstandard` | vendor publication of 2026-12-01 | `vendor` | `long_exposure`, `short_exposure` (vendor claim) |
+| `p2mr` | BIP-360 pay-to-Merkle-root with Schnorr leaves | `draft` | `bip360@0.12.1` | `estimate` | `long_exposure` |
+| `p2mr_shrincs` | P2MR leaf checked with a SHRINCS hash-based signature | `research` | SHRINCS draft | `estimate` | `long_exposure`, `short_exposure` |
+
+Notes:
+
+- SHRINCS is a signature scheme, not an output type, so it appears only in
+  combination with an output type that can host it.
+- Only `standard` targets may be selected by default. All others are listed
+  for information, with their status shown next to every number derived from
+  them.
+- Moving out of any existing output takes an elliptic-curve signature. Under
+  `short_exposure` the migration transaction is itself exposed while it waits.
+- Holding is a plan action (section 10), not a registry entry.
+
+## 10. Planning rules
+
+The plan orders work. It does not say when to do it; that depends on which
+scenario the user wants to be covered against.
+
+- **P1. Key-atomic.** All unspent outputs of a key group go into the same
+  batch. If they do not fit into one standard transaction, the batches are
+  consecutive and the group is marked as split.
+- **P2. Actions.** Each group gets one action:
+
+  | Action | Given to | Plan code |
+  |---|---|---|
+  | `sweep` | `at_rest_*` groups | `EXPOSED_AT_REST` |
+  | `hold` | `spend_only` groups | `HOLD_NOT_EXPOSED` |
+  | `hold` | groups flagged `UNECONOMIC` | `HOLD_UNECONOMIC` |
+  | `hold` | `not_applicable` groups | `HOLD_NO_KEY` |
+  | `review` | `unknown` groups | `REVIEW_UNKNOWN` |
+
+  `UNECONOMIC` takes precedence: an `at_rest_*` group with that flag gets
+  `hold`, as in the example in section 11 (110 vbytes at 6 sat/vB cost more
+  than the 560 sat it holds).
+
+  `hold` is the correct answer for a `spend_only` group as long as no selected
+  target protects against `short_exposure`: moving it to another hashed
+  elliptic-curve output reveals the old key and buys nothing.
+- **P3. Rank.** `sweep` groups are ranked by: publicly exposed
+  (`at_rest_by_type`, `at_rest_by_history`) before `at_rest_declared`; then
+  group value, highest first; then group id. Other actions are not ranked.
+- **P4. Uneconomic.** A group is `UNECONOMIC` when the fee to sweep it to the
+  cheapest `standard` target, at the report's feerate, is at least its value.
+- **P5. No silent linking.** Batching several key groups into one transaction
+  saves fees and links the groups on chain. A planner MUST NOT do it by
+  default. It MAY show the saving and the groups that would be linked.
+- **P6. Codes, not scores.** Every plan entry carries its codes and the
+  exposure reasons behind them. There is no numeric risk score.
+
+## 11. Report fields
+
+Exposure lives on the key group. Outputs point to their group.
+
+```json
+{
+  "spec_version": "0.1.0",
+  "scenario_set": "2026-12",
+  "registry_version": "2026-12",
+  "as_of": {"height": 978700, "block_hash": "0000…a369"},
+  "backend": {"kind": "esplora", "detection_level": 1},
+  "parameters": {"feerate_sat_vb": 6},
+  "declarations": [],
+  "outputs": [
+    {"outpoint": "ea05…0d40:0", "value_sat": 560, "script_pubkey": "0014…", "script_type": "p2wpkh", "key_group": "kg_…"}
+  ],
+  "key_groups": [
+    {
+      "id": "kg_…",
+      "scripts": ["0014…"],
+      "utxos": 1,
+      "value_sat": 560,
+      "exposure": {
+        "class": "at_rest_by_history",
+        "reasons": ["SPENT_SIBLING_SCRIPT"],
+        "evidence": [{"reason": "SPENT_SIBLING_SCRIPT", "kind": "input", "txid": "a28b…9664", "vin": 0, "height": 978609, "sibling_script": "a914…87"}],
+        "exposed_since_height": 978609
+      },
+      "flags": ["UNECONOMIC"],
+      "attributes": {"keys_required": 1, "keys_total": 1},
+      "scenarios": {"long_exposure": "affected", "short_exposure": "affected"},
+      "options": [{"target": "p2wpkh_fresh", "status": "standard", "cost_basis": "exact", "est_vbytes": 110}],
+      "plan": {"action": "hold", "codes": ["HOLD_UNECONOMIC"]}
+    }
+  ],
+  "summary": {"by_class": {"at_rest_by_history": {"key_groups": 1, "utxos": 1, "value_sat": 560}}}
+}
+```
+
+**Determinism.** Given the same scan set, declarations, as-of block, spec
+version, scenario set, registry version, feerate and detection level, two
+conforming scanners MUST agree on every group's membership, class, reasons,
+flags, scenario outcomes, action, codes and rank. Evidence and
+`exposed_since_height` may differ.
+
+`script_type` is one of `p2pk`, `p2pkh`, `p2sh`, `p2wpkh`, `p2wsh`, `p2tr`,
+`bare_multisig`, `op_return`, `p2a`, `witness_invalid`, `witness_unknown` and
+`nonstandard`. It names the shape of the scriptPubKey only. A `bare_multisig`
+whose pushes are not keys is still `bare_multisig`; the reason code says
+whether it holds keys.
+
+A report that covers exposure only omits `registry_version`, `parameters`,
+`options` and `plan`.
+
+A formal JSON Schema for the report is not part of this version.
+
+## 12. Test vectors
+
+`test-vectors/v0.1.json` holds 19 vectors. Each is one scriptPubKey scanned on
+its own, without descriptors, at as-of block 978700. A vector carries the
+expected script type, class, reasons, flags and scenario outcomes, and the
+evidence for history reasons.
+
+- `needs_chain` is false where the script alone decides the result.
+- `utxo_examples` lists outputs of the script that were unspent at the as-of
+  block. It is a sample, not the full set. Two entries are given where the
+  vector expects `MULTI_UTXO`.
+- `min_level` is the detection level needed to reach the expected result. A
+  level 1 scanner given only the script of `tv09` or `tv10` reports
+  `spend_only`; it reaches the expected result once the script that shows the
+  key is in the scan set too.
+- `fixtures/<txid>.hex` holds the raw transaction of every evidence object, so
+  that a scanner can be tested without a backend. Each file hashes to its name.
+
+| Vector | Script | Class | Reasons | Tests |
+|---|---|---|---|---|
+| `tv01` | P2PK | `at_rest_by_type` | `P2PK` | Block 1 coinbase. |
+| `tv02` | bare multisig | `at_rest_by_type` | `BARE_MULTISIG` | 1-of-2 with valid keys. Script only. |
+| `tv03` | P2TR | `at_rest_by_type` | `P2TR_OUTPUT_KEY` | Never spent from, still exposed. |
+| `tv04` | P2PKH | `at_rest_by_history` | `SPENT_SAME_SCRIPT` | Classic address reuse. |
+| `tv05` | P2WPKH | `at_rest_by_history` | `SPENT_SAME_SCRIPT` | Same, native SegWit. |
+| `tv06` | P2SH | `at_rest_by_history` | `SPENT_SAME_SCRIPT` | Redeem script is nested P2WPKH. |
+| `tv07` | P2WPKH | `at_rest_by_history` | `SPENT_SIBLING_SCRIPT` | Never spent from; key shown by `tv06`. |
+| `tv08` | P2WSH | `at_rest_by_history` | `SPENT_SAME_SCRIPT` | 3-of-5 witness script shown. |
+| `tv09` | P2PKH | `at_rest_by_history` | `KEY_SEEN_ELSEWHERE` | Key is the P2PK key of `tv01`. Level 2. |
+| `tv10` | P2PKH | `at_rest_by_history` | `KEY_SEEN_ELSEWHERE` | Key shown by the genesis coinbase. Level 2. |
+| `tv11` | P2PKH | `spend_only` | `HASHED_NEVER_SHOWN` | 701 outputs received, none spent. |
+| `tv12` | P2WPKH | `spend_only` | `HASHED_NEVER_SHOWN` | 208 outputs received, none spent. |
+| `tv13` | P2WPKH | `at_rest_declared` | `XPUB_SHARED` | `tv12` plus an invented declaration. |
+| `tv14` | P2SH | `spend_only` | `HASHED_NEVER_SHOWN` | Contents unknown (`SCRIPT_UNKNOWN`). |
+| `tv15` | bare multisig | `not_applicable` | `UNSPENDABLE` | Data pushes, no valid key. |
+| `tv16` | `OP_RETURN` | `not_applicable` | `UNSPENDABLE` | Script only. |
+| `tv17` | pay-to-anchor | `not_applicable` | `NO_EC_KEY` | Script only. |
+| `tv18` | witness v2 | `unknown` | `UNKNOWN_WITNESS_VERSION` | BIP-360 example address. Script only. |
+| `tv19` | witness v0, 5-byte program | `not_applicable` | `UNSPENDABLE` | Invalid program length. Script only. |
+
+Not yet covered by a vector: `BARE_OTHER_KEY`, `MEMPOOL_REVEAL`,
+`UNPARSED_SCRIPT`, the declared codes other than `XPUB_SHARED`, and anything
+that needs more than one script in the scan set (rules G2 to G4 and C6).
+
+### What the checker establishes
+
+`tools/check_vectors.py` verifies the vector file, not a scanner.
+
+Proven locally, from bytes:
+
+- each address encodes its scriptPubKey, and the script parses as the stated
+  type;
+- class, reasons, flags and scenario outcomes are consistent with sections 4
+  to 8;
+- each evidence transaction hashes to its txid, and the cited input or output
+  really contains the key or script that opens the vector's hash commitment.
+  The transactions are read from `fixtures/` where present, so this also holds
+  with `--offline`.
+
+Taken from the backend:
+
+- that an evidence transaction is confirmed at the stated height;
+- that a "never spent from" script has no spend, and that each example UTXO
+  exists with the stated value and height and is unspent.
+
+The backend is asked about its tip, not about the as-of block. For `at_rest_*`
+vectors this makes no difference (rule C3). A `spend_only` vector goes stale
+the day its script is spent from; the checker then reports `STALE` and the
+vector has to be re-pinned or replaced.
+
+## 13. Open questions
+
+1. **Hash strength.** P2PKH, P2WPKH and P2SH commit with 160 bits, P2WSH with
+   256. This version does not model the difference.
+2. **Rescue eligibility.** BIP-361 leaves room for a later recovery path based
+   on proving knowledge of a seed. Whether a group's keys derive from a BIP-39
+   seed could become a declared attribute.
+3. **Automatic detection of declared codes.** Announced Lightning channels and
+   fork-chain spends are public data. They are declarations here only because
+   no backend for them is specified.
+4. **Level 2 index.** How the revealed-key index is built, shipped and verified
+   is not specified.
+5. **Cost model.** The size calculation behind `exact` and the assumptions
+   behind `estimate` need their own section and vectors.
+6. **`pqb` entry.** It rests on the vendor's description and has to be pinned
+   to a specific revision and reviewed before any number derived from it is
+   shown.
+7. **Taproot key linking.** Whether grouping by internal key (known from a
+   descriptor or a script-path spend) is worth requiring.
