@@ -1,0 +1,684 @@
+{
+  "spec_version": "0.1.0",
+  "scenario_set": "2026-12",
+  "as_of": {
+    "height": 978700,
+    "block_hash": "00000000000000000001d25d48bddbe862d92973336bfcbda402f3cec368a369"
+  },
+  "context": "Each vector is one scriptPubKey scanned on its own, without descriptors, at the as_of block. utxo_examples are outputs that were unspent at that block; two of them mean MULTI_UTXO. fixtures/<txid>.hex holds the raw evidence transactions.",
+  "vectors": [
+    {
+      "id": "tv01-p2pk",
+      "title": "P2PK output: the block 1 coinbase",
+      "script_pubkey": "410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac",
+      "address": null,
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2pk",
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "utxo_examples": [
+        {
+          "txid": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098",
+          "vout": 0,
+          "value_sat": 5000000000,
+          "height": 1
+        },
+        {
+          "txid": "308bc3b8c3987ce86f2af1c32a6e8727f18cb151604b26ab0ce6b21ae5b500b1",
+          "vout": 0,
+          "value_sat": 5000,
+          "height": 908451
+        }
+      ],
+      "notes": "The uncompressed key is the scriptPubKey. Two later payments went to the same P2PK script."
+    },
+    {
+      "id": "tv02-bare-multisig",
+      "title": "Bare 1-of-2 multisig with two valid keys",
+      "script_pubkey": "514104cc71eb30d653c0c3163990c47b976f3fb3f37cccdcbedb169a1dfef58bbfbfaff7d8a473e7e2e6d317b87bafe8bde97e3cf8f065dec022b51d11fcdd0d348ac4410461cbdcc5409fb4b4d42b51d33381354d80e550078cb532a34bfa2fcfdeb7d76519aecc62770f5b0e4ef8551946d8a540911abe3e7854a26f39f58b25c15342af52ae",
+      "address": null,
+      "needs_chain": false,
+      "min_level": 1,
+      "expected": {
+        "script_type": "bare_multisig",
+        "class": "at_rest_by_type",
+        "reasons": [
+          "BARE_MULTISIG"
+        ],
+        "flags": [],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "notes": "Script of 60a20bd93aa49ab4b28d514ec10b06e1829ce6818ec06cd3aabd013ebcdc4bb1:0, created at height 164467 and spent at 165084, so there is no UTXO example. The Esplora instance used to build these vectors labels this script 'unknown'."
+    },
+    {
+      "id": "tv03-p2tr",
+      "title": "P2TR output: change of the first Taproot key-path spend",
+      "script_pubkey": "5120a37c3903c8d0db6512e2b40b0dffa05e5a3ab73603ce8c9c4b7771e5412328f9",
+      "address": "bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2tr",
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2TR_OUTPUT_KEY"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "utxo_examples": [
+        {
+          "txid": "33e794d097969002ee05d336686fc03c9e15a597c1b9827669460fac98799036",
+          "vout": 1,
+          "value_sat": 67230,
+          "height": 709635
+        },
+        {
+          "txid": "d6c4c00bfff21ed716789b27cad422ef3a61e6db7a7c6f7442aad7c80690633f",
+          "vout": 0,
+          "value_sat": 1593,
+          "height": 771871
+        }
+      ],
+      "notes": "Never spent from, and still exposed: the output key is the witness program."
+    },
+    {
+      "id": "tv04-p2pkh-spent-same-script",
+      "title": "P2PKH that was spent from and still holds outputs",
+      "script_pubkey": "76a91406f1b66ffe49df7fce684df16c62f59dc9adbd3f88ac",
+      "address": "1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDp",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2pkh",
+        "class": "at_rest_by_history",
+        "reasons": [
+          "SPENT_SAME_SCRIPT"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "evidence": [
+        {
+          "reason": "SPENT_SAME_SCRIPT",
+          "kind": "input",
+          "txid": "eebbf6cc82c223def845695dc756454e1cfc5b9a0e095d2833624cab276b9401",
+          "vin": 0,
+          "height": 471276
+        }
+      ],
+      "utxo_examples": [
+        {
+          "txid": "aed8102c032873feef81866fa20dc11486047981d87d053585c28668c6f12a88",
+          "vout": 1,
+          "value_sat": 2146950,
+          "height": 602775
+        },
+        {
+          "txid": "9c87b4ba69db08978257ec8268d1c24fd138836443a5dc390188b0a70eec21bd",
+          "vout": 6,
+          "value_sat": 1,
+          "height": 211569
+        }
+      ],
+      "notes": "Classic address reuse. The evidence is one qualifying spend, not the earliest one."
+    },
+    {
+      "id": "tv05-p2wpkh-spent-same-script",
+      "title": "P2WPKH that was spent from and still holds outputs",
+      "script_pubkey": "0014dc6bf86354105de2fcd9868a2b0376d6731cb92f",
+      "address": "bc1qm34lsc65zpw79lxes69zkqmk6ee3ewf0j77s3h",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2wpkh",
+        "class": "at_rest_by_history",
+        "reasons": [
+          "SPENT_SAME_SCRIPT"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "evidence": [
+        {
+          "reason": "SPENT_SAME_SCRIPT",
+          "kind": "input",
+          "txid": "395d4958df7928c485416b597dd4f8007395e3f983163d7794cd63c59cdbed55",
+          "vin": 0,
+          "height": 973754
+        }
+      ],
+      "utxo_examples": [
+        {
+          "txid": "54d6a058c30a631fc2de95c91ffa48c531ae5ac160bd02c846195b3ece705022",
+          "vout": 1,
+          "value_sat": 63839,
+          "height": 973692
+        },
+        {
+          "txid": "38f55a62881b9613c9a0421bd4a67d57c826dcd11d04c9ed55235acaf828cd73",
+          "vout": 0,
+          "value_sat": 512143810,
+          "height": 973955
+        }
+      ],
+      "notes": "A high-turnover script: the UTXO examples are expected to be spent after as_of."
+    },
+    {
+      "id": "tv06-p2sh-p2wpkh-spent-same-script",
+      "title": "P2SH whose redeem script (nested P2WPKH) and key were revealed",
+      "script_pubkey": "a914d401a46b6d847399a45878b1f25f499aad95983087",
+      "address": "3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2sh",
+        "class": "at_rest_by_history",
+        "reasons": [
+          "SPENT_SAME_SCRIPT"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "evidence": [
+        {
+          "reason": "SPENT_SAME_SCRIPT",
+          "kind": "input",
+          "txid": "a28bc0a68ca5350a2ef39960094548f72783754e892982563d98aeed0a5c9664",
+          "vin": 0,
+          "height": 978609
+        }
+      ],
+      "utxo_examples": [
+        {
+          "txid": "6b1d3aaff63b9c3d7eea91fd2a5b81827077bc96151b3e4fc692c5a6fee3b262",
+          "vout": 0,
+          "value_sat": 546,
+          "height": 891919
+        },
+        {
+          "txid": "fbbf922a77d64ec425cd98138ffa387da771ce71a2f310bb4b9bec8a8c884e77",
+          "vout": 0,
+          "value_sat": 546,
+          "height": 891978
+        }
+      ]
+    },
+    {
+      "id": "tv07-p2wpkh-spent-sibling-script",
+      "title": "P2WPKH never spent from, key revealed by a spend of its P2SH-P2WPKH sibling",
+      "script_pubkey": "00141c45f9eabea103af87125ca1e2546a5b4bb440f2",
+      "address": "bc1qr3zln6475yp6lpcjtjs7y4r2td9mgs8jpc3u0m",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2wpkh",
+        "class": "at_rest_by_history",
+        "reasons": [
+          "SPENT_SIBLING_SCRIPT"
+        ],
+        "flags": [],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "evidence": [
+        {
+          "reason": "SPENT_SIBLING_SCRIPT",
+          "kind": "input",
+          "txid": "a28bc0a68ca5350a2ef39960094548f72783754e892982563d98aeed0a5c9664",
+          "vin": 0,
+          "height": 978609,
+          "sibling_script": "a914d401a46b6d847399a45878b1f25f499aad95983087"
+        }
+      ],
+      "utxo_examples": [
+        {
+          "txid": "ea05ae48db1f0186dbb722063cecbcaea3f23ce4c785f3a7b112aa794c1e0d40",
+          "vout": 0,
+          "value_sat": 560,
+          "height": 899720
+        }
+      ],
+      "notes": "Same key hash as tv06. A scanner that only reads this script's own history reports it as never revealed, which is wrong."
+    },
+    {
+      "id": "tv08-p2wsh-spent-same-script",
+      "title": "P2WSH whose 3-of-5 witness script was revealed",
+      "script_pubkey": "00204364063fac8829a931a752ecd9049e43425e2cebf83681876c556002bf389b00",
+      "address": "bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2wsh",
+        "class": "at_rest_by_history",
+        "reasons": [
+          "SPENT_SAME_SCRIPT"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "evidence": [
+        {
+          "reason": "SPENT_SAME_SCRIPT",
+          "kind": "input",
+          "txid": "7910fdb3063ddd617eee659bfba1852f2e68be80e4e772590be3bcfe2ac944a4",
+          "vin": 0,
+          "height": 899592
+        }
+      ],
+      "utxo_examples": [
+        {
+          "txid": "7910fdb3063ddd617eee659bfba1852f2e68be80e4e772590be3bcfe2ac944a4",
+          "vout": 1,
+          "value_sat": 13001007836500,
+          "height": 899592
+        },
+        {
+          "txid": "0c3a384d2d9f2dbd668b572e43eadca18b37228d1b8a498e424bd3e75bb3c715",
+          "vout": 0,
+          "value_sat": 546,
+          "height": 902138
+        }
+      ],
+      "notes": "The UTXO example is the change output of the transaction that revealed the script. Expected attributes: keys_required 3, keys_total 5."
+    },
+    {
+      "id": "tv09-p2pkh-key-seen-in-p2pk-output",
+      "title": "P2PKH never spent from, key in the clear in a P2PK output",
+      "script_pubkey": "76a914119b098e2e980a229e139a9ed01a469e518e6f2688ac",
+      "address": "12c6DSiU4Rq3P4ZxziKxzrL5LmMBrzjrJX",
+      "needs_chain": true,
+      "min_level": 2,
+      "expected": {
+        "script_type": "p2pkh",
+        "class": "at_rest_by_history",
+        "reasons": [
+          "KEY_SEEN_ELSEWHERE"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "evidence": [
+        {
+          "reason": "KEY_SEEN_ELSEWHERE",
+          "kind": "output",
+          "txid": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098",
+          "vout": 0,
+          "height": 1
+        }
+      ],
+      "utxo_examples": [
+        {
+          "txid": "d6be34ccf6edddc3cf69842dce99fe503bf632ba2c2adb0f95c63f6706ae0c52",
+          "vout": 1,
+          "value_sat": 2000000,
+          "height": 127659
+        },
+        {
+          "txid": "cb2679bfd0a557b2dc0d8a6116822f3fcbe281ca3f3e18d3855aa7ea378fa373",
+          "vout": 0,
+          "value_sat": 1337,
+          "height": 190528
+        }
+      ],
+      "notes": "Same key as tv01, so both scripts form one key group. A level 1 scanner that is given only this script cannot see the link and reports spend_only."
+    },
+    {
+      "id": "tv10-p2pkh-genesis-key",
+      "title": "P2PKH paying the genesis coinbase key",
+      "script_pubkey": "76a91462e907b15cbf27d5425399ebf6f0fb50ebb88f1888ac",
+      "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+      "needs_chain": true,
+      "min_level": 2,
+      "expected": {
+        "script_type": "p2pkh",
+        "class": "at_rest_by_history",
+        "reasons": [
+          "KEY_SEEN_ELSEWHERE"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "evidence": [
+        {
+          "reason": "KEY_SEEN_ELSEWHERE",
+          "kind": "output",
+          "txid": "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",
+          "vout": 0,
+          "height": 0
+        }
+      ],
+      "utxo_examples": [
+        {
+          "txid": "54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713",
+          "vout": 946,
+          "value_sat": 1,
+          "height": 230009
+        },
+        {
+          "txid": "be6a362c351379b4c53c27a99f4eb928ec182ade1231b0b8cae0d46d1c3e7424",
+          "vout": 1,
+          "value_sat": 9246,
+          "height": 978673
+        }
+      ],
+      "notes": "The genesis coinbase output is not in the UTXO set, but it still publishes the key. The UTXO example is output 946 of the transaction used in tv15."
+    },
+    {
+      "id": "tv11-p2pkh-never-spent",
+      "title": "P2PKH funded many times, never spent from",
+      "script_pubkey": "76a914a0b0d60e5991578ed37cbda2b17d8b2ce23ab29588ac",
+      "address": "1FeexV6bAHb8ybZjqQMjJrcCrHGW9sb6uF",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2pkh",
+        "class": "spend_only",
+        "reasons": [
+          "HASHED_NEVER_SHOWN"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "not_affected",
+          "short_exposure": "affected_on_spend"
+        }
+      },
+      "utxo_examples": [
+        {
+          "txid": "e67a0550848b7932d7796aeea16ab0e48a5cfe81c4e8cca2c5b03e0416850114",
+          "vout": 0,
+          "value_sat": 7995600000000,
+          "height": 111194
+        },
+        {
+          "txid": "4168b0204c96cf05ca0c375467526f36d85aa9eb2f980c09b60db58198a78355",
+          "vout": 1,
+          "value_sat": 100000,
+          "height": 128489
+        }
+      ],
+      "notes": "Receiving many payments does not reveal the key. MULTI_UTXO matters at spend time."
+    },
+    {
+      "id": "tv12-p2wpkh-never-spent",
+      "title": "P2WPKH funded many times, never spent from",
+      "script_pubkey": "0014ed1d64772e536cca6ac964aa593faca4f7fad0c5",
+      "address": "bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2wpkh",
+        "class": "spend_only",
+        "reasons": [
+          "HASHED_NEVER_SHOWN"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "not_affected",
+          "short_exposure": "affected_on_spend"
+        }
+      },
+      "utxo_examples": [
+        {
+          "txid": "3f036ff88bb851b57a1e28780dbce35a6457a8b57995c095b55b3b0cf48ba9fd",
+          "vout": 0,
+          "value_sat": 6936916628020,
+          "height": 655283
+        },
+        {
+          "txid": "0d13a52e3b640d05cdf31b41f335b327f126cb79d9eec1e2bc46556ef30a0b57",
+          "vout": 0,
+          "value_sat": 100000000,
+          "height": 655282
+        }
+      ]
+    },
+    {
+      "id": "tv13-p2wpkh-declared-xpub",
+      "title": "Same script as tv12 with a hypothetical XPUB_SHARED declaration",
+      "script_pubkey": "0014ed1d64772e536cca6ac964aa593faca4f7fad0c5",
+      "address": "bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6",
+      "declarations": [
+        {
+          "code": "XPUB_SHARED"
+        }
+      ],
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2wpkh",
+        "class": "at_rest_declared",
+        "reasons": [
+          "XPUB_SHARED"
+        ],
+        "flags": [
+          "MULTI_UTXO"
+        ],
+        "scenarios": {
+          "long_exposure": "affected",
+          "short_exposure": "affected"
+        }
+      },
+      "utxo_examples": [
+        {
+          "txid": "3f036ff88bb851b57a1e28780dbce35a6457a8b57995c095b55b3b0cf48ba9fd",
+          "vout": 0,
+          "value_sat": 6936916628020,
+          "height": 655283
+        },
+        {
+          "txid": "0d13a52e3b640d05cdf31b41f335b327f126cb79d9eec1e2bc46556ef30a0b57",
+          "vout": 0,
+          "value_sat": 100000000,
+          "height": 655282
+        }
+      ],
+      "notes": "The declaration is invented for the test. It shows that a declaration alone moves a script out of spend_only, and that HASHED_NEVER_SHOWN is then dropped."
+    },
+    {
+      "id": "tv14-p2sh-never-spent",
+      "title": "P2SH never spent from, contents unknown",
+      "script_pubkey": "a914cd49d5f5215aaaa0fdbf1bd2e454250edf8a54e287",
+      "address": "3LQUu4v9z6KNch71j7kbj8GPeAGUo1FW6a",
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2sh",
+        "class": "spend_only",
+        "reasons": [
+          "HASHED_NEVER_SHOWN"
+        ],
+        "flags": [
+          "MULTI_UTXO",
+          "SCRIPT_UNKNOWN"
+        ],
+        "scenarios": {
+          "long_exposure": "not_affected",
+          "short_exposure": "affected_on_spend"
+        }
+      },
+      "utxo_examples": [
+        {
+          "txid": "1b652192e01e33fa5b31bac71a70005b5d1757a724c565a354a8fda86f213ce4",
+          "vout": 1,
+          "value_sat": 3792697744959,
+          "height": 706472
+        },
+        {
+          "txid": "f95e5381e2237c7f5a21f7a5ac9bf99a91b6a094e8906d7bb6e90b953297bad3",
+          "vout": 0,
+          "value_sat": 3330,
+          "height": 729943
+        }
+      ]
+    },
+    {
+      "id": "tv15-bare-multisig-no-valid-key",
+      "title": "Multisig-shaped data carrier without any valid public key",
+      "script_pubkey": "5141e4cf0200067daf13255044462d312e340a25c3a4c3bcc3b6c39f0a322030206f626a0a3c3c2f4c656e6774682033203020522f46696c7465722f466c617465446541636f64653e3e0a73747265616d0a789cad5c4b8b24b911becfafa8b3a1da292925654253d0d55373f06d61c007e39bbd061f0cde8bffbe25c55b5266f61ab3905d419ba54728e28bb76a963777fbcfb77fdf96db7d291f93f3e599f7fafcedefb73fffe1f6aff665fdefb77f7c7bfefce6c2fa166e695bdfd6dbcfbfddfef8c3dd5cf953ae",
+      "address": null,
+      "needs_chain": true,
+      "min_level": 1,
+      "expected": {
+        "script_type": "bare_multisig",
+        "class": "not_applicable",
+        "reasons": [
+          "UNSPENDABLE"
+        ],
+        "flags": [],
+        "scenarios": {
+          "long_exposure": "not_affected",
+          "short_exposure": "not_affected"
+        }
+      },
+      "utxo_examples": [
+        {
+          "txid": "54e48e5f5c656b26c3bca14a8c95aa583d07ebe84dde3b7dd4a78f4e4186e713",
+          "vout": 0,
+          "value_sat": 1,
+          "height": 230009
+        }
+      ],
+      "notes": "Output 0 of the transaction that embeds the Bitcoin whitepaper. The three 65-byte pushes are data, not curve points, so no signature can ever satisfy the script."
+    },
+    {
+      "id": "tv16-op-return",
+      "title": "OP_RETURN output",
+      "script_pubkey": "6a2f49206c696b65205363686e6f7272207369677320616e6420492063616e6e6f74206c69652e20406269746275673432",
+      "address": null,
+      "needs_chain": false,
+      "min_level": 1,
+      "expected": {
+        "script_type": "op_return",
+        "class": "not_applicable",
+        "reasons": [
+          "UNSPENDABLE"
+        ],
+        "flags": [],
+        "scenarios": {
+          "long_exposure": "not_affected",
+          "short_exposure": "not_affected"
+        }
+      },
+      "notes": "Output 0 of the transaction used in tv03."
+    },
+    {
+      "id": "tv17-p2a",
+      "title": "Pay-to-anchor: spendable without a signature",
+      "script_pubkey": "51024e73",
+      "address": "bc1pfeessrawgf",
+      "needs_chain": false,
+      "min_level": 1,
+      "expected": {
+        "script_type": "p2a",
+        "class": "not_applicable",
+        "reasons": [
+          "NO_EC_KEY"
+        ],
+        "flags": [],
+        "scenarios": {
+          "long_exposure": "not_affected",
+          "short_exposure": "not_affected"
+        }
+      }
+    },
+    {
+      "id": "tv18-witness-v2",
+      "title": "Witness version 2 program (the P2MR example address from BIP-360)",
+      "script_pubkey": "522016d947ca4831aee76999aa2820e5c3b48171bf4927241da9ebe644df9b690df0",
+      "address": "bc1zzmv50jjgxxhww6ve4g5zpewrkjqhr06fyujpm20tuezdlxmfphcqfc80ve",
+      "needs_chain": false,
+      "min_level": 1,
+      "expected": {
+        "script_type": "witness_unknown",
+        "class": "unknown",
+        "reasons": [
+          "UNKNOWN_WITNESS_VERSION"
+        ],
+        "flags": [],
+        "scenarios": {
+          "long_exposure": "unknown",
+          "short_exposure": "unknown"
+        }
+      },
+      "notes": "No consensus meaning today. A scanner must not report it as safe."
+    },
+    {
+      "id": "tv19-witness-v0-bad-length",
+      "title": "Witness version 0 program that is neither 20 nor 32 bytes",
+      "script_pubkey": "00050102030405",
+      "address": null,
+      "needs_chain": false,
+      "min_level": 1,
+      "expected": {
+        "script_type": "witness_invalid",
+        "class": "not_applicable",
+        "reasons": [
+          "UNSPENDABLE"
+        ],
+        "flags": [],
+        "scenarios": {
+          "long_exposure": "not_affected",
+          "short_exposure": "not_affected"
+        }
+      },
+      "notes": "Synthetic script. BIP-141 makes every spend of such an output fail."
+    }
+  ]
+}
