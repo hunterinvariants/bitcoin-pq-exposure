@@ -4,6 +4,7 @@
 //! The crate implements detection level 1 of that spec. It has no network
 //! code: chain data reaches it through [`source::ChainSource`], and the only
 //! implementation shipped here is the in-memory one the test vectors use.
+//! Addresses and raw scripts are parsed by [`input`].
 //!
 //! ```
 //! use pq_exposure::source::{AsOf, MemorySource};
@@ -20,6 +21,7 @@
 //! `BARE_OTHER_KEY` (such scripts are reported as `unknown`, which is never
 //! shown as safe), descriptors, migration options and the plan.
 
+pub mod input;
 pub mod reveal;
 pub mod script;
 pub mod source;
