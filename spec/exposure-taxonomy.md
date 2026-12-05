@@ -63,6 +63,11 @@ Exposure is a property of key material, not of an output. Two outputs locked by
 the same key are exposed together, whatever their address format. The scanner
 therefore classifies **key groups** and assigns every output to exactly one.
 
+An example from the test vectors: `tv07` is a P2WPKH script that was never
+spent from, and its key is public all the same, because a spend from the
+P2SH-P2WPKH script of the same key showed it. Checked one output at a time, it
+would look safe.
+
 A key group is a set of scriptPubKeys from the scan set, joined by these rules:
 
 - **G1.** Identical scriptPubKeys are in the same group.
@@ -317,7 +322,8 @@ scenario the user wants to be covered against.
 
 - **P1. Key-atomic.** All unspent outputs of a key group go into the same
   batch. If they do not fit into one standard transaction, the batches are
-  consecutive and the group is marked as split.
+  consecutive and the group is marked as split. Whatever is left behind sits
+  under a key the spend has just shown.
 - **P2. Actions.** Each group gets one action:
 
   | Action | Given to | Plan code |

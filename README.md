@@ -10,18 +10,24 @@
 [![Spec: exposure taxonomy 0.1.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.1.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
 [![License: MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue)](#license)
 
-Classifies Bitcoin outputs by how far their public keys are exposed to an
-attacker with a quantum computer. It reads public chain data only: it creates
-no keys and signs nothing.
+This scanner finds Bitcoin outputs whose public keys are already exposed to
+an attacker with a quantum computer. It only reads public chain data, and for
+each key it tells you whether it is exposed and why.
 
-## What is here
+It counts keys, not addresses. One of the test vectors is a P2WPKH address
+that was never spent from, and its key is public anyway: a spend from the
+nested SegWit address (P2SH-P2WPKH) of the same key showed it.
+
+## Current status
 
 - [`spec/exposure-taxonomy.md`](spec/exposure-taxonomy.md): exposure classes,
   reason codes, scenarios, migration-target registry, planning rules and
   report fields.
 - [`spec/test-vectors/v0.1.json`](spec/test-vectors/v0.1.json): 19 test
   vectors built from public mainnet outputs, pinned to block 978700. The raw
-  evidence transactions are in `spec/test-vectors/fixtures/`.
+  evidence transactions are in `spec/test-vectors/fixtures/`. They range from
+  the coinbase of block 1 to an output of witness version 2, the P2MR example
+  address of BIP-360.
 - [`src/`](src/): a Rust library that implements detection level 1 of the
   spec: script parsing, reveal detection, key groups, classes, reasons, flags
   and scenario outcomes. The `esplora` feature reads an Esplora server, and
@@ -29,7 +35,7 @@ no keys and signs nothing.
 - [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
   in the vector file is backed by chain data. Python 3, standard library only.
 
-## What is not here yet
+## Still missing
 
 - Declarations in the command-line tool. The library accepts them; the CLI
   does not.

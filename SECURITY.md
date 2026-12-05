@@ -1,15 +1,16 @@
 # Security
 
-pq-exposure reads public chain data: it creates no keys and signs nothing.
-CI fails a change that adds signing code to `src/`, and the crate forbids
-`unsafe` code. A flaw can still mislead a holder who relies on it, for
-example:
+pq-exposure only reads public chain data and never needs a private key. CI
+rejects any change that adds signing code to `src/`, and the crate forbids
+`unsafe`.
+
+Bugs can still hurt someone who trusts the report. These matter most:
 
 - a script reported as less exposed than it is,
-- coins left out of a report, or
+- coins left out of a report,
 - a request that tells a server more than the scan needs.
 
-Please report such a flaw privately, through GitHub's
+Please report them privately, through GitHub's
 [private vulnerability reporting](https://github.com/hunterinvariants/bitcoin-pq-exposure/security/advisories/new),
-not in a public issue. You will get an answer within seven days. A fix is
-released before the flaw is described in public.
+not in a public issue. You will get an answer within seven days, and the fix
+ships before the problem is described in public.
