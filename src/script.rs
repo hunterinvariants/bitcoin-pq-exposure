@@ -1,0 +1,385 @@
+//! scriptPubKey parsing, key validity and the script forms a key can lock.
+//!
+//! Nothing in this module looks at chain data. What follows from a script
+//! alone is its type and, for some types, one reason code. A hashed script
+//! gets no reason here: whether its key was revealed is a question for the
+//! history (rules C2 and C4).
+
+use crate::taxonomy::Reason;
+use bitcoin::hashes::{hash160 as h160, sha256 as s256, Hash};
+use bitcoin::secp256k1::{PublicKey, XOnlyPublicKey};
+
+pub fn hash160(data: &[u8]) -> [u8; 20] {
+    h160::Hash::hash(data).to_byte_array()
+}
+
+pub fn sha256(data: &[u8]) -> [u8; 32] {
+    s256::Hash::hash(data).to_byte_array()
+}
+
+/// A scriptPubKey with the data the classifier needs from it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ParsedScript {
+    /// `<key> OP_CHECKSIG`. The key has the form of a key; it may still be invalid.
+    P2pk { key: Vec<u8> },
+    P2pkh { key_hash: [u8; 20] },
+    P2sh { script_hash: [u8; 20] },
+    P2wpkh { key_hash: [u8; 20] },
+    P2wsh { program: [u8; 32] },
+    P2tr { output_key: [u8; 32] },
+    /// `m <push>… n OP_CHECKMULTISIG` with 33- or 65-byte pushes, valid or not.
+    BareMultisig { m: u8, keys: Vec<Vec<u8>> },
+    OpReturn,
+    /// Pay-to-anchor.
+    P2a,
+    /// Witness version 0 with a program that is neither 20 nor 32 bytes (BIP-141: always fails).
+    WitnessInvalid,
+    WitnessUnknown { version: u8 },
+    Nonstandard,
+}
+
+/// One script operation: the opcode and, for pushes, the pushed bytes.
+pub(crate) type Op<'a> = (u8, Option<&'a [u8]>);
+
+/// `None` if a push runs past the end of the script.
+pub(crate) fn script_ops(script: &[u8]) -> Option<Vec<Op<'_>>> {
+    let mut ops = Vec::new();
+    let mut i = 0;
+    while i < script.len() {
+        let op = script[i];
+        i += 1;
+        let len = match op {
+            0x00 => {
+                ops.push((op, Some(&script[i..i])));
+                continue;
+            }
+            0x01..=0x4b => op as usize,
+            0x4c..=0x4e => {
+                let width = 1 << (op - 0x4c); // 1, 2 or 4 length bytes
+                let bytes = script.get(i..i + width)?;
+                i += width;
+                bytes.iter().rev().fold(0usize, |n, b| (n << 8) | *b as usize)
+            }
+            _ => {
+                ops.push((op, None));
+                continue;
+            }
+        };
+        ops.push((op, Some(script.get(i..i.checked_add(len)?)?)));
+        i += len;
+    }
+    Some(ops)
+}
+
+/// Length and prefix of a SEC1 public key, hybrid encodings included.
+pub fn has_key_form(bytes: &[u8]) -> bool {
+    matches!((bytes.len(), bytes.first()), (33, Some(2 | 3)) | (65, Some(4 | 6 | 7)))
+}
+
+/// A valid secp256k1 point in SEC1 encoding. A push of the right length that
+/// is not a point is data, not a key (spec section 2).
+pub fn parse_key(bytes: &[u8]) -> Option<PublicKey> {
+    if has_key_form(bytes) {
+        PublicKey::from_slice(bytes).ok()
+    } else {
+        None
+    }
+}
+
+fn small_int(op: u8) -> Option<u8> {
+    (0x51..=0x60).contains(&op).then(|| op - 0x50)
+}
+
+pub fn parse_script(spk: &[u8]) -> ParsedScript {
+    use ParsedScript::*;
+    let n = spk.len();
+    if n > 0 && spk[0] == 0x6a {
+        return OpReturn;
+    }
+    if n == 25 && spk[..3] == [0x76, 0xa9, 0x14] && spk[23..] == [0x88, 0xac] {
+        return P2pkh { key_hash: spk[3..23].try_into().unwrap() };
+    }
+    if n == 23 && spk[..2] == [0xa9, 0x14] && spk[22] == 0x87 {
+        return P2sh { script_hash: spk[2..22].try_into().unwrap() };
+    }
+    if (n == 35 || n == 67) && spk[0] as usize == n - 2 && spk[n - 1] == 0xac && has_key_form(&spk[1..n - 1]) {
+        return P2pk { key: spk[1..n - 1].to_vec() };
+    }
+    // A witness program is a version opcode followed by exactly one push of
+    // 2 to 40 bytes. Without the length check every short script starting
+    // with OP_0 or OP_1..OP_16 would be taken for one.
+    if (4..=42).contains(&n) && spk[1] as usize == n - 2 && (spk[0] == 0 || small_int(spk[0]).is_some()) {
+        let version = small_int(spk[0]).unwrap_or(0);
+        let program = &spk[2..];
+        return match (version, program.len()) {
+            (0, 20) => P2wpkh { key_hash: program.try_into().unwrap() },
+            (0, 32) => P2wsh { program: program.try_into().unwrap() },
+            (0, _) => WitnessInvalid,
+            (1, 32) => P2tr { output_key: program.try_into().unwrap() },
+            (1, 2) if program == [0x4e, 0x73] => P2a,
+            _ => WitnessUnknown { version },
+        };
+    }
+    if let Some(ops) = script_ops(spk) {
+        if ops.len() >= 4 && ops[ops.len() - 1].0 == 0xae {
+            let pushes = &ops[1..ops.len() - 2];
+            if let (Some(m), Some(total)) = (small_int(ops[0].0), small_int(ops[ops.len() - 2].0)) {
+                let keys: Option<Vec<Vec<u8>>> = pushes
+                    .iter()
+                    .map(|(_, data)| data.filter(|d| d.len() == 33 || d.len() == 65).map(<[u8]>::to_vec))
+                    .collect();
+                if let Some(keys) = keys.filter(|k| k.len() == total as usize) {
+                    return BareMultisig { m, keys };
+                }
+            }
+        }
+    }
+    Nonstandard
+}
+
+impl ParsedScript {
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::P2pk { .. } => "p2pk",
+            Self::P2pkh { .. } => "p2pkh",
+            Self::P2sh { .. } => "p2sh",
+            Self::P2wpkh { .. } => "p2wpkh",
+            Self::P2wsh { .. } => "p2wsh",
+            Self::P2tr { .. } => "p2tr",
+            Self::BareMultisig { .. } => "bare_multisig",
+            Self::OpReturn => "op_return",
+            Self::P2a => "p2a",
+            Self::WitnessInvalid => "witness_invalid",
+            Self::WitnessUnknown { .. } => "witness_unknown",
+            Self::Nonstandard => "nonstandard",
+        }
+    }
+
+    /// The reason that follows from the scriptPubKey alone. `None` for the
+    /// hashed types, whose reasons come from history and declarations.
+    pub fn type_reason(&self) -> Option<Reason> {
+        match self {
+            Self::P2pk { key } => Some(if parse_key(key).is_some() { Reason::P2pk } else { Reason::Unspendable }),
+            Self::BareMultisig { m, .. } => {
+                Some(if self.own_keys().len() >= *m as usize { Reason::BareMultisig } else { Reason::Unspendable })
+            }
+            Self::P2tr { output_key } => Some(if XOnlyPublicKey::from_slice(output_key).is_ok() {
+                Reason::P2trOutputKey
+            } else {
+                Reason::Unspendable
+            }),
+            Self::OpReturn | Self::WitnessInvalid => Some(Reason::Unspendable),
+            Self::P2a => Some(Reason::NoEcKey),
+            Self::WitnessUnknown { .. } => Some(Reason::UnknownWitnessVersion),
+            Self::Nonstandard => Some(Reason::UnparsedScript),
+            Self::P2pkh { .. } | Self::P2sh { .. } | Self::P2wpkh { .. } | Self::P2wsh { .. } => None,
+        }
+    }
+
+    /// A hash hides the key or script until the output is spent.
+    pub fn is_hashed(&self) -> bool {
+        matches!(self, Self::P2pkh { .. } | Self::P2sh { .. } | Self::P2wpkh { .. } | Self::P2wsh { .. })
+    }
+
+    /// The 20-byte key hash of a single-key hashed script.
+    pub fn key_hash(&self) -> Option<[u8; 20]> {
+        match self {
+            Self::P2pkh { key_hash } | Self::P2wpkh { key_hash } => Some(*key_hash),
+            _ => None,
+        }
+    }
+
+    /// Valid public keys that are in the clear in the scriptPubKey.
+    pub fn own_keys(&self) -> Vec<PublicKey> {
+        match self {
+            Self::P2pk { key } => parse_key(key).into_iter().collect(),
+            Self::BareMultisig { keys, .. } => keys.iter().filter_map(|k| parse_key(k)).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// `(keys_required, keys_total)` where the script alone tells.
+    pub fn key_counts(&self) -> Option<(u8, u8)> {
+        match self {
+            Self::P2pk { .. } | Self::P2pkh { .. } | Self::P2wpkh { .. } | Self::P2tr { .. } => Some((1, 1)),
+            Self::BareMultisig { m, keys } => Some((*m, keys.len() as u8)),
+            _ => None,
+        }
+    }
+}
+
+pub fn p2pkh_script(key_hash: &[u8; 20]) -> Vec<u8> {
+    [&[0x76, 0xa9, 0x14][..], key_hash, &[0x88, 0xac]].concat()
+}
+
+pub fn p2wpkh_script(key_hash: &[u8; 20]) -> Vec<u8> {
+    [&[0x00, 0x14][..], key_hash].concat()
+}
+
+pub fn p2sh_script(script_hash: &[u8; 20]) -> Vec<u8> {
+    [&[0xa9, 0x14][..], script_hash, &[0x87]].concat()
+}
+
+/// P2SH-P2WPKH: the P2SH script whose redeem script is `0014 <key_hash>`.
+pub fn nested_p2wpkh_script(key_hash: &[u8; 20]) -> Vec<u8> {
+    p2sh_script(&hash160(&p2wpkh_script(key_hash)))
+}
+
+pub fn p2pk_script(key: &[u8]) -> Vec<u8> {
+    [&[key.len() as u8][..], key, &[0xac]].concat()
+}
+
+/// Rule G2: the single-key scripts that commit to the same key hash.
+pub fn sibling_scripts(key_hash: &[u8; 20]) -> [Vec<u8>; 3] {
+    [p2pkh_script(key_hash), p2wpkh_script(key_hash), nested_p2wpkh_script(key_hash)]
+}
+
+/// The single-key scripts one public key can lock.
+pub struct KeyScripts {
+    /// The rule G2 siblings of the compressed key's hash: P2PKH, P2WPKH, P2SH-P2WPKH.
+    pub compressed_family: [Vec<u8>; 3],
+    /// The same three for the hash of the uncompressed key. The two SegWit
+    /// forms are non-standard to spend but valid by consensus.
+    pub uncompressed_family: [Vec<u8>; 3],
+    /// P2PK with the compressed and with the uncompressed key.
+    pub p2pk: [Vec<u8>; 2],
+}
+
+impl KeyScripts {
+    pub fn all(&self) -> impl Iterator<Item = &Vec<u8>> {
+        self.compressed_family.iter().chain(&self.uncompressed_family).chain(&self.p2pk)
+    }
+
+    /// Are both scripts rule G2 siblings, committing to the same hash of this key?
+    pub fn are_siblings(&self, a: &[u8], b: &[u8]) -> bool {
+        [&self.compressed_family, &self.uncompressed_family]
+            .iter()
+            .any(|family| family.iter().any(|s| s == a) && family.iter().any(|s| s == b))
+    }
+}
+
+/// Rule G3: every single-key script a public key can lock, in both encodings.
+pub fn key_scripts(key: &PublicKey) -> KeyScripts {
+    let compressed = key.serialize();
+    let uncompressed = key.serialize_uncompressed();
+    KeyScripts {
+        compressed_family: sibling_scripts(&hash160(&compressed)),
+        uncompressed_family: sibling_scripts(&hash160(&uncompressed)),
+        p2pk: [p2pk_script(&compressed), p2pk_script(&uncompressed)],
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const G: &str = "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798";
+    const GY: &str = "483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8";
+
+    fn h(s: &str) -> Vec<u8> {
+        hex::decode(s).unwrap()
+    }
+
+    fn classify(spk: &[u8]) -> (&'static str, Option<Reason>) {
+        let p = parse_script(spk);
+        (p.type_name(), p.type_reason())
+    }
+
+    /// 33 bytes with prefix 02 and x = 5, which is not on the curve.
+    fn off_curve_key() -> Vec<u8> {
+        let mut k = vec![2u8];
+        k.extend([0u8; 31]);
+        k.push(5);
+        k
+    }
+
+    #[test]
+    fn key_validity_is_curve_membership_not_length() {
+        assert!(parse_key(&h(&format!("02{G}"))).is_some());
+        assert!(parse_key(&h(&format!("04{G}{GY}"))).is_some());
+        assert!(parse_key(&h(&format!("06{G}{GY}"))).is_some(), "hybrid encoding with matching parity");
+        assert!(parse_key(&h(&format!("07{G}{GY}"))).is_none(), "hybrid encoding with wrong parity");
+        assert!(parse_key(&off_curve_key()).is_none());
+        assert!(parse_key(&[0xe4; 65]).is_none());
+    }
+
+    #[test]
+    fn p2pk_shape_and_validity_are_separate() {
+        assert_eq!(classify(&p2pk_script(&h(&format!("02{G}")))), ("p2pk", Some(Reason::P2pk)));
+        assert_eq!(classify(&p2pk_script(&h(&format!("06{G}{GY}")))), ("p2pk", Some(Reason::P2pk)));
+        assert_eq!(classify(&p2pk_script(&off_curve_key())), ("p2pk", Some(Reason::Unspendable)));
+        let mut junk_hybrid = vec![6u8];
+        junk_hybrid.extend([0x11; 64]);
+        assert_eq!(classify(&p2pk_script(&junk_hybrid)), ("p2pk", Some(Reason::Unspendable)));
+    }
+
+    #[test]
+    fn p2tr_needs_a_valid_x_coordinate() {
+        let valid = [&[0x51, 0x20][..], &h(G)].concat();
+        assert_eq!(classify(&valid), ("p2tr", Some(Reason::P2trOutputKey)));
+        let invalid = [&[0x51, 0x20][..], &off_curve_key()[1..]].concat();
+        assert_eq!(classify(&invalid), ("p2tr", Some(Reason::Unspendable)));
+    }
+
+    #[test]
+    fn witness_program_needs_one_push_covering_the_rest() {
+        // bare 1-of-1 multisig with a compressed key starts with OP_1 and is 37 bytes long
+        let multisig = [&[0x51, 0x21][..], &h(&format!("02{G}")), &[0x51, 0xae]].concat();
+        assert_eq!(classify(&multisig), ("bare_multisig", Some(Reason::BareMultisig)));
+        assert_eq!(classify(&[0x51, 0x02, 0xaa, 0xbb, 0xac]), ("nonstandard", Some(Reason::UnparsedScript)));
+        assert_eq!(classify(&h("51024e73")), ("p2a", Some(Reason::NoEcKey)));
+        assert_eq!(classify(&h("00050102030405")), ("witness_invalid", Some(Reason::Unspendable)));
+        assert_eq!(classify(&h("5103010203")), ("witness_unknown", Some(Reason::UnknownWitnessVersion)));
+    }
+
+    #[test]
+    fn multisig_counts_valid_keys_against_m() {
+        let key = h(&format!("02{G}"));
+        let two_of_two_one_valid =
+            [&[0x52, 0x21][..], &key, &[0x21], &off_curve_key(), &[0x52, 0xae]].concat();
+        assert_eq!(classify(&two_of_two_one_valid), ("bare_multisig", Some(Reason::Unspendable)));
+        let one_of_two_one_valid =
+            [&[0x51, 0x21][..], &key, &[0x21], &off_curve_key(), &[0x52, 0xae]].concat();
+        assert_eq!(classify(&one_of_two_one_valid), ("bare_multisig", Some(Reason::BareMultisig)));
+        // the count opcode must match the number of pushes
+        let wrong_count = [&[0x51, 0x21][..], &key, &[0x53, 0xae]].concat();
+        assert_eq!(classify(&wrong_count), ("nonstandard", Some(Reason::UnparsedScript)));
+    }
+
+    #[test]
+    fn degenerate_scripts_do_not_panic() {
+        for spk in [&[][..], &[0x51], &[0x00], &[0x4c], &[0x4e, 0xff, 0xff, 0xff, 0xff], &[0x21, 0x02], &[0xae]] {
+            let _ = classify(spk);
+        }
+        assert_eq!(classify(&[]), ("nonstandard", Some(Reason::UnparsedScript)));
+        assert_eq!(classify(&[0x6a]), ("op_return", Some(Reason::Unspendable)));
+        assert!(script_ops(&[0x05, 0x01]).is_none(), "truncated push");
+    }
+
+    #[test]
+    fn hashed_types_have_no_reason_of_their_own() {
+        for spk in [p2pkh_script(&[7; 20]), p2wpkh_script(&[7; 20]), p2sh_script(&[7; 20])] {
+            let p = parse_script(&spk);
+            assert!(p.is_hashed());
+            assert_eq!(p.type_reason(), None);
+        }
+    }
+
+    #[test]
+    fn key_scripts_cover_both_encodings() {
+        let key = parse_key(&h(&format!("04{G}{GY}"))).unwrap();
+        let expanded = key_scripts(&key);
+        let scripts: Vec<Vec<u8>> = expanded.all().cloned().collect();
+        assert_eq!(scripts.len(), 8);
+        let [p2pkh_c, p2wpkh_c, nested_c] = &expanded.compressed_family;
+        let [p2pkh_u, p2wpkh_u, _] = &expanded.uncompressed_family;
+        assert!(expanded.are_siblings(p2pkh_c, nested_c) && expanded.are_siblings(p2pkh_u, p2wpkh_u));
+        assert!(!expanded.are_siblings(p2pkh_c, p2pkh_u), "same key, different hash");
+        assert!(!expanded.are_siblings(p2wpkh_c, &expanded.p2pk[0]));
+        // the generator point's well-known addresses, as scripts
+        assert!(scripts.contains(&h("76a914751e76e8199196d454941c45d1b3a323f1433bd688ac")), "P2PKH, compressed");
+        assert!(scripts.contains(&h("76a91491b24bf9f5288532960ac687abb035127b1d28a588ac")), "P2PKH, uncompressed");
+        assert!(scripts.contains(&h("0014751e76e8199196d454941c45d1b3a323f1433bd6")), "P2WPKH");
+        assert!(scripts.contains(&h("a914bcfeb728b584253d5f3f70bcb780e9ef218a68f487")), "P2SH-P2WPKH");
+    }
+}

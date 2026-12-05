@@ -8,4 +8,6 @@ repository = "https://github.com/hunterinvariants/bitcoin-pq-exposure"
 rust-version = "1.82"
 
 [dependencies]
+bitcoin = "0.32"
+hex = "0.4"
 serde = { version = "1", features = ["derive"] }
