@@ -3,13 +3,14 @@
 
 #![forbid(unsafe_code)]
 
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{ArgGroup, Parser, Subcommand, ValueEnum};
 use pq_exposure::build::{self, Batch, BuildRequest, Destination};
+use pq_exposure::electrum::{CertificatePin, Connection, ElectrumSource, ServerAddress, DEFAULT_MAX_TXS};
 use pq_exposure::esplora::{EsploraSource, UreqClient};
 use pq_exposure::input::{parse_declaration, parse_item, parse_lines, Declared, Item};
 use pq_exposure::plan::{Feerate, Planning, Registry};
 use pq_exposure::render;
-use pq_exposure::source::{CachedSource, ChainSource};
+use pq_exposure::source::{CachedSource, ChainSource, TransactionSource};
 use pq_exposure::taxonomy::Reason;
 use pq_exposure::wallet::{AccountSpec, WalletError, DEFAULT_GAP_LIMIT};
 use pq_exposure::{scan_with_data, Account, Declaration, Report, ScanRequest, Target};
@@ -33,16 +34,33 @@ enum Command {
 }
 
 #[derive(Parser)]
+#[command(group(ArgGroup::new("server").required(true).args(["esplora", "electrum"])))]
 struct ScanArgs {
     /// Esplora HTTP API root. There is no default.
-    #[arg(long)]
-    esplora: String,
-    /// Pause before each request, in milliseconds.
-    #[arg(long = "delay-ms", default_value_t = 500)]
-    delay_ms: u64,
-    /// History pages to read for one script before giving up.
-    #[arg(long = "max-pages", default_value_t = 40)]
-    max_pages: usize,
+    #[arg(long, value_name = "URL")]
+    esplora: Option<String>,
+    /// Electrum server, such as your own electrs or Fulcrum:
+    /// tcp://HOST:PORT, or ssl://HOST:PORT for TLS.
+    #[arg(long, value_name = "URL")]
+    electrum: Option<String>,
+    /// For an ssl:// Electrum server: the SHA-256 fingerprint of its
+    /// certificate, which is then accepted also if it is self-signed.
+    #[arg(long = "electrum-cert-sha256", value_name = "FINGERPRINT")]
+    electrum_cert_sha256: Option<String>,
+    /// Pause before each request to Esplora, or each group of requests to
+    /// Electrum, in milliseconds. 500 for Esplora, 0 for Electrum unless
+    /// given.
+    #[arg(long = "delay-ms")]
+    delay_ms: Option<u64>,
+    /// Esplora: history pages to read for one script before giving up (40
+    /// unless given).
+    #[arg(long = "max-pages")]
+    max_pages: Option<usize>,
+    /// Electrum: transactions of one script's history to read for its first
+    /// spend, or all of them up to the as-of block with Fulcrum, before
+    /// giving up (1000 unless given).
+    #[arg(long = "max-txs")]
+    max_txs: Option<usize>,
     /// Unused scripts in a row that end the search along one derivation path
     /// of a descriptor or extended public key.
     #[arg(long, default_value_t = DEFAULT_GAP_LIMIT)]
@@ -103,6 +121,34 @@ enum Fail {
     Run(String),
 }
 
+/// The server to read and how.
+enum Server {
+    Esplora { url: String, delay: Duration, max_pages: usize },
+    Electrum { address: ServerAddress, pin: Option<CertificatePin>, delay: Duration, max_txs: usize },
+}
+
+/// A connected server.
+enum Backend {
+    Esplora(EsploraSource<UreqClient>),
+    Electrum(ElectrumSource<Connection>),
+}
+
+impl Backend {
+    fn chain(&self) -> &dyn ChainSource {
+        match self {
+            Self::Esplora(source) => source,
+            Self::Electrum(source) => source,
+        }
+    }
+
+    fn transactions(&self) -> &dyn TransactionSource {
+        match self {
+            Self::Esplora(source) => source,
+            Self::Electrum(source) => source,
+        }
+    }
+}
+
 /// What --to and the options with it ask for.
 struct Building {
     destinations: Vec<Destination>,
@@ -141,6 +187,7 @@ fn run() -> Result<(), Fail> {
     let Command::Scan(args) = cli.command;
 
     // Everything given is read before the first request.
+    let server = read_server(&args)?;
     let planning = read_planning(&args)?;
     let building = read_building(&args)?;
     let everything = read_declarations(&args)?;
@@ -149,9 +196,9 @@ fn run() -> Result<(), Fail> {
         check_not_shared(building, &given, &everything)?;
     }
 
-    let esplora = connect(&args)?;
+    let backend = connect(server)?;
     // Finding a wallet's scripts and scanning them read the same scripts.
-    let source = CachedSource::new(&esplora);
+    let source = CachedSource::new(backend.chain());
     let mut request = ScanRequest { plan: planning.clone(), ..Default::default() };
     add_items(&mut request, given, &source, args.gap)?;
     for d in everything {
@@ -168,11 +215,12 @@ fn run() -> Result<(), Fail> {
                 max_fee_sat: building.max_fee_sat,
             };
             let sweeps = build::sweeps(&report, &data);
-            Some((build::build(&sweeps, &data, &request, &source, &esplora).map_err(run_err)?, building.dir))
+            let batch = build::build(&sweeps, &data, &request, &source, backend.transactions()).map_err(run_err)?;
+            Some((batch, building.dir))
         }
         _ => None,
     };
-    check_as_of(&esplora)?;
+    check_as_of(&backend)?;
     write_report(&args, &report)?;
     match batch {
         Some((batch, dir)) => write_batch(&batch, &dir),
@@ -257,9 +305,45 @@ fn parse_accounts(items: Vec<Given<Item>>) -> Result<Vec<Given<Parsed>>, Fail> {
     Ok(given)
 }
 
-fn connect(args: &ScanArgs) -> Result<EsploraSource<UreqClient>, Fail> {
-    let client = UreqClient::with_delay(&args.esplora, Duration::from_millis(args.delay_ms)).map_err(run_err)?;
-    Ok(EsploraSource::connect(client).map_err(run_err)?.with_max_pages(args.max_pages))
+/// `--esplora` or `--electrum`, and the options that go with each.
+fn read_server(args: &ScanArgs) -> Result<Server, Fail> {
+    let usage = |m: &str| Err(Fail::Usage(m.into()));
+    let delay = |default: u64| Duration::from_millis(args.delay_ms.unwrap_or(default));
+    if let Some(url) = &args.esplora {
+        if args.max_txs.is_some() {
+            return usage("--max-txs is for --electrum; --esplora reads --max-pages");
+        }
+        if args.electrum_cert_sha256.is_some() {
+            return usage("--electrum-cert-sha256 needs an ssl:// address in --electrum");
+        }
+        return Ok(Server::Esplora { url: url.clone(), delay: delay(500), max_pages: args.max_pages.unwrap_or(40) });
+    }
+    let text = args.electrum.as_deref().ok_or_else(|| Fail::Usage("give --esplora or --electrum".into()))?;
+    if args.max_pages.is_some() {
+        return usage("--max-pages is for --esplora; --electrum reads --max-txs");
+    }
+    let address: ServerAddress = text.parse().map_err(|e| Fail::Usage(format!("--electrum: {e}")))?;
+    let pin = match &args.electrum_cert_sha256 {
+        None => None,
+        Some(_) if !address.tls => return usage("--electrum-cert-sha256 needs an ssl:// address in --electrum"),
+        Some(text) => Some(text.parse().map_err(|e| Fail::Usage(format!("--electrum-cert-sha256: {e}")))?),
+    };
+    Ok(Server::Electrum { address, pin, delay: delay(0), max_txs: args.max_txs.unwrap_or(DEFAULT_MAX_TXS) })
+}
+
+fn connect(server: Server) -> Result<Backend, Fail> {
+    match server {
+        Server::Esplora { url, delay, max_pages } => {
+            let client = UreqClient::with_delay(url, delay).map_err(run_err)?;
+            Ok(Backend::Esplora(EsploraSource::connect(client).map_err(run_err)?.with_max_pages(max_pages)))
+        }
+        Server::Electrum { address, pin, delay, max_txs } => {
+            let connection = Connection::open(&address, pin).map_err(run_err)?.with_delay(delay);
+            let source = ElectrumSource::connect(connection).map_err(run_err)?.with_max_txs(max_txs);
+            eprintln!("{address}: {}, block {}", source.server(), source.as_of().height);
+            Ok(Backend::Electrum(source))
+        }
+    }
 }
 
 /// Adds the scripts, the accounts with their derived scripts, and the
@@ -307,9 +391,14 @@ fn discover(place: &str, id: &str, spec: &AccountSpec, source: &dyn ChainSource,
     Ok(account)
 }
 
-/// Checks that the as-of block is still on the server's chain, and warns if
-/// blocks were added while the scan ran.
-fn check_as_of(esplora: &EsploraSource<UreqClient>) -> Result<(), Fail> {
+/// Checks that the as-of block is still on the server's chain. For Esplora,
+/// also warns if blocks were added while the scan ran; the Electrum backend
+/// reads every history as of the block.
+fn check_as_of(backend: &Backend) -> Result<(), Fail> {
+    let esplora = match backend {
+        Backend::Esplora(esplora) => esplora,
+        Backend::Electrum(electrum) => return electrum.check_as_of().map_err(run_err),
+    };
     esplora.check_as_of().map_err(run_err)?;
     let added = esplora.blocks_since_as_of().map_err(run_err)?;
     if added > 0 {

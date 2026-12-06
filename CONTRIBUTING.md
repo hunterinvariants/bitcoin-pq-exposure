@@ -21,6 +21,11 @@ do; the parts are private and used through the root.
 - `src/render.rs`, `src/render/`: the Markdown report, one module per section.
 - `src/esplora.rs`, `src/esplora/`: the Esplora backend: the HTTP client, the
   JSON it reads, and the history of one script.
+- `src/electrum.rs`, `src/electrum/`: the Electrum backend. `rpc` holds the
+  messages of the protocol, `net` the connection over TCP or TLS, `tls` the
+  certificate checks, and `history` reads one script's history as of the
+  block. `tests/common/electrum.rs` is the fake server the tests use, and
+  `tests/common/regtest.rs` drives a regtest node for the opt-in tests.
 - `src/script.rs`, `src/reveal.rs`, `src/taxonomy.rs`, `src/source.rs`,
   `src/input.rs`, `src/wallet.rs`: script parsing, reveal detection, classes
   and codes, the chain source interface, input lines, and descriptors.

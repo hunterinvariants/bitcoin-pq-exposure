@@ -1,11 +1,17 @@
-//! The command-line tool, run against a small Esplora server on this machine.
+//! The command-line tool, run against a small Esplora server and a small
+//! Electrum server on this machine.
 #![cfg(feature = "cli")]
+
+mod common;
 
 use base64::Engine;
 use bitcoin::absolute::LockTime;
+use bitcoin::hashes::hash160;
 use bitcoin::hashes::Hash;
+use bitcoin::secp256k1::{PublicKey, Secp256k1, SecretKey};
 use bitcoin::transaction::Version;
 use bitcoin::{base58, consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
+use common::electrum::{spawn_tcp, FakeChain, Quirks};
 use pq_exposure::script::sha256;
 use pq_exposure::wallet::AccountSpec;
 use serde_json::{json, Value};
@@ -436,4 +442,106 @@ fn building_needs_its_options_before_any_request() {
     assert!(server.paths().is_empty());
     assert!(!fresh.exists());
     std::fs::remove_dir_all(&full).unwrap();
+}
+
+/// A chain on which a P2WPKH script was spent from, which shows its key,
+/// and still holds one output. Returns the chain and the script.
+fn spent_p2wpkh() -> (FakeChain, Vec<u8>) {
+    let secp = Secp256k1::new();
+    let key = PublicKey::from_secret_key(&secp, &SecretKey::from_slice(&[7; 32]).unwrap()).serialize();
+    let mut script = vec![0x00, 0x14];
+    script.extend_from_slice(&hash160::Hash::hash(&key).to_byte_array());
+    let mut chain = FakeChain::new(TIP);
+    let first = chain.add(800_000, funding(1, &script));
+    chain.add(800_010, funding(2, &script));
+    let spend = Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::ZERO,
+        input: vec![TxIn {
+            previous_output: OutPoint { txid: first.parse().unwrap(), vout: 0 },
+            script_sig: ScriptBuf::new(),
+            sequence: Sequence::MAX,
+            witness: Witness::from_slice(&[vec![0x30; 71], key.to_vec()]),
+        }],
+        output: vec![TxOut { value: Amount::from_sat(9_000), script_pubkey: ScriptBuf::from_bytes(vec![0x51]) }],
+    };
+    chain.add(800_020, spend);
+    (chain, script)
+}
+
+#[test]
+fn a_scan_and_a_build_through_electrum() {
+    let (chain, script) = spent_p2wpkh();
+    let (address, seen) = spawn_tcp(Arc::new(Mutex::new(chain)), Quirks { notify: true, ..Quirks::default() });
+    let dir = empty_dir("electrum-batch");
+    let to = format!("wpkh({XPUB}/0/*)");
+    let item = format!("script:{}", hex::encode(&script));
+    let args = [
+        "scan",
+        "--electrum",
+        &address,
+        "--feerate",
+        "2",
+        "--to",
+        &to,
+        "--max-fee",
+        "1000",
+        "--psbt-dir",
+        dir.to_str().unwrap(),
+        &item,
+    ];
+    let output = run(&args, "");
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(stderr(&output).starts_with(&format!("{address}: FakeElectrum 1.0, block {TIP}\n")), "{}", stderr(&output));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["backend"], json!({"kind": "electrum", "detection_level": 1}));
+    assert_eq!(report["as_of"]["height"], TIP);
+    let group = &report["key_groups"][0];
+    assert_eq!(group["exposure"]["class"], "at_rest_by_history");
+    assert_eq!(group["plan"]["action"], "sweep");
+
+    let batch: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("batch.json")).unwrap()).unwrap();
+    let t = &batch["transactions"][0];
+    assert_eq!(t["inputs"].as_array().unwrap().len(), 1, "the output that is left");
+    assert_eq!(t["inputs"][0]["value_sat"], 10_002);
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    let methods = seen.lock().unwrap().methods.clone();
+    assert_eq!(methods[..2], ["server.version", "blockchain.headers.subscribe"]);
+    assert_eq!(methods.last().unwrap(), "blockchain.block.header", "the as-of block is checked at the end");
+}
+
+#[test]
+fn the_server_options_are_checked_before_any_request() {
+    let (address, seen) = spawn_tcp(Arc::new(Mutex::new(FakeChain::new(TIP))), Quirks::default());
+    let tls = address.replace("tcp://", "ssl://");
+    let script = format!("script:{P2TR}");
+    let pin = "AB:".repeat(31) + "CD";
+    let cases: Vec<(Vec<&str>, &str)> = vec![
+        (vec![&script], "error: the following required arguments were not provided"),
+        (vec!["--esplora", "http://127.0.0.1:9", "--electrum", &address, &script], "error: the argument"),
+        (
+            vec!["--electrum", "127.0.0.1:50001", &script],
+            "--electrum: 127.0.0.1:50001: give tcp://HOST:PORT or ssl://HOST:PORT",
+        ),
+        (
+            vec!["--electrum", &address, "--electrum-cert-sha256", &pin, &script],
+            "--electrum-cert-sha256 needs an ssl:// address",
+        ),
+        (
+            vec!["--esplora", "http://127.0.0.1:9", "--electrum-cert-sha256", &pin, &script],
+            "--electrum-cert-sha256 needs an ssl:// address",
+        ),
+        (vec!["--electrum", &tls, "--electrum-cert-sha256", "zz", &script], "--electrum-cert-sha256: zz: not hex"),
+        (vec!["--electrum", &address, "--max-pages", "3", &script], "--max-pages is for --esplora"),
+        (vec!["--esplora", "http://127.0.0.1:9", "--max-txs", "3", &script], "--max-txs is for --electrum"),
+    ];
+    for (extra, expected) in cases {
+        let mut args = vec!["scan"];
+        args.extend(extra);
+        let output = run(&args, "");
+        assert_eq!(output.status.code(), Some(2), "{args:?}: {}", stderr(&output));
+        assert!(stderr(&output).starts_with(expected), "{args:?}: {}", stderr(&output));
+    }
+    assert!(seen.lock().unwrap().methods.is_empty());
 }

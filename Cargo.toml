@@ -18,15 +18,22 @@ serde_json = { version = "1", optional = true }
 clap = { version = "4.5", optional = true, features = ["derive"] }
 miniscript = { version = "13", optional = true }
 base64 = { version = "0.22", optional = true }
+# The same rustls and roots that ureq already uses, with the same provider.
+rustls = { version = "0.23", optional = true, default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = { version = "1", optional = true }
 
 [dev-dependencies]
 serde_json = "1"
+# Self-signed certificates for the TLS tests of the Electrum client.
+# Cargo.lock holds time at 0.3.41, which Rust 1.82 builds; the newest time does not.
+rcgen = { version = "0.13", default-features = false, features = ["crypto", "ring"] }
 
 [features]
 default = []
 esplora = ["dep:ureq", "dep:serde_json"]
+electrum = ["dep:serde_json", "dep:rustls", "dep:webpki-roots"]
 descriptors = ["dep:miniscript", "dep:base64"]
-cli = ["esplora", "descriptors", "dep:clap"]
+cli = ["esplora", "electrum", "descriptors", "dep:clap"]
 
 [[bin]]
 name = "pq-exposure"

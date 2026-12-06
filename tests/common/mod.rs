@@ -9,6 +9,12 @@ use pq_exposure::{Declaration, ScanRequest, Target};
 use serde_json::Value;
 use std::path::PathBuf;
 
+#[cfg(feature = "electrum")]
+pub mod electrum;
+pub mod live;
+#[cfg(feature = "electrum")]
+pub mod regtest;
+
 fn dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("spec/test-vectors")
 }

@@ -38,9 +38,12 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
 - [`src/`](src/): a Rust library that implements detection level 1 of the
   spec: script parsing, reveal detection, key groups, classes, reasons, flags,
   scenario outcomes, and the migration plan with its sizes and fees. The
-  `esplora` feature reads an Esplora server, the `descriptors` feature reads
-  output descriptors and extended public keys and builds unsigned
-  transactions, and the `cli` feature is the `pq-exposure scan` command.
+  `esplora` feature reads an Esplora server, the `electrum` feature reads an
+  Electrum server, the `descriptors` feature reads output descriptors and
+  extended public keys and builds unsigned transactions, and the `cli`
+  feature is the `pq-exposure scan` command.
+- [`docs/self-hosted.md`](docs/self-hosted.md): how to scan through your own
+  Electrum server.
 - [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
   vectors, a public test wallet, and the rewards of blocks 1 to 100.
 - [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
@@ -118,6 +121,37 @@ contacting a server. To scan the vector scripts on a real server:
 PQ_ESPLORA_URL=https://blockstream.info/api cargo test --all-features --test live_esplora -- --ignored --nocapture
 ```
 
+## Scan through your own server
+
+```bash
+cargo run --features cli -- scan --electrum tcp://127.0.0.1:50001 bc1q...
+```
+
+`--electrum` reads an Electrum server, such as your own electrs or Fulcrum,
+at `tcp://HOST:PORT`, or `ssl://HOST:PORT` for TLS. For a self-signed
+certificate, `--electrum-cert-sha256` gives its fingerprint. Every other
+option works as with `--esplora`, with two differences:
+
+- `--max-txs` is how many transactions of one script's history are read to
+  find its first spend (1000 by default), or the whole history up to the
+  as-of block with Fulcrum. If the spend is not among them, the scan stops
+  and names the script. It does not guess.
+- `--delay-ms` is the pause before each group of requests (0 by default).
+
+Each history is read as of the as-of block, also when blocks arrive during
+the scan, and the evidence for a spent script is its earliest spend. None
+of the limits of the Esplora backend above applies. The server is trusted
+for what is confirmed; every transaction it sends is checked against its
+txid.
+
+[`docs/self-hosted.md`](docs/self-hosted.md) describes the server to run,
+how to reach it from another machine, and its limits. In short: the node
+must not be pruned, and Fulcrum cuts its lists at `max_history` without
+saying so. The scanner reads around the cuts, or stops with an error that
+names `max_history`. `tests/electrum.rs` checks the client against a fake
+server, `tests/live_electrum.rs` scans the vector scripts on your own, and
+`tests/regtest_electrum.rs` checks a server in front of a regtest node.
+
 ## Scan a wallet
 
 An item can also be an output descriptor or an extended public key. This is
@@ -148,7 +182,7 @@ Scripts are derived on this machine. The server is asked about single
 scripts and never sees the descriptor or the key. It does see which scripts
 are looked up together, so scanning through someone else's server tells that
 server which addresses belong to one wallet. Use your own server for a
-wallet that matters.
+wallet that matters (see above).
 
 The report names each wallet by an account id such as `acct_a829a399a7e73ff4`,
 a hash of its first scripts, never the key. Standard error shows which input
@@ -265,6 +299,11 @@ Each PSBT carries the whole previous transaction of every input, checked
 against its txid and the output the scan reported, and the scripts a signer
 needs. The output carries its key origins. The inputs carry none: the wallet
 that signs adds them from its own descriptors.
+
+`tests/regtest_migration.rs` goes all the way on a regtest node: it scans a
+wallet with exposed coins of four input types, writes the batch, has the
+node's wallet sign it, and scans again to find nothing exposed.
+[`docs/self-hosted.md`](docs/self-hosted.md) says how to run it.
 
 The build asks the server for the history of every script it tries as a
 destination and for the transactions it spends. The server then knows your

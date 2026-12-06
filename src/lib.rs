@@ -3,15 +3,15 @@
 //!
 //! The crate implements detection level 1 of that spec. Chain data reaches it
 //! through [`source::ChainSource`]. [`source::MemorySource`] holds data it is
-//! given. Network code is compiled only with the `esplora` feature, which
-//! reads a server you name. Addresses and raw scripts are parsed by [`input`].
-//! Output descriptors and extended public keys are read by the `wallet`
-//! module, compiled with the `descriptors` feature. It derives scripts
-//! locally; a chain source never sees a descriptor or a key. [`plan`] adds
-//! migration options, their cost and the ranked plan to a scan that is given
-//! a feerate. The `build` module, also compiled with `descriptors`, turns
-//! the plan into unsigned transactions (PSBTs) to the holder's own
-//! descriptors. [`render`] writes a report as Markdown.
+//! given. Network code is compiled only with the `esplora` and `electrum`
+//! features, each of which reads a server you name. Addresses and raw scripts
+//! are parsed by [`input`]. Output descriptors and extended public keys are
+//! read by the `wallet` module, compiled with the `descriptors` feature. It
+//! derives scripts locally; a chain source never sees a descriptor or a key.
+//! [`plan`] adds migration options, their cost and the ranked plan to a scan
+//! that is given a feerate. The `build` module, also compiled with
+//! `descriptors`, turns the plan into unsigned transactions (PSBTs) to the
+//! holder's own descriptors. [`render`] writes a report as Markdown.
 //!
 //! ```
 //! use pq_exposure::source::{AsOf, MemorySource};
@@ -32,6 +32,8 @@
 
 #[cfg(feature = "descriptors")]
 pub mod build;
+#[cfg(feature = "electrum")]
+pub mod electrum;
 #[cfg(feature = "esplora")]
 pub mod esplora;
 pub mod input;
