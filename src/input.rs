@@ -3,7 +3,7 @@
 //! An item is a mainnet address, or `script:` followed by the scriptPubKey in
 //! hex. Parsing checks the form of the item. It does not classify it.
 
-use bitcoin::{Address, Network};
+use bitcoin::{base58, Address, Network, PrivateKey};
 use std::fmt;
 use std::str::FromStr;
 
@@ -61,6 +61,17 @@ fn parse_script_hex(hex_text: &str) -> Result<Vec<u8>, InputError> {
         return Err(InputError::new("script hex has an odd length"));
     }
     hex::decode(hex_text).map_err(|_| InputError::new("script hex is not valid"))
+}
+
+/// Does the text contain a private key: a WIF key or an extended private key,
+/// of any network? Such input is refused without being repeated.
+pub fn contains_private_key(text: &str) -> bool {
+    text.split(|c: char| !c.is_ascii_alphanumeric()).any(|word| {
+        // An extended key is 78 bytes. A private one has a zero byte in front
+        // of its 32-byte key, where a public key starts with 2 or 3.
+        let extended_private = base58::decode_check(word).is_ok_and(|d| d.len() == 78 && d[45] == 0);
+        extended_private || PrivateKey::from_wif(word).is_ok()
+    })
 }
 
 /// One item per line. Blank lines and lines starting with `#` are skipped.

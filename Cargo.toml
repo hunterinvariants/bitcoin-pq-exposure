@@ -16,6 +16,7 @@ serde = { version = "1", features = ["derive"] }
 ureq = { version = "2", optional = true, default-features = false, features = ["tls"] }
 serde_json = { version = "1", optional = true }
 clap = { version = "4.5", optional = true, features = ["derive"] }
+miniscript = { version = "13", optional = true }
 
 [dev-dependencies]
 serde_json = "1"
@@ -23,6 +24,7 @@ serde_json = "1"
 [features]
 default = []
 esplora = ["dep:ureq", "dep:serde_json"]
+descriptors = ["dep:miniscript"]
 cli = ["esplora", "dep:clap"]
 
 [[bin]]

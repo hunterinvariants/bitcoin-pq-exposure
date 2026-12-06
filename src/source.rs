@@ -8,6 +8,7 @@
 use crate::reveal::input_items;
 use bitcoin::{consensus, Transaction};
 use serde::Serialize;
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -81,6 +82,41 @@ pub trait ChainSource {
     fn as_of(&self) -> &AsOf;
     /// Must not return anything confirmed above the as-of height.
     fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError>;
+}
+
+/// Remembers the history of every script it has been asked for.
+///
+/// Finding the scripts of a wallet and scanning them both look scripts up.
+/// Through this wrapper the source underneath is asked once per script.
+/// Errors are not remembered.
+pub struct CachedSource<'a> {
+    inner: &'a dyn ChainSource,
+    histories: RefCell<BTreeMap<Vec<u8>, ScriptHistory>>,
+}
+
+impl<'a> CachedSource<'a> {
+    pub fn new(inner: &'a dyn ChainSource) -> Self {
+        Self { inner, histories: RefCell::new(BTreeMap::new()) }
+    }
+}
+
+impl ChainSource for CachedSource<'_> {
+    fn kind(&self) -> &'static str {
+        self.inner.kind()
+    }
+
+    fn as_of(&self) -> &AsOf {
+        self.inner.as_of()
+    }
+
+    fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError> {
+        if let Some(known) = self.histories.borrow().get(script_pubkey) {
+            return Ok(known.clone());
+        }
+        let history = self.inner.history(script_pubkey)?;
+        self.histories.borrow_mut().insert(script_pubkey.to_vec(), history.clone());
+        Ok(history)
+    }
 }
 
 /// Builds a [`Spend`] from a raw transaction. The txid is computed from the

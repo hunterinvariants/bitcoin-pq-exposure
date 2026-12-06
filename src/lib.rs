@@ -5,6 +5,9 @@
 //! through [`source::ChainSource`]. [`source::MemorySource`] holds data it is
 //! given. Network code is compiled only with the `esplora` feature, which
 //! reads a server you name. Addresses and raw scripts are parsed by [`input`].
+//! Output descriptors and extended public keys are read by the `wallet`
+//! module, compiled with the `descriptors` feature. It derives scripts
+//! locally; a chain source never sees a descriptor or a key.
 //!
 //! ```
 //! use pq_exposure::source::{AsOf, MemorySource};
@@ -19,7 +22,7 @@
 //!
 //! Not implemented: `MEMPOOL_REVEAL` (confirmed history only), `BARE_OTHER_KEY`
 //! (such scripts are reported as `unknown`, which is never shown as safe),
-//! descriptors, declarations on the command line, migration options and the plan.
+//! declarations on the command line, migration options and the plan.
 
 #![forbid(unsafe_code)]
 
@@ -30,6 +33,8 @@ pub mod reveal;
 pub mod script;
 pub mod source;
 pub mod taxonomy;
+#[cfg(feature = "descriptors")]
+pub mod wallet;
 
 mod scan;
 
