@@ -3,6 +3,7 @@
 mod common;
 
 use common::{load_chain, spk, Vectors};
+use pq_exposure::plan::{Planning, Registry};
 use pq_exposure::render::{markdown, OUTPOINTS_SHOWN};
 use pq_exposure::source::{AsOf, MemorySource, Utxo};
 use pq_exposure::taxonomy::Reason;
@@ -10,12 +11,13 @@ use pq_exposure::{scan, Declaration, Report, ScanRequest, Target};
 use std::path::PathBuf;
 
 /// All 19 vectors in one scan, with the declaration of tv13 made for its
-/// script. The note keeps the sample from saying anything about the real
-/// owner of that address.
+/// script, and a plan at 6 sat/vB. The note keeps the sample from saying
+/// anything about the real owner of that address.
 fn vector_report() -> Report {
     let vectors = Vectors::load();
     let mut source = vectors.source();
-    let mut request = ScanRequest::default();
+    let planning = Planning { registry: Registry::builtin(), feerate: "6".parse().unwrap() };
+    let mut request = ScanRequest { plan: Some(planning), ..Default::default() };
     for v in vectors.all() {
         load_chain(&mut source, v);
         request.scripts.push(spk(v));
@@ -54,7 +56,7 @@ fn the_vector_sample_is_current() {
 fn the_report_has_every_class_in_order_with_its_evidence() {
     let vectors = Vectors::load();
     let text = markdown(&vector_report());
-    let headings: Vec<&str> = text.lines().filter(|l| l.starts_with("### ")).collect();
+    let headings: Vec<&str> = text.lines().filter(|l| l.starts_with("### `")).collect();
     assert_eq!(
         headings,
         [
@@ -80,9 +82,33 @@ fn the_report_has_every_class_in_order_with_its_evidence() {
 }
 
 #[test]
+fn the_plan_comes_before_the_groups_and_names_every_sweep_once() {
+    let report = vector_report();
+    let text = markdown(&report);
+    let plan = text.find("## Plan\n").unwrap();
+    assert!(plan < text.find("## Key groups\n").unwrap());
+    assert!(text.contains("Registry `2026-12`, feerate 6 sat/vB."));
+    let sweeps = report.key_groups.iter().filter(|g| g.plan.as_ref().is_some_and(|p| p.rank.is_some())).count();
+    assert!(sweeps > 0);
+    let table = &text[text.find("### Sweep, in this order").unwrap()..];
+    let rows: Vec<&str> = table.lines().skip(4).take_while(|l| l.starts_with('|')).collect();
+    assert_eq!(rows.len(), sweeps);
+    for (n, row) in rows.iter().enumerate() {
+        assert!(row.starts_with(&format!("| {} | `kg_", n + 1)), "{row}");
+    }
+    assert!(text.contains("- `HOLD_UNECONOMIC`: "));
+    assert!(text.contains("- `UNECONOMIC`: "));
+    assert!(text.contains("   - Options: `p2wpkh_fresh` (standard, exact): 1 transaction, "));
+    assert!(text.contains("`pqb` (nonstandard, vendor): no size"));
+}
+
+#[test]
 fn an_empty_report_says_so() {
     let source = MemorySource::new(AsOf { height: 1, block_hash: "00".repeat(32) });
-    let request = ScanRequest { scripts: vec![hex::decode("0014751e76e8199196d454941c45d1b3a323f1433bd6").unwrap()], ..Default::default() };
+    let request = ScanRequest {
+        scripts: vec![hex::decode("0014751e76e8199196d454941c45d1b3a323f1433bd6").unwrap()],
+        ..Default::default()
+    };
     let mut report = scan(&request, &source).unwrap();
     report.key_groups.clear();
     let text = markdown(&report);
@@ -99,7 +125,11 @@ fn long_lists_of_outputs_are_cut() {
     }
     let request = ScanRequest {
         scripts: vec![script.clone()],
-        declarations: vec![Declaration { code: Reason::SignedMessage, target: Target::ScanSet, note: Some("proof of funds".into()) }],
+        declarations: vec![Declaration {
+            code: Reason::SignedMessage,
+            target: Target::ScanSet,
+            note: Some("proof of funds".into()),
+        }],
         ..Default::default()
     };
     let text = markdown(&scan(&request, &source).unwrap());

@@ -49,10 +49,7 @@ impl HttpGet for Mock {
         if let Some(body) = seq.get_mut(path).and_then(|queue| queue.pop_front()) {
             return Ok(body);
         }
-        self.bodies
-            .get(path)
-            .cloned()
-            .ok_or_else(|| SourceError::Backend(format!("unknown path {path}")))
+        self.bodies.get(path).cloned().ok_or_else(|| SourceError::Backend(format!("unknown path {path}")))
     }
 }
 
@@ -86,11 +83,7 @@ fn views(vectors: &Vectors) -> HashMap<Vec<u8>, View> {
         for u in v["utxo_examples"].as_array().into_iter().flatten() {
             let txid = u["txid"].as_str().unwrap();
             let vout = u["vout"].as_u64().unwrap();
-            if view
-                .utxos
-                .iter()
-                .any(|e| e["txid"] == txid && e["vout"] == vout)
-            {
+            if view.utxos.iter().any(|e| e["txid"] == txid && e["vout"] == vout) {
                 continue;
             }
             view.utxos.push(json!({
@@ -124,33 +117,21 @@ fn views(vectors: &Vectors) -> HashMap<Vec<u8>, View> {
 fn install(mock: &mut Mock, script: &[u8], view: Option<&View>) {
     let hash = script_hash(script);
     let Some(view) = view else {
-        mock.bodies
-            .insert(format!("/scripthash/{hash}"), stats(0, 0));
+        mock.bodies.insert(format!("/scripthash/{hash}"), stats(0, 0));
         return;
     };
     if view.utxos.is_empty() && view.txs.is_empty() {
-        mock.bodies
-            .insert(format!("/scripthash/{hash}"), stats(0, 0));
+        mock.bodies.insert(format!("/scripthash/{hash}"), stats(0, 0));
         return;
     }
     let spent = view.txs.len() as u64;
-    mock.bodies.insert(
-        format!("/scripthash/{hash}"),
-        stats((view.utxos.len() as u64) + spent, spent),
-    );
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/utxo"),
-        serde_json::to_string(&view.utxos).unwrap(),
-    );
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats((view.utxos.len() as u64) + spent, spent));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), serde_json::to_string(&view.utxos).unwrap());
     if spent > 0 {
-        mock.bodies.insert(
-            format!("/scripthash/{hash}/txs/chain"),
-            serde_json::to_string(&view.txs).unwrap(),
-        );
+        mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(&view.txs).unwrap());
         for tx in &view.txs {
             let txid = tx["txid"].as_str().unwrap();
-            mock.bodies
-                .insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
+            mock.bodies.insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
         }
     }
 }
@@ -158,10 +139,8 @@ fn install(mock: &mut Mock, script: &[u8], view: Option<&View>) {
 fn with_tip(vectors: &Vectors) -> Mock {
     let mut mock = Mock::new();
     let as_of = vectors.as_of();
-    mock.bodies
-        .insert("/blocks/tip/height".into(), as_of.height.to_string());
-    mock.bodies
-        .insert(format!("/block-height/{}", as_of.height), as_of.block_hash);
+    mock.bodies.insert("/blocks/tip/height".into(), as_of.height.to_string());
+    mock.bodies.insert(format!("/block-height/{}", as_of.height), as_of.block_hash);
     mock
 }
 
@@ -170,11 +149,7 @@ fn source_for(vectors: &Vectors, chain: &HashMap<Vec<u8>, View>, v: &Value) -> E
     let script = spk(v);
     let mut scripts = vec![script.clone()];
     if let Some(key_hash) = parse_script(&script).key_hash() {
-        scripts.extend(
-            sibling_scripts(&key_hash)
-                .into_iter()
-                .filter(|s| s != &script),
-        );
+        scripts.extend(sibling_scripts(&key_hash).into_iter().filter(|s| s != &script));
     }
     for script in &scripts {
         install(&mut mock, script, chain.get(script));
@@ -186,10 +161,7 @@ fn source_for(vectors: &Vectors, chain: &HashMap<Vec<u8>, View>, v: &Value) -> E
 fn scripthash_is_natural_order_sha256() {
     // tv07 in material/samples. The reversed Electrum form is a different hash.
     let script = hex::decode("00141c45f9eabea103af87125ca1e2546a5b4bb440f2").unwrap();
-    assert_eq!(
-        script_hash(&script),
-        "ddacc51308c8629e7366d23a9ea067655a11583d7214c6384bf96563994b649e"
-    );
+    assert_eq!(script_hash(&script), "ddacc51308c8629e7366d23a9ea067655a11583d7214c6384bf96563994b649e");
 }
 
 #[test]
@@ -197,9 +169,7 @@ fn level_1_vectors_match_through_esplora() {
     let vectors = Vectors::load();
     let chain = views(&vectors);
     let tv06 = spk(vectors.get("tv06"));
-    let sibling = vectors.get("tv07")["evidence"][0]["sibling_script"]
-        .as_str()
-        .unwrap();
+    let sibling = vectors.get("tv07")["evidence"][0]["sibling_script"].as_str().unwrap();
     assert_eq!(sibling, hex::encode(tv06), "tv07's sibling script is tv06");
 
     let mut matched = 0;
@@ -209,15 +179,9 @@ fn level_1_vectors_match_through_esplora() {
         }
         let source = source_for(&vectors, &chain, v);
         assert_eq!(source.kind(), "esplora");
-        let report = scan(
-            &ScanRequest {
-                scripts: vec![spk(v)],
-                declarations: declarations(v),
-                ..Default::default()
-            },
-            &source,
-        )
-        .unwrap_or_else(|e| panic!("{}: {e}", id(v)));
+        let report =
+            scan(&ScanRequest { scripts: vec![spk(v)], declarations: declarations(v), ..Default::default() }, &source)
+                .unwrap_or_else(|e| panic!("{}: {e}", id(v)));
         let got = serde_json::to_value(&report.key_groups[0]).unwrap();
         let expected = &v["expected"];
         assert_eq!(got["exposure"]["class"], expected["class"], "{}", id(v));
@@ -240,13 +204,8 @@ fn never_funded_script_is_one_request() {
     let source = EsploraSource::connect(mock).unwrap();
     log.lock().unwrap().clear();
     let history = source.history(&script).unwrap();
-    assert!(
-        history.spends.is_empty() && history.utxos.is_empty() && history.first_output.is_none()
-    );
-    assert_eq!(
-        *log.lock().unwrap(),
-        vec![format!("/scripthash/{}", script_hash(&script))]
-    );
+    assert!(history.spends.is_empty() && history.utxos.is_empty() && history.first_output.is_none());
+    assert_eq!(*log.lock().unwrap(), vec![format!("/scripthash/{}", script_hash(&script))]);
 }
 
 #[test]
@@ -263,11 +222,7 @@ fn unspent_script_does_not_page_history() {
     assert_eq!(history.utxos.len(), 2);
     assert!(history.spends.is_empty());
     assert!(history.first_output.is_some());
-    assert!(log
-        .lock()
-        .unwrap()
-        .iter()
-        .all(|path| !path.contains("/txs/chain")));
+    assert!(log.lock().unwrap().iter().all(|path| !path.contains("/txs/chain")));
 }
 
 #[test]
@@ -281,31 +236,19 @@ fn fully_spent_script_takes_first_output_from_the_spend() {
     let prev_vout = tx["vin"][0]["vout"].as_u64().unwrap() as u32;
     let hash = script_hash(&script);
     let mut mock = with_tip(&vectors);
-    mock.bodies
-        .insert(format!("/scripthash/{hash}"), stats(1, 1));
-    mock.bodies
-        .insert(format!("/scripthash/{hash}/utxo"), "[]".into());
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/txs/chain"),
-        serde_json::to_string(&json!([tx])).unwrap(),
-    );
-    mock.bodies
-        .insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 1));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), "[]".into());
+    mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(&json!([tx])).unwrap());
+    mock.bodies.insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
     mock.bodies.insert(
         format!("/tx/{prev_txid}/status"),
         json!({"confirmed": true, "block_height": 471000, "block_hash": "00".repeat(64), "block_time": 0}).to_string(),
     );
-    let history = EsploraSource::connect(mock)
-        .unwrap()
-        .history(&script)
-        .unwrap();
+    let history = EsploraSource::connect(mock).unwrap().history(&script).unwrap();
     assert_eq!(history.spends.len(), 1);
     assert!(history.utxos.is_empty());
     let first = history.first_output.expect("the spent output");
-    assert_eq!(
-        (first.txid, first.vout, first.height),
-        (prev_txid, prev_vout, 471000)
-    );
+    assert_eq!((first.txid, first.vout, first.height), (prev_txid, prev_vout, 471000));
 }
 
 #[test]
@@ -318,29 +261,16 @@ fn a_spend_above_the_as_of_block_does_not_count() {
     tx["status"]["block_height"] = json!(vectors.as_of().height + 1);
     let hash = script_hash(&script);
     let mut mock = with_tip(&vectors);
-    mock.bodies
-        .insert(format!("/scripthash/{hash}"), stats(1, 1));
-    mock.bodies
-        .insert(format!("/scripthash/{hash}/utxo"), "[]".into());
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/txs/chain"),
-        serde_json::to_string(&json!([tx])).unwrap(),
-    );
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 1));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), "[]".into());
+    mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(&json!([tx])).unwrap());
     // The server reports a spend, so the history is read to its end.
-    mock.bodies
-        .insert(format!("/scripthash/{hash}/txs/chain/{txid}"), "[]".into());
+    mock.bodies.insert(format!("/scripthash/{hash}/txs/chain/{txid}"), "[]".into());
     let log = mock.log();
-    let history = EsploraSource::connect(mock)
-        .unwrap()
-        .history(&script)
-        .unwrap();
+    let history = EsploraSource::connect(mock).unwrap().history(&script).unwrap();
     assert!(history.spends.is_empty());
     assert!(history.first_output.is_none());
-    assert!(log
-        .lock()
-        .unwrap()
-        .iter()
-        .all(|path| !path.starts_with("/tx/")));
+    assert!(log.lock().unwrap().iter().all(|path| !path.starts_with("/tx/")));
 }
 
 #[test]
@@ -361,24 +291,14 @@ fn an_unconfirmed_utxo_does_not_count() {
         "status": {"confirmed": false}
     });
     let mut mock = with_tip(&vectors);
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 0));
     mock.bodies
-        .insert(format!("/scripthash/{hash}"), stats(1, 0));
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/utxo"),
-        serde_json::to_string(&json!([unconfirmed, confirmed])).unwrap(),
-    );
+        .insert(format!("/scripthash/{hash}/utxo"), serde_json::to_string(&json!([unconfirmed, confirmed])).unwrap());
     let log = mock.log();
-    let history = EsploraSource::connect(mock)
-        .unwrap()
-        .history(&script)
-        .unwrap();
+    let history = EsploraSource::connect(mock).unwrap().history(&script).unwrap();
     assert_eq!(history.utxos.len(), 1);
     assert_eq!(history.utxos[0].txid, "11".repeat(32));
-    assert!(log
-        .lock()
-        .unwrap()
-        .iter()
-        .all(|path| !path.contains("/txs/chain")));
+    assert!(log.lock().unwrap().iter().all(|path| !path.contains("/txs/chain")));
 }
 
 #[test]
@@ -387,13 +307,9 @@ fn a_utxo_request_error_aborts() {
     let script = spk(vectors.get("tv03"));
     let hash = script_hash(&script);
     let mut mock = with_tip(&vectors);
-    mock.bodies
-        .insert(format!("/scripthash/{hash}"), stats(1, 0));
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 0));
     mock.fail.insert(format!("/scripthash/{hash}/utxo"));
-    let err = EsploraSource::connect(mock)
-        .unwrap()
-        .history(&script)
-        .unwrap_err();
+    let err = EsploraSource::connect(mock).unwrap().history(&script).unwrap_err();
     assert!(err.to_string().contains("/utxo"), "{err}");
     assert!(err.to_string().contains("400"), "{err}");
     let named = format!("script {}:", hex::encode(&script));
@@ -424,26 +340,15 @@ fn a_short_page_does_not_end_the_history() {
     });
     let hash = script_hash(&script);
     let mut mock = with_tip(&vectors);
-    mock.bodies
-        .insert(format!("/scripthash/{hash}"), stats(2, 1));
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/utxo"),
-        serde_json::to_string(&json!([unspent])).unwrap(),
-    );
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/txs/chain"),
-        serde_json::to_string(&json!([funding])).unwrap(),
-    );
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(2, 1));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), serde_json::to_string(&json!([unspent])).unwrap());
+    mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(&json!([funding])).unwrap());
     mock.bodies.insert(
         format!("/scripthash/{hash}/txs/chain/{newer}"),
         serde_json::to_string(&json!([tx_json(txid)])).unwrap(),
     );
-    mock.bodies
-        .insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
-    let history = EsploraSource::connect(mock)
-        .unwrap()
-        .history(&script)
-        .unwrap();
+    mock.bodies.insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
+    let history = EsploraSource::connect(mock).unwrap().history(&script).unwrap();
     assert_eq!(history.utxos.len(), 1);
     assert_eq!(history.spends.len(), 1);
     assert_eq!(history.spends[0].txid, txid);
@@ -465,19 +370,10 @@ fn max_pages_without_a_spend_is_an_error() {
         })
         .collect();
     let mut mock = with_tip(&vectors);
-    mock.bodies
-        .insert(format!("/scripthash/{hash}"), stats(1, 1));
-    mock.bodies
-        .insert(format!("/scripthash/{hash}/utxo"), "[]".into());
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/txs/chain"),
-        serde_json::to_string(&page).unwrap(),
-    );
-    let err = EsploraSource::connect(mock)
-        .unwrap()
-        .with_max_pages(1)
-        .history(&script)
-        .unwrap_err();
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 1));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), "[]".into());
+    mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(&page).unwrap());
+    let err = EsploraSource::connect(mock).unwrap().with_max_pages(1).history(&script).unwrap_err();
     let message = err.to_string();
     assert!(message.contains("script 51:"), "{message}");
     assert!(message.contains("read 1 history pages"), "{message}");
@@ -492,20 +388,12 @@ fn a_raw_transaction_with_the_wrong_txid_is_an_error() {
     let other = vectors.get("tv05")["evidence"][0]["txid"].as_str().unwrap();
     let hash = script_hash(&script);
     let mut mock = with_tip(&vectors);
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 1));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), "[]".into());
     mock.bodies
-        .insert(format!("/scripthash/{hash}"), stats(1, 1));
-    mock.bodies
-        .insert(format!("/scripthash/{hash}/utxo"), "[]".into());
-    mock.bodies.insert(
-        format!("/scripthash/{hash}/txs/chain"),
-        serde_json::to_string(&json!([tx_json(txid)])).unwrap(),
-    );
-    mock.bodies
-        .insert(format!("/tx/{txid}/hex"), hex::encode(fixture(other)));
-    let err = EsploraSource::connect(mock)
-        .unwrap()
-        .history(&script)
-        .unwrap_err();
+        .insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(&json!([tx_json(txid)])).unwrap());
+    mock.bodies.insert(format!("/tx/{txid}/hex"), hex::encode(fixture(other)));
+    let err = EsploraSource::connect(mock).unwrap().history(&script).unwrap_err();
     assert!(err.to_string().contains(txid), "{err}");
     assert!(err.to_string().contains("hashes to"), "{err}");
 }
@@ -517,10 +405,7 @@ fn check_as_of_reports_a_changed_block_hash() {
     let path = format!("/block-height/{}", as_of.height);
     let moved = "11".repeat(32);
     let mock = with_tip(&vectors);
-    mock.seq.lock().unwrap().insert(
-        path,
-        VecDeque::from([as_of.block_hash.clone(), moved.clone()]),
-    );
+    mock.seq.lock().unwrap().insert(path, VecDeque::from([as_of.block_hash.clone(), moved.clone()]));
     let source = EsploraSource::connect(mock).unwrap();
     assert_eq!(source.as_of().block_hash, as_of.block_hash);
     let err = source.check_as_of().unwrap_err();
@@ -534,11 +419,7 @@ fn blocks_since_as_of_counts_new_blocks() {
     let mock = with_tip(&vectors);
     mock.seq.lock().unwrap().insert(
         "/blocks/tip/height".into(),
-        VecDeque::from([
-            height.to_string(),
-            height.to_string(),
-            (height + 2).to_string(),
-        ]),
+        VecDeque::from([height.to_string(), height.to_string(), (height + 2).to_string()]),
     );
     let source = EsploraSource::connect(mock).unwrap();
     assert_eq!(source.blocks_since_as_of().unwrap(), 0);

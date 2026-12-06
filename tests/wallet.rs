@@ -17,11 +17,16 @@ use std::str::FromStr;
 // Account 0 of the BIP-39 test mnemonic "abandon abandon ... about" under
 // purposes 44, 49, 84 and 86. BIP-84 and BIP-86 publish these keys with
 // their first addresses.
-const XPUB44: &str = "xpub6BosfCnifzxcFwrSzQiqu2DBVTshkCXacvNsWGYJVVhhawA7d4R5WSWGFNbi8Aw6ZRc1brxMyWMzG3DSSSSoekkudhUd9yLb6qx39T9nMdj";
-const YPUB49: &str = "ypub6Ww3ibxVfGzLrAH1PNcjyAWenMTbbAosGNB6VvmSEgytSER9azLDWCxoJwW7Ke7icmizBMXrzBx9979FfaHxHcrArf3zbeJJJUZPf663zsP";
-const ZPUB84: &str = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
-const XPUB84: &str = "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V";
-const XPUB86: &str = "xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ";
+const XPUB44: &str =
+    "xpub6BosfCnifzxcFwrSzQiqu2DBVTshkCXacvNsWGYJVVhhawA7d4R5WSWGFNbi8Aw6ZRc1brxMyWMzG3DSSSSoekkudhUd9yLb6qx39T9nMdj";
+const YPUB49: &str =
+    "ypub6Ww3ibxVfGzLrAH1PNcjyAWenMTbbAosGNB6VvmSEgytSER9azLDWCxoJwW7Ke7icmizBMXrzBx9979FfaHxHcrArf3zbeJJJUZPf663zsP";
+const ZPUB84: &str =
+    "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
+const XPUB84: &str =
+    "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V";
+const XPUB86: &str =
+    "xpub6BgBgsespWvERF3LHQu6CnqdvfEvtMcQjYrcRzx53QJjSxarj2afYWcLteoGVky7D3UKDP9QyrLprQ3VCECoY49yfdDEHGCtMMj92pReUsQ";
 
 const AS_OF: u32 = 900_000;
 
@@ -52,7 +57,10 @@ fn chain() -> MemorySource {
 }
 
 fn fund(source: &mut MemorySource, script: &[u8], n: u8) {
-    source.add_utxo(script, Utxo { txid: hex::encode([n; 32]), vout: 0, value_sat: 10_000 + u64::from(n), height: 800_000 });
+    source.add_utxo(
+        script,
+        Utxo { txid: hex::encode([n; 32]), vout: 0, value_sat: 10_000 + u64::from(n), height: 800_000 },
+    );
 }
 
 #[test]
@@ -151,7 +159,8 @@ fn discovery_stops_after_the_gap_limit() {
 
     let narrow = wallet.discover(&source, 20).unwrap();
     let found: Vec<Vec<u8>> = narrow.scripts.iter().map(|s| s.script_pubkey.clone()).collect();
-    let expected: Vec<Vec<u8>> = [(0, 0), (0, 19), (1, 5)].iter().map(|&(c, i)| wallet.script_at(c, i).unwrap()).collect();
+    let expected: Vec<Vec<u8>> =
+        [(0, 0), (0, 19), (1, 5)].iter().map(|&(c, i)| wallet.script_at(c, i).unwrap()).collect();
     assert_eq!(found, expected);
     assert_eq!((narrow.gap_limit, narrow.scripts_checked), (Some(20), Some(40 + 26)));
 
@@ -193,7 +202,8 @@ impl ChainSource for Early {
 #[test]
 fn discovery_reads_the_chain_at_the_as_of_block() {
     let wallet = spec(ZPUB84);
-    let source = Early { as_of: AsOf { height: AS_OF, block_hash: String::new() }, script: wallet.script_at(0, 0).unwrap() };
+    let source =
+        Early { as_of: AsOf { height: AS_OF, block_hash: String::new() }, script: wallet.script_at(0, 0).unwrap() };
     assert!(wallet.discover(&source, DEFAULT_GAP_LIMIT).unwrap().scripts.is_empty());
 }
 
@@ -261,7 +271,11 @@ fn a_wallet_report_shows_reuse_and_declarations_and_never_the_key() {
 
     let shared = Declaration { code: Reason::XpubShared, target: Target::Account(account.id.clone()), note: None };
     let report = scan(&request(vec![shared]), &source).unwrap();
-    assert_eq!(class(&report, &reused.script_pubkey), ExposureClass::AtRestByHistory, "history wins over a declaration");
+    assert_eq!(
+        class(&report, &reused.script_pubkey),
+        ExposureClass::AtRestByHistory,
+        "history wins over a declaration"
+    );
     assert_eq!(class(&report, &account.scripts[1].script_pubkey), ExposureClass::AtRestDeclared);
     assert_eq!(class(&report, &account.scripts[2].script_pubkey), ExposureClass::AtRestDeclared);
 
@@ -282,13 +296,9 @@ fn private_keys_are_refused_and_not_repeated() {
     data[46..].copy_from_slice(&[7; 32]);
     let xprv = base58::encode_check(&data);
 
-    for text in [
-        xprv.clone(),
-        format!("wpkh({xprv}/<0;1>/*)"),
-        format!("wpkh({wif})"),
-        format!("tr({test_wif})"),
-        wif.clone(),
-    ] {
+    for text in
+        [xprv.clone(), format!("wpkh({xprv}/<0;1>/*)"), format!("wpkh({wif})"), format!("tr({test_wif})"), wif.clone()]
+    {
         let message = refusal(&text);
         assert!(message.contains("private key"), "{message}");
         for secret_text in [&xprv, &wif, &test_wif] {

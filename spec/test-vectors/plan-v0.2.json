@@ -1,0 +1,1506 @@
+{
+ "spec_version": "0.2.0",
+ "registry_version": "2026-12",
+ "context": "inputs are real mainnet inputs. weight_seen is what the input weighs on chain, weight is what the input table of section 10 gives with every signature at its largest standard size. transactions are sweeps built from the table. plans are key groups as a planner sees them, with what rules P1 to P4 give for them. A utxo with count stands for that many outputs whose txids are txid_prefix padded with the index in hex, vout 0. fixtures/<txid>.hex holds each input's transaction.",
+ "inputs": [
+  {
+   "id": "in01-p2pk",
+   "title": "P2PK, spent in block 170",
+   "txid": "f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16",
+   "vin": 0,
+   "height": 170,
+   "spent_script_pubkey": "410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac",
+   "input": {
+    "kind": "p2pk"
+   },
+   "signature_bytes_seen": [
+    71
+   ],
+   "weight_seen": 452,
+   "weight": 456
+  },
+  {
+   "id": "in02-p2pkh-compressed",
+   "title": "P2PKH with a compressed key",
+   "txid": "96b3023f1c37e3375c3c8cad4a3a8980f3195b4f8e0a7322011fb3e7a6596a97",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "76a9144d9b039b1bcadd55641806fc2732c167693b9cf288ac",
+   "input": {
+    "kind": "p2pkh",
+    "key_bytes": 33
+   },
+   "signature_bytes_seen": [
+    71
+   ],
+   "weight_seen": 588,
+   "weight": 592
+  },
+  {
+   "id": "in03-p2pkh-uncompressed",
+   "title": "P2PKH with an uncompressed key",
+   "txid": "775d09cc9bf7193dd7f3e3dca887fd73dc797f7b40c86f0f1d543c29a853c94a",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "76a914a51e2766ffc24e30a2c88fdd3554206e9e18252988ac",
+   "input": {
+    "kind": "p2pkh",
+    "key_bytes": 65
+   },
+   "signature_bytes_seen": [
+    71
+   ],
+   "weight_seen": 716,
+   "weight": 720
+  },
+  {
+   "id": "in04-p2wpkh",
+   "title": "P2WPKH",
+   "txid": "9d54f093cc43c7f14e9fef4ef74cadda1698ce34fef39990bb2fa291745b98c3",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "00147d908af37f05a5efd219a82a13783ca6d3940d37",
+   "input": {
+    "kind": "p2wpkh",
+    "key_bytes": 33
+   },
+   "signature_bytes_seen": [
+    71
+   ],
+   "weight_seen": 271,
+   "weight": 272
+  },
+  {
+   "id": "in05-p2sh-p2wpkh",
+   "title": "P2SH-P2WPKH",
+   "txid": "aed957f260b1f345e9e3b13ccad0c7777054fdbe8cd842754895365d5c8d0cda",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "a914c2fd2c06ae3784acf5fee25496dc2451ff2647d187",
+   "input": {
+    "kind": "p2sh_p2wpkh",
+    "key_bytes": 33
+   },
+   "signature_bytes_seen": [
+    71
+   ],
+   "weight_seen": 363,
+   "weight": 364
+  },
+  {
+   "id": "in06-p2sh-multisig",
+   "title": "P2SH with a multisig redeem script",
+   "txid": "1315495f11d32d80979877b3a3114626f8b8ac7d99e5d7cdf863bc9c6de905c6",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "a914c042ba867551f6c47d2e400d1e3f53f0533b2dfb87",
+   "input": {
+    "kind": "p2sh",
+    "redeem_script": "5221025515e4adb2e61f826b8e1bb62185324dcf079ada134db827660263deec42ff8a21026132f56152e8a02291b967dd12cee42cbb02491329f6cbd466196afb8fa308e52102aa0ba848f89f8891151d4c89203aa99d33bc98d0627d6ed105190fce3f74f73653ae"
+   },
+   "signature_bytes_seen": [
+    71,
+    71
+   ],
+   "weight_seen": 1172,
+   "weight": 1188
+  },
+  {
+   "id": "in07-p2sh-p2wsh-multisig",
+   "title": "P2SH-P2WSH with a multisig witness script",
+   "txid": "331d72abb7b1c766cdcc8b66d8decea350c17d90e5850c4d12041280fc4df6bb",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "a914a2490666ee74370c948b8cadf4c200835ca8f5e487",
+   "input": {
+    "kind": "p2sh_p2wsh",
+    "witness_script": "52210297c37b449964d56da6414a1293632c282f9493165afdda2ad5e450372a94ffad21033f67b4653f6f60081c649081c5626c1d4bf03f6b9f092a713558d29cdbf649872103b2668749d7e6f9ddaf856a1682159f1c675068949c19715642c1ca2be43f05c053ae"
+   },
+   "signature_bytes_seen": [
+    72,
+    71
+   ],
+   "weight_seen": 557,
+   "weight": 558
+  },
+  {
+   "id": "in08-p2wsh-multisig",
+   "title": "P2WSH with a multisig witness script",
+   "txid": "7a0f20d8de785f8b89d407f843293e7a84913f4b02e2df25e54a3b7753414431",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "00200a618b712d918bb1ba59b737c2a37b40d557374754ef2575ce41d08d5f782df9",
+   "input": {
+    "kind": "p2wsh",
+    "witness_script": "5221026478f7934428a4333a6c182beea581e7a2d23eb0f9bf7bb43799bece4686a92d2102c46c32c07b2034300e577114b10d5516349e092dd413c750a0781edb83ab95ff2103c96d495bfdd5ba4145e3e046fee45e84a8a48ad05bd8dbb395c011a32cf9f88053ae"
+   },
+   "signature_bytes_seen": [
+    71,
+    71
+   ],
+   "weight_seen": 416,
+   "weight": 418
+  },
+  {
+   "id": "in09-p2tr-key-path",
+   "title": "P2TR spent by its key path",
+   "txid": "76a3a3e753553706e7f002e29c2951bbedbe849fa6d16f185d95234e5beb7022",
+   "vin": 0,
+   "height": 978800,
+   "spent_script_pubkey": "5120bd8eee4657b21b28436ed63dc21a056384f76abe59a03e591c6c662a578049e3",
+   "input": {
+    "kind": "p2tr_key_path"
+   },
+   "signature_bytes_seen": [
+    64
+   ],
+   "weight_seen": 230,
+   "weight": 230
+  },
+  {
+   "id": "in10-bare-multisig",
+   "title": "Bare multisig (the script of vector tv02)",
+   "txid": "23b397edccd3740a74adb603c9756370fafcde9bcc4483eb271ecad09a94dd63",
+   "vin": 0,
+   "height": 165084,
+   "spent_script_pubkey": "514104cc71eb30d653c0c3163990c47b976f3fb3f37cccdcbedb169a1dfef58bbfbfaff7d8a473e7e2e6d317b87bafe8bde97e3cf8f065dec022b51d11fcdd0d348ac4410461cbdcc5409fb4b4d42b51d33381354d80e550078cb532a34bfa2fcfdeb7d76519aecc62770f5b0e4ef8551946d8a540911abe3e7854a26f39f58b25c15342af52ae",
+   "input": {
+    "kind": "bare_multisig",
+    "required": 1
+   },
+   "signature_bytes_seen": [
+    71
+   ],
+   "weight_seen": 456,
+   "weight": 460
+  }
+ ],
+ "transactions": [
+  {
+   "id": "tx01-p2wpkh",
+   "title": "One P2WPKH input: the 110 vbytes of the example in section 12",
+   "inputs": [
+    {
+     "input": {
+      "kind": "p2wpkh",
+      "key_bytes": 33
+     }
+    }
+   ],
+   "target": "p2wpkh_fresh",
+   "weight": 438,
+   "vbytes": 110
+  },
+  {
+   "id": "tx02-p2pkh",
+   "title": "One P2PKH input: no witness, so no marker and flag",
+   "inputs": [
+    {
+     "input": {
+      "kind": "p2pkh",
+      "key_bytes": 33
+     }
+    }
+   ],
+   "target": "p2wpkh_fresh",
+   "weight": 756,
+   "vbytes": 189
+  },
+  {
+   "id": "tx03-mixed",
+   "title": "P2PKH and P2WPKH: the P2PKH input gets an empty witness",
+   "inputs": [
+    {
+     "input": {
+      "kind": "p2pkh",
+      "key_bytes": 33
+     }
+    },
+    {
+     "input": {
+      "kind": "p2wpkh",
+      "key_bytes": 33
+     }
+    }
+   ],
+   "target": "p2wpkh_fresh",
+   "weight": 1031,
+   "vbytes": 258
+  },
+  {
+   "id": "tx04-p2tr",
+   "title": "Two P2TR key-path inputs",
+   "inputs": [
+    {
+     "input": {
+      "kind": "p2tr_key_path"
+     },
+     "count": 2
+    }
+   ],
+   "target": "p2wpkh_fresh",
+   "weight": 626,
+   "vbytes": 157
+  },
+  {
+   "id": "tx05-p2wsh",
+   "title": "A 2-of-3 P2WSH input to P2WSH",
+   "inputs": [
+    {
+     "input": {
+      "kind": "p2wsh",
+      "witness_script": "5221026478f7934428a4333a6c182beea581e7a2d23eb0f9bf7bb43799bece4686a92d2102c46c32c07b2034300e577114b10d5516349e092dd413c750a0781edb83ab95ff2103c96d495bfdd5ba4145e3e046fee45e84a8a48ad05bd8dbb395c011a32cf9f88053ae"
+     }
+    }
+   ],
+   "target": "p2wsh_fresh",
+   "weight": 632,
+   "vbytes": 158
+  },
+  {
+   "id": "tx06-253-inputs",
+   "title": "253 P2WPKH inputs: the input count takes three bytes",
+   "inputs": [
+    {
+     "input": {
+      "kind": "p2wpkh",
+      "key_bytes": 33
+     },
+     "count": 253
+    }
+   ],
+   "target": "p2wpkh_fresh",
+   "weight": 68990,
+   "vbytes": 17248
+  },
+  {
+   "id": "tx07-p2sh-multisig",
+   "title": "A 2-of-3 P2SH input: its scriptSig length takes three bytes",
+   "inputs": [
+    {
+     "input": {
+      "kind": "p2sh",
+      "redeem_script": "5221025515e4adb2e61f826b8e1bb62185324dcf079ada134db827660263deec42ff8a21026132f56152e8a02291b967dd12cee42cbb02491329f6cbd466196afb8fa308e52102aa0ba848f89f8891151d4c89203aa99d33bc98d0627d6ed105190fce3f74f73653ae"
+     }
+    }
+   ],
+   "target": "p2wsh_fresh",
+   "weight": 1400,
+   "vbytes": 350
+  }
+ ],
+ "plans": [
+  {
+   "id": "pl01-uneconomic",
+   "title": "The example of section 12: 560 sat at 6 sat/vB",
+   "feerate_sat_kvb": 6000,
+   "groups": [
+    {
+     "id": "kg_a",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:0",
+       "value_sat": 560,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_a",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 110,
+       "fee_sat": 660
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 732
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 732
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 732
+      }
+     ],
+     "flags": [
+      "UNECONOMIC"
+     ],
+     "plan": {
+      "action": "hold",
+      "codes": [
+       "HOLD_UNECONOMIC"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl02-rank",
+   "title": "Actions and rule P3: public exposure first, then value, then id",
+   "feerate_sat_kvb": 2000,
+   "groups": [
+    {
+     "id": "kg_01",
+     "class": "at_rest_by_type",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "1111111111111111111111111111111111111111111111111111111111111111:0",
+       "value_sat": 5000000000,
+       "input": {
+        "kind": "p2pk"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kg_02",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "2222222222222222222222222222222222222222222222222222222222222222:0",
+       "value_sat": 200000000,
+       "input": {
+        "kind": "p2pkh",
+        "key_bytes": 65
+       }
+      },
+      {
+       "outpoint": "2222222222222222222222222222222222222222222222222222222222222222:1",
+       "value_sat": 100000000,
+       "input": {
+        "kind": "p2pkh",
+        "key_bytes": 65
+       }
+      }
+     ]
+    },
+    {
+     "id": "kg_03",
+     "class": "at_rest_declared",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "3333333333333333333333333333333333333333333333333333333333333333:0",
+       "value_sat": 10000000000,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    },
+    {
+     "id": "kg_04",
+     "class": "at_rest_by_type",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "4444444444444444444444444444444444444444444444444444444444444444:0",
+       "value_sat": 300000000,
+       "input": {
+        "kind": "p2tr_key_path"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kg_05",
+     "class": "spend_only",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "5555555555555555555555555555555555555555555555555555555555555555:0",
+       "value_sat": 1000000000,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    },
+    {
+     "id": "kg_06",
+     "class": "not_applicable",
+     "keys_total": null,
+     "utxos": [
+      {
+       "outpoint": "6666666666666666666666666666666666666666666666666666666666666666:0",
+       "value_sat": 240
+      }
+     ]
+    },
+    {
+     "id": "kg_07",
+     "class": "unknown",
+     "keys_total": null,
+     "utxos": [
+      {
+       "outpoint": "7777777777777777777777777777777777777777777777777777777777777777:0",
+       "value_sat": 1000
+      }
+     ]
+    },
+    {
+     "id": "kg_08",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": []
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_01",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 155,
+       "fee_sat": 310
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 167,
+       "fee_sat": 334
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 167,
+       "fee_sat": 334
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 167,
+       "fee_sat": 334
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 1
+     }
+    },
+    {
+     "id": "kg_02",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 401,
+       "fee_sat": 802
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 413,
+       "fee_sat": 826
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 413,
+       "fee_sat": 826
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 413,
+       "fee_sat": 826
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 2
+     }
+    },
+    {
+     "id": "kg_03",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 110,
+       "fee_sat": 220
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 244
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 244
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 244
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 4
+     }
+    },
+    {
+     "id": "kg_04",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 99,
+       "fee_sat": 198
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 111,
+       "fee_sat": 222
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 111,
+       "fee_sat": 222
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 111,
+       "fee_sat": 222
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 3
+     }
+    },
+    {
+     "id": "kg_05",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 110,
+       "fee_sat": 220
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 244
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 244
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 244
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "hold",
+      "codes": [
+       "HOLD_NOT_EXPOSED"
+      ]
+     }
+    },
+    {
+     "id": "kg_06",
+     "options": [],
+     "flags": [],
+     "plan": {
+      "action": "hold",
+      "codes": [
+       "HOLD_NO_KEY"
+      ]
+     }
+    },
+    {
+     "id": "kg_07",
+     "options": [],
+     "flags": [],
+     "plan": {
+      "action": "review",
+      "codes": [
+       "REVIEW_UNKNOWN"
+      ]
+     }
+    },
+    {
+     "id": "kg_08",
+     "options": [],
+     "flags": [],
+     "plan": {
+      "action": "none",
+      "codes": [
+       "NO_UTXO"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl03-multisig",
+   "title": "Groups with more than one key go to targets that take any script",
+   "feerate_sat_kvb": 4000,
+   "groups": [
+    {
+     "id": "kg_m",
+     "class": "at_rest_by_history",
+     "keys_total": 3,
+     "utxos": [
+      {
+       "outpoint": "8888888888888888888888888888888888888888888888888888888888888888:0",
+       "value_sat": 50000000,
+       "input": {
+        "kind": "p2wsh",
+        "witness_script": "5221026478f7934428a4333a6c182beea581e7a2d23eb0f9bf7bb43799bece4686a92d2102c46c32c07b2034300e577114b10d5516349e092dd413c750a0781edb83ab95ff2103c96d495bfdd5ba4145e3e046fee45e84a8a48ad05bd8dbb395c011a32cf9f88053ae"
+       }
+      }
+     ]
+    },
+    {
+     "id": "kg_n",
+     "class": "at_rest_by_type",
+     "keys_total": 2,
+     "utxos": [
+      {
+       "outpoint": "9999999999999999999999999999999999999999999999999999999999999999:0",
+       "value_sat": 1000000,
+       "input": {
+        "kind": "bare_multisig",
+        "required": 1
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_m",
+     "options": [
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 158,
+       "fee_sat": 632
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 158,
+       "fee_sat": 632
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 158,
+       "fee_sat": 632
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wsh_fresh",
+      "rank": 1
+     }
+    },
+    {
+     "id": "kg_n",
+     "options": [
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 168,
+       "fee_sat": 672
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 168,
+       "fee_sat": 672
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 168,
+       "fee_sat": 672
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wsh_fresh",
+      "rank": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl04-split",
+   "title": "Rule P1: 700 inputs of one key need two transactions",
+   "feerate_sat_kvb": 1000,
+   "groups": [
+    {
+     "id": "kg_s",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "count": 700,
+       "txid_prefix": "5",
+       "value_sat": 100000,
+       "input": {
+        "kind": "p2pkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_s",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 2,
+       "est_vbytes": 103684,
+       "fee_sat": 103684
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 2,
+       "est_vbytes": 103708,
+       "fee_sat": 103708
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 2,
+       "est_vbytes": 103708,
+       "fee_sat": 103708
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 2,
+       "est_vbytes": 103708,
+       "fee_sat": 103708
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST",
+       "SPLIT"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl05-size-unknown",
+   "title": "No size without the key or the script behind a hash",
+   "feerate_sat_kvb": 1000,
+   "groups": [
+    {
+     "id": "kg_u1",
+     "class": "at_rest_declared",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:0",
+       "value_sat": 50000
+      }
+     ]
+    },
+    {
+     "id": "kg_u2",
+     "class": "at_rest_declared",
+     "keys_total": null,
+     "utxos": [
+      {
+       "outpoint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc:0",
+       "value_sat": 50000
+      }
+     ]
+    },
+    {
+     "id": "kg_u3",
+     "class": "spend_only",
+     "keys_total": null,
+     "utxos": [
+      {
+       "outpoint": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd:0",
+       "value_sat": 50000
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_u1",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact"
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact"
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate"
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate"
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST",
+       "SIZE_UNKNOWN"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 1
+     }
+    },
+    {
+     "id": "kg_u2",
+     "options": [
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact"
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate"
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate"
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST",
+       "SIZE_UNKNOWN"
+      ],
+      "target": "p2wsh_fresh",
+      "rank": 2
+     }
+    },
+    {
+     "id": "kg_u3",
+     "options": [
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact"
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate"
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate"
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "hold",
+      "codes": [
+       "HOLD_NOT_EXPOSED"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl06-mixed-scripts",
+   "title": "One key in three scripts, swept in one transaction",
+   "feerate_sat_kvb": 6000,
+   "groups": [
+    {
+     "id": "kg_x",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:0",
+       "value_sat": 30000,
+       "input": {
+        "kind": "p2pkh",
+        "key_bytes": 33
+       }
+      },
+      {
+       "outpoint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:1",
+       "value_sat": 20000,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      },
+      {
+       "outpoint": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:2",
+       "value_sat": 10000,
+       "input": {
+        "kind": "p2sh_p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_x",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 349,
+       "fee_sat": 2094
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 361,
+       "fee_sat": 2166
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 361,
+       "fee_sat": 2166
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 361,
+       "fee_sat": 2166
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl07-fractional-feerate",
+   "title": "0.1 sat/vB: fees round up to a whole sat",
+   "feerate_sat_kvb": 100,
+   "groups": [
+    {
+     "id": "kg_f",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff:0",
+       "value_sat": 1000,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_f",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 110,
+       "fee_sat": 11
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 13
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 13
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 13
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl08-dust-limit",
+   "title": "Rule P4 at the dust limit of 294 sat",
+   "feerate_sat_kvb": 1000,
+   "groups": [
+    {
+     "id": "kg_d1",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:1",
+       "value_sat": 404,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    },
+    {
+     "id": "kg_d2",
+     "class": "at_rest_by_history",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:2",
+       "value_sat": 403,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_d1",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 110,
+       "fee_sat": 110
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      }
+     ],
+     "flags": [],
+     "plan": {
+      "action": "sweep",
+      "codes": [
+       "EXPOSED_AT_REST"
+      ],
+      "target": "p2wpkh_fresh",
+      "rank": 1
+     }
+    },
+    {
+     "id": "kg_d2",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 110,
+       "fee_sat": 110
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      }
+     ],
+     "flags": [
+      "UNECONOMIC"
+     ],
+     "plan": {
+      "action": "hold",
+      "codes": [
+       "HOLD_UNECONOMIC"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "pl09-hidden-and-small",
+   "title": "A spend_only group is flagged UNECONOMIC and still held as not exposed",
+   "feerate_sat_kvb": 1000,
+   "groups": [
+    {
+     "id": "kg_h",
+     "class": "spend_only",
+     "keys_total": 1,
+     "utxos": [
+      {
+       "outpoint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:3",
+       "value_sat": 300,
+       "input": {
+        "kind": "p2wpkh",
+        "key_bytes": 33
+       }
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "id": "kg_h",
+     "options": [
+      {
+       "target": "p2wpkh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 110,
+       "fee_sat": 110
+      },
+      {
+       "target": "p2wsh_fresh",
+       "status": "standard",
+       "cost_basis": "exact",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      },
+      {
+       "target": "pqb",
+       "status": "nonstandard",
+       "cost_basis": "vendor"
+      },
+      {
+       "target": "p2mr",
+       "status": "draft",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      },
+      {
+       "target": "p2mr_shrincs",
+       "status": "research",
+       "cost_basis": "estimate",
+       "transactions": 1,
+       "est_vbytes": 122,
+       "fee_sat": 122
+      }
+     ],
+     "flags": [
+      "UNECONOMIC"
+     ],
+     "plan": {
+      "action": "hold",
+      "codes": [
+       "HOLD_NOT_EXPOSED"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

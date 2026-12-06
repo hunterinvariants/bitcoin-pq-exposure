@@ -1,0 +1,87 @@
+//! The JSON an Esplora server answers with, and the checks on what is read
+//! from it.
+
+use crate::source::SourceError;
+use serde::Deserialize;
+
+pub(super) fn parse_json<T: for<'a> Deserialize<'a>>(path: &str, body: &str) -> Result<T, SourceError> {
+    serde_json::from_str(body).map_err(|e| SourceError::Backend(format!("{path}: {e}")))
+}
+
+pub(super) fn parse_height(path: &str, text: &str) -> Result<u32, SourceError> {
+    text.parse::<u32>().map_err(|_| SourceError::Backend(format!("{path}: expected a block height, got {text}")))
+}
+
+pub(super) fn as_u32(path: &str, value: u64) -> Result<u32, SourceError> {
+    u32::try_from(value).map_err(|_| SourceError::Backend(format!("{path}: {value} does not fit")))
+}
+
+pub(super) fn normalize_hash(path: &str, body: &str) -> Result<String, SourceError> {
+    let hash = body.trim().to_ascii_lowercase();
+    if hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+        Ok(hash)
+    } else {
+        Err(SourceError::Backend(format!("{path}: expected a block hash")))
+    }
+}
+
+/// `None` when the entry is unconfirmed and this assignment ignores it.
+pub(super) fn confirmed_height(path: &str, status: &StatusJson) -> Result<Option<u32>, SourceError> {
+    if !status.confirmed {
+        return Ok(None);
+    }
+    let height = status
+        .block_height
+        .ok_or_else(|| SourceError::Backend(format!("{path}: confirmed entry has no block height")))?;
+    Ok(Some(as_u32(path, height)?))
+}
+
+#[derive(Deserialize)]
+pub(super) struct Stats {
+    pub(super) chain_stats: ChainStats,
+}
+
+#[derive(Deserialize)]
+pub(super) struct ChainStats {
+    pub(super) funded_txo_count: u64,
+    pub(super) spent_txo_count: u64,
+}
+
+#[derive(Deserialize)]
+pub(super) struct UtxoJson {
+    pub(super) txid: String,
+    pub(super) vout: u64,
+    pub(super) value: u64,
+    pub(super) status: StatusJson,
+}
+
+#[derive(Deserialize)]
+pub(super) struct TxJson {
+    pub(super) txid: String,
+    pub(super) status: StatusJson,
+    pub(super) vin: Vec<VinJson>,
+    pub(super) vout: Vec<VoutJson>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct StatusJson {
+    pub(super) confirmed: bool,
+    pub(super) block_height: Option<u64>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct VinJson {
+    pub(super) txid: Option<String>,
+    pub(super) vout: Option<u64>,
+    pub(super) prevout: Option<PrevoutJson>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct PrevoutJson {
+    pub(super) scriptpubkey: String,
+}
+
+#[derive(Deserialize)]
+pub(super) struct VoutJson {
+    pub(super) scriptpubkey: String,
+}

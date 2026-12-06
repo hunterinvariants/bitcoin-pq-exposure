@@ -11,9 +11,11 @@ use std::net::TcpListener;
 use std::process::{Command, Output, Stdio};
 use std::sync::{Arc, Mutex};
 
-const ZPUB: &str = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
+const ZPUB: &str =
+    "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
 /// The same key as ZPUB, with xpub version bytes.
-const XPUB: &str = "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V";
+const XPUB: &str =
+    "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V";
 const P2TR: &str = "5120a37c3903c8d0db6512e2b40b0dffa05e5a3ab73603ce8c9c4b7771e5412328f9";
 const TIP: u32 = 900_000;
 
@@ -50,7 +52,11 @@ impl Server {
                 let path = request.split_whitespace().nth(1).unwrap_or_default().to_string();
                 let (status, body) = respond(&path, &funded);
                 log.lock().unwrap().push(path);
-                let _ = write!(stream, "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                );
             }
         });
         Self { url, paths }
@@ -126,7 +132,8 @@ fn a_wallet_is_scanned_without_the_server_seeing_the_key() {
     let groups = report["key_groups"].as_array().unwrap();
     assert_eq!(groups.len(), 3);
     for group in groups {
-        let in_wallet = group["scripts"] == json!([hex::encode(&receive)]) || group["scripts"] == json!([hex::encode(&change)]);
+        let in_wallet =
+            group["scripts"] == json!([hex::encode(&receive)]) || group["scripts"] == json!([hex::encode(&change)]);
         if in_wallet {
             assert_eq!(group["accounts"], json!([id]));
             assert_eq!(group["exposure"]["class"], "at_rest_declared");
@@ -171,7 +178,10 @@ fn the_readable_report_goes_to_standard_output_or_next_to_the_json() {
     assert!(output.status.success(), "{}", stderr(&output));
     let text = String::from_utf8(output.stdout).unwrap();
     assert!(text.starts_with("# Exposure report\n"));
-    assert!(text.contains("**Exposed at rest:** 0.00010000 BTC in 1 unspent output, 100.0 % of the value scanned."), "{text}");
+    assert!(
+        text.contains("**Exposed at rest:** 0.00010000 BTC in 1 unspent output, 100.0 % of the value scanned."),
+        "{text}"
+    );
 
     let path = std::env::temp_dir().join(format!("pq-exposure-cli-{}.md", std::process::id()));
     let file = path.to_str().unwrap();
@@ -182,6 +192,52 @@ fn the_readable_report_goes_to_standard_output_or_next_to_the_json() {
     std::fs::remove_file(&path).unwrap();
     assert!(written.contains(&format!("Chain state at block {}", report["as_of"]["height"])));
     assert_eq!(written, text, "the same scan gives the same text");
+}
+
+#[test]
+fn a_feerate_adds_the_plan() {
+    let p2tr = hex::decode(P2TR).unwrap();
+    let server = Server::start(&[p2tr]);
+    let item = format!("script:{P2TR}");
+    let output = run(&["scan", "--esplora", &server.url, "--delay-ms", "0", "--feerate", "2.5", &item], "");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["registry_version"], "2026-12");
+    assert_eq!(report["parameters"], json!({"feerate_sat_vb": 2.5}));
+    let group = &report["key_groups"][0];
+    // one P2TR key-path input to P2WPKH: 99 vB, 247.5 sat rounded up
+    assert_eq!(
+        group["plan"],
+        json!({"action": "sweep", "codes": ["EXPOSED_AT_REST"], "rank": 1, "target": "p2wpkh_fresh"})
+    );
+    assert_eq!(group["options"][0]["est_vbytes"], 99);
+    assert_eq!(group["options"][0]["fee_sat"], 248);
+
+    let output = run(
+        &["scan", "--esplora", &server.url, "--delay-ms", "0", "--feerate", "2.5", "--format", "markdown", &item],
+        "",
+    );
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.contains("## Plan\n"), "{text}");
+    assert!(text.contains("| 1 | `kg_"), "{text}");
+
+    // a registry from a file replaces the built-in one
+    let dir = std::env::temp_dir().join(format!("pq-exposure-registry-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("registry.json");
+    let mut registry: Value = serde_json::from_str(
+        &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/registry/2026-12.json")).unwrap(),
+    )
+    .unwrap();
+    registry["registry_version"] = json!("2027-01-test");
+    std::fs::write(&file, registry.to_string()).unwrap();
+    let path = file.to_str().unwrap();
+    let output =
+        run(&["scan", "--esplora", &server.url, "--delay-ms", "0", "--feerate", "1", "--registry", path, &item], "");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["registry_version"], "2027-01-test");
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
@@ -206,10 +262,19 @@ fn bad_input_stops_the_tool_before_any_request() {
     let server = Server::start(&[]);
     let hardened = format!("wpkh({XPUB}/0h/*)");
     let script = format!("script:{P2TR}");
-    let cases: [(Vec<&str>, &str, &str); 3] = [
+    let missing = std::env::temp_dir().join("pq-exposure-no-such-registry.json");
+    let missing = missing.to_str().unwrap();
+    let cases: [(Vec<&str>, &str, &str); 6] = [
         (vec!["--declare", "SPENT_SAME_SCRIPT", &script], "", "--declare: SPENT_SAME_SCRIPT cannot be declared"),
-        (vec!["--input", "-"], "declare XPUB_SHARED\n", "standard input: line 1: a declaration applies to the item above it"),
+        (
+            vec!["--input", "-"],
+            "declare XPUB_SHARED\n",
+            "standard input: line 1: a declaration applies to the item above it",
+        ),
         (vec![&hardened], "", "argument 1: a public key cannot derive hardened children"),
+        (vec!["--feerate", "1.2345", &script], "", "--feerate: \"1.2345\" is not a feerate"),
+        (vec!["--registry", missing, &script], "", "--registry needs --feerate"),
+        (vec!["--feerate", "1", "--registry", missing, &script], "", missing),
     ];
     for (extra, stdin, expected) in cases {
         let mut args = vec!["scan", "--esplora", &server.url];

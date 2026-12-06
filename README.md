@@ -1,10 +1,10 @@
 # Post-quantum exposure scanner
 
 [![CI](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml?query=branch%3Amain)
-[![Test vectors: 19 mainnet outputs](https://img.shields.io/badge/test%20vectors-19%20mainnet%20outputs-brightgreen)](#check-the-vector-file)
+[![Test vectors: 19 mainnet outputs](https://img.shields.io/badge/test%20vectors-19%20mainnet%20outputs-brightgreen)](#check-the-vector-files)
 [![Unsafe code: forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen)](src/lib.rs)
 [![Private keys: never needed](https://img.shields.io/badge/private%20keys-never%20needed-brightgreen)](SECURITY.md)
-[![Spec: exposure taxonomy 0.1.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.1.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
+[![Spec: exposure taxonomy 0.2.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.2.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
 
 This scanner finds Bitcoin outputs whose public keys are already exposed to
 an attacker with a quantum computer. It only reads public chain data, and for
@@ -17,29 +17,43 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
 ## Current status
 
 - [`spec/exposure-taxonomy.md`](spec/exposure-taxonomy.md): exposure classes,
-  reason codes, scenarios, migration-target registry, planning rules and
-  report fields.
+  reason codes, scenarios, migration-target registry, cost model, planning
+  rules and report fields.
+- [`spec/registry/2026-12.json`](spec/registry/2026-12.json): the migration
+  targets, as data. [`spec/report.schema.json`](spec/report.schema.json): a
+  JSON Schema for the report.
 - [`spec/test-vectors/v0.1.json`](spec/test-vectors/v0.1.json): 19 test
   vectors built from public mainnet outputs, pinned to block 978700. The raw
   evidence transactions are in `spec/test-vectors/fixtures/`. They range from
   the coinbase of block 1 to an output of witness version 2, the P2MR example
   address of BIP-360.
+- [`spec/test-vectors/plan-v0.2.json`](spec/test-vectors/plan-v0.2.json): the
+  cost model checked against 10 real mainnet inputs, from a P2PK spend in
+  block 170 to a Taproot key-path spend, and 9 sets of key groups with the
+  plan they get.
 - [`src/`](src/): a Rust library that implements detection level 1 of the
-  spec: script parsing, reveal detection, key groups, classes, reasons, flags
-  and scenario outcomes. The `esplora` feature reads an Esplora server, the
-  `descriptors` feature reads output descriptors and extended public keys,
-  and the `cli` feature is the `pq-exposure scan` command.
+  spec: script parsing, reveal detection, key groups, classes, reasons, flags,
+  scenario outcomes, and the migration plan with its sizes and fees. The
+  `esplora` feature reads an Esplora server, the `descriptors` feature reads
+  output descriptors and extended public keys, and the `cli` feature is the
+  `pq-exposure scan` command.
 - [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
   vectors, a public test wallet, and the rewards of blocks 1 to 100.
 - [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
   in the vector file is backed by chain data. Python 3, standard library only.
+- [`tools/check_plan.py`](tools/check_plan.py): checks the registry and the
+  plan vectors, with its own reading of the cost model. Standard library only.
+  [`tools/check_reports.py`](tools/check_reports.py) validates reports against
+  the schema.
 
 ## Still missing
 
 - `MEMPOOL_REVEAL`. Only confirmed history is read.
 - `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
   reported as `unknown`, never as safe.
-- Migration options, the cost model and the plan (spec sections 9 and 10).
+- Unsigned transactions. The plan says what to move, where to, and what it
+  costs. It builds no transaction.
+- The fee saved by moving several key groups in one transaction (rule P5).
 - Detection level 2 (a chain-wide index of revealed keys).
 
 ## Run the tests
@@ -53,7 +67,11 @@ cargo test
 The tests run offline. `tests/vectors.rs` scans every vector on its own and
 compares the result with the vector file. `tests/groups.rs` covers what needs
 more than one script: sibling scripts, keys seen in other outputs and inputs,
-declarations, the as-of block and input order.
+declarations, the as-of block and input order. `tests/plan.rs` checks the
+cost model against real inputs and the plan against the plan vectors.
+
+[`CONTRIBUTING.md`](CONTRIBUTING.md) describes how the code is laid out and
+the checks a change passes.
 
 ## Scan addresses
 
@@ -161,6 +179,39 @@ The readable report starts with the totals per class, then lists every key
 group with the transaction that proves its class, explains each code that
 occurs, and ends with what the scan cannot see. See [`samples/`](samples/).
 
+## Plan a migration
+
+`--feerate` adds a migration plan to the report, at that feerate in sat/vB:
+
+```bash
+cargo run --features cli -- scan --esplora https://blockstream.info/api \
+  --input wallet.txt --feerate 10 --markdown report.md > report.json
+```
+
+- Every key group with coins lists its options: each target in the registry
+  that can take it, with the number of transactions, their size and the fee.
+  Sizes are upper bounds. Every signature is counted at the largest size a
+  standard signature can have.
+- A group whose key is exposed at rest gets `sweep` and a rank: keys exposed
+  on chain first, then declared ones, each by value. It goes to a P2WPKH or
+  P2WSH output on keys that were never used, whichever is the cheapest that
+  fits the group.
+- A group whose key is still hidden behind a hash gets `hold`, because moving
+  it would show the key. So does a group whose fee would leave less than the
+  dust limit.
+- Each group moves on its own. The plan never puts two groups into one
+  transaction, because that links them on chain.
+
+These targets protect coins at rest against an attacker who needs longer than
+a block to find a key. A sweep still shows the old key while it waits for
+confirmation, and coins moved now will have to move again once an output
+type that protects against a faster attacker is active.
+
+The targets come from registry `2026-12`, which is built into the tool and
+published as [`spec/registry/2026-12.json`](spec/registry/2026-12.json).
+Proposed output types such as BIP-360 are listed for information and never
+chosen. `--registry FILE` plans with a newer registry file instead.
+
 ## Use the library
 
 ```rust
@@ -186,7 +237,7 @@ a reveal only if the input carries bytes that hash to the commitment in the
 scriptPubKey, so a source cannot make it report a reveal that is not in the
 data.
 
-## Check the vector file
+## Check the vector files
 
 ```bash
 python3 tools/check_vectors.py spec/test-vectors/v0.1.json
@@ -199,6 +250,19 @@ python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
 The first form reads from an Esplora-compatible backend (default
 `https://blockstream.info/api`, change it with `--esplora`). The second runs
 only the checks that need no chain data.
+
+```bash
+python3 tools/check_plan.py
+```
+
+checks the registry and the plan vectors offline. With `--esplora URL` it
+also fetches the transactions the vector inputs spend.
+
+```bash
+python3 tools/check_reports.py samples/*.json
+```
+
+validates reports against the schema. It needs `pip install jsonschema`.
 
 ## License
 

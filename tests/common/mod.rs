@@ -86,7 +86,12 @@ pub fn load_chain(source: &mut MemorySource, v: &Value) {
         let spent = ev["sibling_script"].as_str().map(|s| hex::decode(s).unwrap()).unwrap_or_else(|| spk(v));
         let txid = ev["txid"].as_str().unwrap();
         let computed = source
-            .add_spend(&spent, &fixture(txid), ev["vin"].as_u64().unwrap() as u32, ev["height"].as_u64().unwrap() as u32)
+            .add_spend(
+                &spent,
+                &fixture(txid),
+                ev["vin"].as_u64().unwrap() as u32,
+                ev["height"].as_u64().unwrap() as u32,
+            )
             .unwrap();
         assert_eq!(computed, txid, "fixture does not hash to its txid");
     }
@@ -97,7 +102,11 @@ pub fn declarations(v: &Value) -> Vec<Declaration> {
         .as_array()
         .into_iter()
         .flatten()
-        .map(|d| Declaration { code: d["code"].as_str().unwrap().parse().unwrap(), target: Target::ScanSet, note: None })
+        .map(|d| Declaration {
+            code: d["code"].as_str().unwrap().parse().unwrap(),
+            target: Target::ScanSet,
+            note: None,
+        })
         .collect()
 }
 

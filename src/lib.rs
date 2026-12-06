@@ -7,8 +7,9 @@
 //! reads a server you name. Addresses and raw scripts are parsed by [`input`].
 //! Output descriptors and extended public keys are read by the `wallet`
 //! module, compiled with the `descriptors` feature. It derives scripts
-//! locally; a chain source never sees a descriptor or a key. [`render`]
-//! writes a report as Markdown.
+//! locally; a chain source never sees a descriptor or a key. [`plan`] adds
+//! migration options, their cost and the ranked plan to a scan that is given
+//! a feerate. [`render`] writes a report as Markdown.
 //!
 //! ```
 //! use pq_exposure::source::{AsOf, MemorySource};
@@ -23,13 +24,14 @@
 //!
 //! Not implemented: `MEMPOOL_REVEAL` (confirmed history only), `BARE_OTHER_KEY`
 //! (such scripts are reported as `unknown`, which is never shown as safe),
-//! migration options and the plan.
+//! and showing the saving of batching several key groups (rule P5).
 
 #![forbid(unsafe_code)]
 
 #[cfg(feature = "esplora")]
 pub mod esplora;
 pub mod input;
+pub mod plan;
 pub mod render;
 pub mod reveal;
 pub mod script;
@@ -41,7 +43,7 @@ pub mod wallet;
 mod scan;
 
 pub use scan::{
-    account_id, scan, Account, AccountEcho, AccountScript, Attributes, Backend, ClassTotals, Declaration,
-    DeclarationEcho, Evidence, EvidenceKind, Exposure, KeyGroup, OutputEntry, Report, ScanError, ScanRequest,
-    Summary, Target, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
+    account_id, scan, Account, AccountEcho, AccountScript, ActionTotals, Attributes, Backend, ClassTotals, Declaration,
+    DeclarationEcho, Evidence, EvidenceKind, Exposure, KeyGroup, OutputEntry, Parameters, Report, ScanError,
+    ScanRequest, Summary, Target, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
 };

@@ -40,21 +40,14 @@ fn a_bad_line_names_its_number() {
 #[test]
 fn rejects_a_testnet_address() {
     let err = parse_item("tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx").unwrap_err();
-    assert_eq!(
-        err.to_string(),
-        "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx: not a mainnet address"
-    );
+    assert_eq!(err.to_string(), "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx: not a mainnet address");
 }
 
 #[test]
 fn rejects_a_bad_checksum() {
     // The last character of a real address, changed.
     let err = parse_item("1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDq").unwrap_err();
-    assert!(
-        err.to_string()
-            .starts_with("1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDq: not a valid address"),
-        "{err}"
-    );
+    assert!(err.to_string().starts_with("1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDq: not a valid address"), "{err}");
 }
 
 #[test]
@@ -69,7 +62,8 @@ fn rejects_odd_length_script_hex() {
     assert_eq!(err.to_string(), "script hex has an odd length");
 }
 
-const ZPUB: &str = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
+const ZPUB: &str =
+    "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
 
 #[test]
 fn descriptors_and_extended_keys_are_passed_on_as_accounts() {
@@ -117,8 +111,12 @@ fn declare_lines_apply_to_the_item_above() {
 #[test]
 fn bad_declarations_name_their_line() {
     let error = |text: &str| parse_lines(text).unwrap_err().to_string();
-    assert_eq!(error("# nothing yet\ndeclare XPUB_SHARED\n"), "line 2: a declaration applies to the item above it, and there is none");
-    assert!(error("script:51\ndeclare SPENT_SAME_SCRIPT\n").starts_with("line 2: SPENT_SAME_SCRIPT cannot be declared. The codes are XPUB_SHARED, "));
+    assert_eq!(
+        error("# nothing yet\ndeclare XPUB_SHARED\n"),
+        "line 2: a declaration applies to the item above it, and there is none"
+    );
+    assert!(error("script:51\ndeclare SPENT_SAME_SCRIPT\n")
+        .starts_with("line 2: SPENT_SAME_SCRIPT cannot be declared. The codes are XPUB_SHARED, "));
     assert!(error("script:51\ndeclare ADDRESS_REUSED\n").starts_with("line 2: ADDRESS_REUSED cannot be declared"));
     assert_eq!(error("script:51\ndeclare DECLARED_OTHER\n"), "line 2: DECLARED_OTHER needs a note after the code");
     assert_eq!(error("script:51\ndeclare\n"), "line 2: a declaration needs a code");

@@ -171,7 +171,13 @@ impl MemorySource {
 
     /// Records that input `vin` of `raw_tx`, confirmed at `height`, spent an
     /// output with this scriptPubKey. Returns the txid computed from the bytes.
-    pub fn add_spend(&mut self, script_pubkey: &[u8], raw_tx: &[u8], vin: u32, height: u32) -> Result<String, SourceError> {
+    pub fn add_spend(
+        &mut self,
+        script_pubkey: &[u8],
+        raw_tx: &[u8],
+        vin: u32,
+        height: u32,
+    ) -> Result<String, SourceError> {
         let spend = spend_from_tx(raw_tx, vin, height)?;
         let txid = spend.txid.clone();
         if height <= self.as_of.height {

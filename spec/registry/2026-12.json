@@ -1,0 +1,65 @@
+{
+  "registry_version": "2026-12",
+  "entries": [
+    {
+      "id": "p2wpkh_fresh",
+      "construction": "P2WPKH on a key that was never used or shared",
+      "status": "standard",
+      "spec": "BIP-141",
+      "cost_basis": "exact",
+      "protects": ["long_exposure"],
+      "keys": "one",
+      "output_script_bytes": 22
+    },
+    {
+      "id": "p2wsh_fresh",
+      "construction": "P2WSH on a script whose keys were never used or shared",
+      "status": "standard",
+      "spec": "BIP-141",
+      "cost_basis": "exact",
+      "protects": ["long_exposure"],
+      "keys": "any",
+      "output_script_bytes": 34
+    },
+    {
+      "id": "pqb",
+      "construction": "Fireblocks \"Post-Quantum Bitcoin\" output",
+      "status": "nonstandard",
+      "spec": "vendor publication of 2026-12-01",
+      "cost_basis": "vendor",
+      "protects": ["long_exposure", "short_exposure"],
+      "keys": "any",
+      "output_script_bytes": null,
+      "notes": [
+        "Protection against short_exposure is the vendor's claim.",
+        "No size is shown until the entry is pinned to a revision and reviewed."
+      ]
+    },
+    {
+      "id": "p2mr",
+      "construction": "BIP-360 pay-to-Merkle-root with Schnorr leaves",
+      "status": "draft",
+      "spec": "bip360@0.12.1",
+      "cost_basis": "estimate",
+      "protects": ["long_exposure"],
+      "keys": "any",
+      "output_script_bytes": 34,
+      "notes": [
+        "A script tree of depth zero can be spent by anyone. A target needs at least two leaves."
+      ]
+    },
+    {
+      "id": "p2mr_shrincs",
+      "construction": "P2MR leaf checked with a SHRINCS hash-based signature",
+      "status": "research",
+      "spec": "SHRINCS draft",
+      "cost_basis": "estimate",
+      "protects": ["long_exposure", "short_exposure"],
+      "keys": "any",
+      "output_script_bytes": 34,
+      "notes": [
+        "SHRINCS is a signature scheme, not an output type. Spending from the target later is not part of the sweep."
+      ]
+    }
+  ]
+}

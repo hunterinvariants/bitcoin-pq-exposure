@@ -26,8 +26,7 @@ use pq_exposure::{scan, ScanRequest};
 #[test]
 #[ignore]
 fn against_the_named_server() {
-    let url =
-        std::env::var("PQ_ESPLORA_URL").unwrap_or_else(|_| panic!("PQ_ESPLORA_URL is not set"));
+    let url = std::env::var("PQ_ESPLORA_URL").unwrap_or_else(|_| panic!("PQ_ESPLORA_URL is not set"));
     let client = UreqClient::new(url).unwrap_or_else(|e| panic!("{e}"));
     let source = EsploraSource::connect(client).unwrap_or_else(|e| panic!("{e}"));
     let vectors = Vectors::load();
@@ -42,19 +41,9 @@ fn against_the_named_server() {
             println!("{name} {expected} - not scanned");
             continue;
         }
-        let stable = expected.starts_with("at_rest_")
-            || expected == "not_applicable"
-            || expected == "unknown";
-        let checked = stable
-            && v["min_level"].as_u64().unwrap() == 1
-            && !matches!(prefix, "tv09" | "tv10" | "tv13");
-        let report = match scan(
-            &ScanRequest {
-                scripts: vec![spk(v)],
-                ..Default::default()
-            },
-            &source,
-        ) {
+        let stable = expected.starts_with("at_rest_") || expected == "not_applicable" || expected == "unknown";
+        let checked = stable && v["min_level"].as_u64().unwrap() == 1 && !matches!(prefix, "tv09" | "tv10" | "tv13");
+        let report = match scan(&ScanRequest { scripts: vec![spk(v)], ..Default::default() }, &source) {
             Ok(report) => report,
             Err(err) if !checked => {
                 println!("{name} {expected} - {err}");
@@ -69,22 +58,14 @@ fn against_the_named_server() {
         };
         let group = &report.key_groups[0];
         let class = group.exposure.class.as_str();
-        let found: Vec<String> = group
-            .exposure
-            .reasons
-            .iter()
-            .map(|r| r.to_string())
-            .collect();
+        let found: Vec<String> = group.exposure.reasons.iter().map(|r| r.to_string()).collect();
         println!("{name} {expected} {class} {}", found.join(","));
         if !checked {
             continue;
         }
         assert_eq!(class, expected, "{name}");
         for reason in strings(&v["expected"]["reasons"]) {
-            assert!(
-                found.iter().any(|got| got == &reason),
-                "{name} missing {reason}"
-            );
+            assert!(found.iter().any(|got| got == &reason), "{name} missing {reason}");
         }
         passed += 1;
     }

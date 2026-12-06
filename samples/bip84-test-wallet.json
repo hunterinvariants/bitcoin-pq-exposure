@@ -1,13 +1,17 @@
 {
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "scenario_set": "2026-12",
+  "registry_version": "2026-12",
   "as_of": {
-    "height": 978834,
-    "block_hash": "00000000000000000000e471b0a996d1b88b8c32e61225cb8b923fc676434d90"
+    "height": 978839,
+    "block_hash": "0000000000000000000121f67ff5deb07eca4fe83704c91e975ae143c8753fd9"
   },
   "backend": {
     "kind": "esplora",
     "detection_level": 1
+  },
+  "parameters": {
+    "feerate_sat_vb": 10
   },
   "accounts": [
     {
@@ -60,6 +64,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -97,6 +107,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -134,6 +150,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -171,6 +193,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -208,6 +236,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -245,6 +279,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -282,6 +322,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -319,6 +365,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -356,6 +408,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -393,6 +451,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -430,6 +494,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -476,6 +546,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -513,6 +589,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -550,6 +632,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -587,6 +675,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -624,6 +718,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -661,6 +761,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -698,6 +804,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -735,6 +847,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -772,6 +890,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -809,6 +933,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -846,6 +976,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -892,6 +1028,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -929,6 +1071,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -966,6 +1114,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1003,6 +1157,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1040,6 +1200,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1077,6 +1243,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1114,6 +1286,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1151,6 +1329,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1197,6 +1381,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1234,6 +1424,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1271,6 +1467,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1308,6 +1510,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1345,6 +1553,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1382,6 +1596,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1419,6 +1639,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1456,6 +1682,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1493,6 +1725,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -1530,12 +1768,25 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     }
   ],
   "summary": {
     "by_class": {
       "at_rest_by_history": {
+        "key_groups": 40,
+        "utxos": 0,
+        "value_sat": 0
+      }
+    },
+    "by_action": {
+      "none": {
         "key_groups": 40,
         "utxos": 0,
         "value_sat": 0

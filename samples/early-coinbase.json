@@ -1,13 +1,17 @@
 {
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "scenario_set": "2026-12",
+  "registry_version": "2026-12",
   "as_of": {
-    "height": 978834,
-    "block_hash": "00000000000000000000e471b0a996d1b88b8c32e61225cb8b923fc676434d90"
+    "height": 978839,
+    "block_hash": "0000000000000000000121f67ff5deb07eca4fe83704c91e975ae143c8753fd9"
   },
   "backend": {
     "kind": "esplora",
     "detection_level": 1
+  },
+  "parameters": {
+    "feerate_sat_vb": 10
   },
   "declarations": [],
   "outputs": [
@@ -784,6 +788,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 7,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -808,6 +859,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 8,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -834,6 +932,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 269,
+          "fee_sat": 2690
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 4,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -858,6 +1003,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 9,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -882,6 +1074,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 10,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -906,6 +1145,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 11,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -930,6 +1216,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 12,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -954,6 +1287,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 13,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -978,6 +1358,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 14,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1002,6 +1429,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 15,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1026,6 +1500,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 16,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1050,6 +1571,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 17,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1074,6 +1642,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 18,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1100,6 +1715,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 269,
+          "fee_sat": 2690
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 5,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1124,6 +1786,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 19,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1148,6 +1857,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 20,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1172,6 +1928,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 21,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1196,6 +1999,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 22,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1220,6 +2070,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 23,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1244,6 +2141,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 24,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1268,6 +2212,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 25,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1292,6 +2283,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 26,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1316,6 +2354,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 27,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1340,6 +2425,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 28,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1364,6 +2496,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 29,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1390,6 +2569,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 383,
+          "fee_sat": 3830
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 395,
+          "fee_sat": 3950
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 395,
+          "fee_sat": 3950
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 395,
+          "fee_sat": 3950
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 2,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1414,6 +2640,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 30,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1438,6 +2711,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 31,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1462,6 +2782,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 32,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1486,6 +2853,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 33,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1512,6 +2926,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 269,
+          "fee_sat": 2690
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 1,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1536,6 +2997,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 34,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1560,6 +3068,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 35,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1584,6 +3139,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 36,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1608,6 +3210,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 37,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1632,6 +3281,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 38,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1656,6 +3352,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 39,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1680,6 +3423,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 40,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1704,6 +3494,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 41,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1728,6 +3565,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 42,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1752,6 +3636,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 43,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1776,6 +3707,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 44,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1800,6 +3778,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 45,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1826,6 +3851,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 269,
+          "fee_sat": 2690
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 281,
+          "fee_sat": 2810
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 6,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1852,6 +3924,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 383,
+          "fee_sat": 3830
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 395,
+          "fee_sat": 3950
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 395,
+          "fee_sat": 3950
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 395,
+          "fee_sat": 3950
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 3,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1876,6 +3995,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 46,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1900,6 +4066,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 47,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1924,6 +4137,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 48,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1948,6 +4208,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 49,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1972,6 +4279,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 50,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -1996,6 +4350,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 51,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2020,6 +4421,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 52,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2044,6 +4492,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 53,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2068,6 +4563,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 99,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2092,6 +4634,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 54,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2116,6 +4705,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 55,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2140,6 +4776,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 56,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2164,6 +4847,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 57,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2188,6 +4918,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 58,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2212,6 +4989,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 59,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2236,6 +5060,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 60,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2260,6 +5131,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 61,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2284,6 +5202,12 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "plan": {
+        "action": "none",
+        "codes": [
+          "NO_UTXO"
+        ]
       }
     },
     {
@@ -2308,6 +5232,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 62,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2332,6 +5303,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 63,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2356,6 +5374,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 64,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2380,6 +5445,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 65,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2404,6 +5516,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 66,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2428,6 +5587,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 67,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2452,6 +5658,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 68,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2476,6 +5729,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 69,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2500,6 +5800,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 70,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2524,6 +5871,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 71,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2548,6 +5942,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 72,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2572,6 +6013,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 73,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2596,6 +6084,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 74,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2620,6 +6155,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 75,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2644,6 +6226,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 76,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2668,6 +6297,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 77,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2692,6 +6368,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 78,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2716,6 +6439,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 79,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2740,6 +6510,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 80,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2764,6 +6581,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 81,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2788,6 +6652,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 82,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2812,6 +6723,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 83,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2836,6 +6794,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 84,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2860,6 +6865,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 85,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2884,6 +6936,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 86,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2908,6 +7007,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 87,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2932,6 +7078,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 88,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2956,6 +7149,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 89,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -2980,6 +7220,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 90,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3004,6 +7291,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 91,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3028,6 +7362,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 92,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3052,6 +7433,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 93,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3076,6 +7504,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 94,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3100,6 +7575,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 95,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3124,6 +7646,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 96,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3148,6 +7717,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 97,
+        "target": "p2wpkh_fresh"
       }
     },
     {
@@ -3172,6 +7788,53 @@
       "scenarios": {
         "long_exposure": "affected",
         "short_exposure": "affected"
+      },
+      "options": [
+        {
+          "target": "p2wpkh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 155,
+          "fee_sat": 1550
+        },
+        {
+          "target": "p2wsh_fresh",
+          "status": "standard",
+          "cost_basis": "exact",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "pqb",
+          "status": "nonstandard",
+          "cost_basis": "vendor"
+        },
+        {
+          "target": "p2mr",
+          "status": "draft",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        },
+        {
+          "target": "p2mr_shrincs",
+          "status": "research",
+          "cost_basis": "estimate",
+          "transactions": 1,
+          "est_vbytes": 167,
+          "fee_sat": 1670
+        }
+      ],
+      "plan": {
+        "action": "sweep",
+        "codes": [
+          "EXPOSED_AT_REST"
+        ],
+        "rank": 98,
+        "target": "p2wpkh_fresh"
       }
     }
   ],
@@ -3181,6 +7844,21 @@
         "key_groups": 100,
         "utxos": 107,
         "value_sat": 491800034331
+      }
+    },
+    "by_action": {
+      "sweep": {
+        "key_groups": 99,
+        "utxos": 107,
+        "value_sat": 491800034331,
+        "transactions": 99,
+        "est_vbytes": 16257,
+        "fee_sat": 162570
+      },
+      "none": {
+        "key_groups": 1,
+        "utxos": 0,
+        "value_sat": 0
       }
     }
   }

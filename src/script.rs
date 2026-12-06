@@ -21,20 +21,37 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParsedScript {
     /// `<key> OP_CHECKSIG`. The key has the form of a key; it may still be invalid.
-    P2pk { key: Vec<u8> },
-    P2pkh { key_hash: [u8; 20] },
-    P2sh { script_hash: [u8; 20] },
-    P2wpkh { key_hash: [u8; 20] },
-    P2wsh { program: [u8; 32] },
-    P2tr { output_key: [u8; 32] },
+    P2pk {
+        key: Vec<u8>,
+    },
+    P2pkh {
+        key_hash: [u8; 20],
+    },
+    P2sh {
+        script_hash: [u8; 20],
+    },
+    P2wpkh {
+        key_hash: [u8; 20],
+    },
+    P2wsh {
+        program: [u8; 32],
+    },
+    P2tr {
+        output_key: [u8; 32],
+    },
     /// `m <push>… n OP_CHECKMULTISIG` with 33- or 65-byte pushes, valid or not.
-    BareMultisig { m: u8, keys: Vec<Vec<u8>> },
+    BareMultisig {
+        m: u8,
+        keys: Vec<Vec<u8>>,
+    },
     OpReturn,
     /// Pay-to-anchor.
     P2a,
     /// Witness version 0 with a program that is neither 20 nor 32 bytes (BIP-141: always fails).
     WitnessInvalid,
-    WitnessUnknown { version: u8 },
+    WitnessUnknown {
+        version: u8,
+    },
     Nonstandard,
 }
 
@@ -335,11 +352,9 @@ mod tests {
     #[test]
     fn multisig_counts_valid_keys_against_m() {
         let key = h(&format!("02{G}"));
-        let two_of_two_one_valid =
-            [&[0x52, 0x21][..], &key, &[0x21], &off_curve_key(), &[0x52, 0xae]].concat();
+        let two_of_two_one_valid = [&[0x52, 0x21][..], &key, &[0x21], &off_curve_key(), &[0x52, 0xae]].concat();
         assert_eq!(classify(&two_of_two_one_valid), ("bare_multisig", Some(Reason::Unspendable)));
-        let one_of_two_one_valid =
-            [&[0x51, 0x21][..], &key, &[0x21], &off_curve_key(), &[0x52, 0xae]].concat();
+        let one_of_two_one_valid = [&[0x51, 0x21][..], &key, &[0x21], &off_curve_key(), &[0x52, 0xae]].concat();
         assert_eq!(classify(&one_of_two_one_valid), ("bare_multisig", Some(Reason::BareMultisig)));
         // the count opcode must match the number of pushes
         let wrong_count = [&[0x51, 0x21][..], &key, &[0x53, 0xae]].concat();

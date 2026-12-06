@@ -4,7 +4,9 @@ mod common;
 
 use common::{fixture, load_chain, request, spk, Vectors};
 use pq_exposure::script::{hash160, nested_p2wpkh_script, p2pkh_script, p2wpkh_script, parse_script};
-use pq_exposure::source::{spend_from_tx, AsOf, ChainSource, MemorySource, OutputRef, ScriptHistory, SourceError, Utxo};
+use pq_exposure::source::{
+    spend_from_tx, AsOf, ChainSource, MemorySource, OutputRef, ScriptHistory, SourceError, Utxo,
+};
 use pq_exposure::taxonomy::{ExposureClass, Flag, Reason};
 use pq_exposure::{scan, Declaration, EvidenceKind, ScanError, ScanRequest, Target};
 use serde_json::to_value;
@@ -196,7 +198,8 @@ fn nothing_above_the_as_of_block_counts() {
             Ok(self.1.clone())
         }
     }
-    let history = ScriptHistory { spends: vec![spend_from_tx(&fixture(txid), 0, height).unwrap()], ..Default::default() };
+    let history =
+        ScriptHistory { spends: vec![spend_from_tx(&fixture(txid), 0, height).unwrap()], ..Default::default() };
     let report = scan(&request(&[spk(tv04)]), &Careless(before, history.clone())).unwrap();
     assert_eq!(report.key_groups[0].exposure.class, ExposureClass::SpendOnly);
     let at = AsOf { height, block_hash: String::new() };
@@ -260,5 +263,6 @@ fn declarations_are_validated_and_only_apply_to_keys() {
     assert!(rejected(declare(Reason::DeclaredOther, None, None)), "DECLARED_OTHER needs a note");
     assert!(rejected(declare(Reason::DeclaredOther, None, Some("  "))));
     assert!(rejected(declare(Reason::XpubShared, Some(vec![0x6a, 0x01, 0x00]), None)), "target not in the scan set");
-    assert!(scan(&declare(Reason::DeclaredOther, Some(scripts[0].clone()), Some("PSBT mailed to auditor")), &source).is_ok());
+    assert!(scan(&declare(Reason::DeclaredOther, Some(scripts[0].clone()), Some("PSBT mailed to auditor")), &source)
+        .is_ok());
 }

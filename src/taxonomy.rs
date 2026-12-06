@@ -103,11 +103,10 @@ impl Reason {
         use Reason::*;
         match self {
             P2pk | BareMultisig | P2trOutputKey | BareOtherKey => ExposureClass::AtRestByType,
-            SpentSameScript | SpentSiblingScript | KeySeenElsewhere | MempoolReveal => {
-                ExposureClass::AtRestByHistory
+            SpentSameScript | SpentSiblingScript | KeySeenElsewhere | MempoolReveal => ExposureClass::AtRestByHistory,
+            XpubShared | SignedMessage | LnChannelAnnounced | ForkChainSpend | BroadcastUnconfirmed | DeclaredOther => {
+                ExposureClass::AtRestDeclared
             }
-            XpubShared | SignedMessage | LnChannelAnnounced | ForkChainSpend
-            | BroadcastUnconfirmed | DeclaredOther => ExposureClass::AtRestDeclared,
             HashedNeverShown => ExposureClass::SpendOnly,
             Unspendable | NoEcKey => ExposureClass::NotApplicable,
             UnknownWitnessVersion | UnparsedScript => ExposureClass::Unknown,
@@ -117,10 +116,26 @@ impl Reason {
 
 code_enum! {
     /// Planning-relevant fact that is not exposure (section 6).
-    /// `UNECONOMIC` is assigned by the planner and not produced here.
+    /// `UNECONOMIC` is set only when a plan is made (section 11, rule P4).
     Flag {
         MultiUtxo => "MULTI_UTXO";
         ScriptUnknown => "SCRIPT_UNKNOWN";
+        Uneconomic => "UNECONOMIC";
+    }
+}
+
+code_enum! {
+    /// Plan code (section 11). The first six name the action and why; the
+    /// last two qualify a sweep.
+    PlanCode {
+        ExposedAtRest => "EXPOSED_AT_REST";
+        HoldNotExposed => "HOLD_NOT_EXPOSED";
+        HoldUneconomic => "HOLD_UNECONOMIC";
+        HoldNoKey => "HOLD_NO_KEY";
+        ReviewUnknown => "REVIEW_UNKNOWN";
+        NoUtxo => "NO_UTXO";
+        Split => "SPLIT";
+        SizeUnknown => "SIZE_UNKNOWN";
     }
 }
 

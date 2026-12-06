@@ -94,7 +94,9 @@ impl AccountSpec {
     pub fn parse(text: &str) -> Result<Self, WalletError> {
         let text = text.trim();
         if contains_private_key(text) {
-            return Err(err("this contains a private key. The scan needs public keys only: give the xpub or the public descriptor"));
+            return Err(err(
+                "this contains a private key. The scan needs public keys only: give the xpub or the public descriptor",
+            ));
         }
         for (form, instead) in [
             ("addr(", "give the address itself"),
@@ -108,7 +110,8 @@ impl AccountSpec {
         let descriptors = if text.contains('(') { vec![text.to_string()] } else { key_descriptors(text)? };
         let mut chains = Vec::new();
         for descriptor in &descriptors {
-            let parsed = Descriptor::<DescriptorPublicKey>::from_str(descriptor).map_err(|e| err(format!("not a usable descriptor: {e}")))?;
+            let parsed = Descriptor::<DescriptorPublicKey>::from_str(descriptor)
+                .map_err(|e| err(format!("not a usable descriptor: {e}")))?;
             if parsed.for_any_key(|k| k.has_hardened_step() || k.wildcard() == Some(Wildcard::Hardened)) {
                 return Err(err("a public key cannot derive hardened children. Give the xpub at the last hardened step, usually the account"));
             }
@@ -136,7 +139,11 @@ impl AccountSpec {
     /// descriptor is written, only on the scripts it derives.
     pub fn id(&self) -> Result<String, WalletError> {
         let secp = Secp256k1::verification_only();
-        let index_zero = self.chains.iter().map(|chain| Ok(derive(chain, 0, &secp)?.script_pubkey)).collect::<Result<Vec<_>, WalletError>>()?;
+        let index_zero = self
+            .chains
+            .iter()
+            .map(|chain| Ok(derive(chain, 0, &secp)?.script_pubkey))
+            .collect::<Result<Vec<_>, WalletError>>()?;
         Ok(account_id(&index_zero))
     }
 
@@ -184,7 +191,11 @@ impl AccountSpec {
 }
 
 /// The script at one index, with the scripts and keys the descriptor puts behind it.
-fn derive(chain: &Descriptor<DescriptorPublicKey>, index: u32, secp: &Secp256k1<VerifyOnly>) -> Result<AccountScript, WalletError> {
+fn derive(
+    chain: &Descriptor<DescriptorPublicKey>,
+    index: u32,
+    secp: &Secp256k1<VerifyOnly>,
+) -> Result<AccountScript, WalletError> {
     let definite = chain.at_derivation_index(index).map_err(|e| err(format!("cannot derive index {index}: {e}")))?;
     let derived = definite.derived_descriptor(secp);
     let mut preimages = match &derived {
@@ -213,9 +224,12 @@ fn key_descriptors(text: &str) -> Result<Vec<String>, WalletError> {
         None => ("", text),
     };
     if key.contains('/') {
-        return Err(err("an extended key with a derivation path needs a descriptor around it, for example wpkh(KEY/<0;1>/*)"));
+        return Err(err(
+            "an extended key with a derivation path needs a descriptor around it, for example wpkh(KEY/<0;1>/*)",
+        ));
     }
-    let mut data = base58::decode_check(key).ok().filter(|d| d.len() == 78).ok_or_else(|| err("not an extended public key"))?;
+    let mut data =
+        base58::decode_check(key).ok().filter(|d| d.len() == 78).ok_or_else(|| err("not an extended public key"))?;
     let templates: &[(&str, &str)] = match [data[0], data[1], data[2], data[3]] {
         XPUB => match purpose(origin) {
             Some(44) => &[PKH],

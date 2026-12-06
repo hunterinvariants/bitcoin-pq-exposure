@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/hunterinvariants/bitcoin-pq-exposure/spec/report.schema.json",
+  "title": "Exposure report, spec version 0.2.0",
+  "description": "The report of section 12 of spec/exposure-taxonomy.md. The schema checks names, types and codes. Rules that tie fields to each other are checked by the test vectors.",
+  "type": "object",
+  "required": ["spec_version", "scenario_set", "as_of", "backend", "declarations", "outputs", "key_groups", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "spec_version": {"const": "0.2.0"},
+    "scenario_set": {"const": "2026-12"},
+    "registry_version": {"type": "string", "minLength": 1},
+    "as_of": {
+      "type": "object",
+      "required": ["height", "block_hash"],
+      "additionalProperties": false,
+      "properties": {
+        "height": {"type": "integer", "minimum": 0},
+        "block_hash": {"$ref": "#/$defs/hash"}
+      }
+    },
+    "backend": {
+      "type": "object",
+      "required": ["kind", "detection_level"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string", "minLength": 1},
+        "detection_level": {"enum": [1, 2]}
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "required": ["feerate_sat_vb"],
+      "additionalProperties": false,
+      "properties": {
+        "feerate_sat_vb": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000000}
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "scripts"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/$defs/account_id"},
+          "gap_limit": {"type": "integer", "minimum": 0},
+          "scripts_checked": {"type": "integer", "minimum": 0},
+          "scripts": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {"$ref": "#/$defs/declared_code"},
+          "script": {"$ref": "#/$defs/script"},
+          "account": {"$ref": "#/$defs/account_id"},
+          "note": {"type": "string"}
+        },
+        "not": {"required": ["script", "account"]},
+        "if": {"properties": {"code": {"const": "DECLARED_OTHER"}}},
+        "then": {"required": ["note"]}
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["outpoint", "value_sat", "script_pubkey", "script_type", "key_group"],
+        "additionalProperties": false,
+        "properties": {
+          "outpoint": {"type": "string", "pattern": "^[0-9a-f]{64}:[0-9]+$"},
+          "value_sat": {"$ref": "#/$defs/sat"},
+          "script_pubkey": {"$ref": "#/$defs/script"},
+          "script_type": {"$ref": "#/$defs/script_type"},
+          "key_group": {"$ref": "#/$defs/group_id"}
+        }
+      }
+    },
+    "key_groups": {"type": "array", "items": {"$ref": "#/$defs/key_group"}},
+    "summary": {
+      "type": "object",
+      "required": ["by_class"],
+      "additionalProperties": false,
+      "properties": {
+        "by_class": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/class"},
+          "additionalProperties": {"$ref": "#/$defs/totals"}
+        },
+        "by_action": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/action"},
+          "additionalProperties": {
+            "type": "object",
+            "required": ["key_groups", "utxos", "value_sat"],
+            "additionalProperties": false,
+            "properties": {
+              "key_groups": {"type": "integer", "minimum": 1},
+              "utxos": {"type": "integer", "minimum": 0},
+              "value_sat": {"$ref": "#/$defs/sat"},
+              "transactions": {"type": "integer", "minimum": 1},
+              "est_vbytes": {"type": "integer", "minimum": 1},
+              "fee_sat": {"$ref": "#/$defs/sat"},
+              "size_unknown": {"type": "integer", "minimum": 1}
+            },
+            "dependentRequired": {
+              "transactions": ["est_vbytes", "fee_sat"],
+              "est_vbytes": ["transactions", "fee_sat"],
+              "fee_sat": ["transactions", "est_vbytes"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "registry_version": ["parameters"],
+    "parameters": ["registry_version"]
+  },
+  "if": {"required": ["registry_version"]},
+  "then": {
+    "properties": {
+      "key_groups": {"items": {"required": ["plan"]}}
+    }
+  },
+  "else": {
+    "properties": {
+      "key_groups": {
+        "items": {
+          "properties": {
+            "options": false,
+            "plan": false,
+            "flags": {"not": {"contains": {"const": "UNECONOMIC"}}}
+          }
+        }
+      },
+      "summary": {"properties": {"by_action": false}}
+    }
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "script": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
+    "sat": {"type": "integer", "minimum": 0, "maximum": 2100000000000000},
+    "group_id": {"type": "string", "pattern": "^kg_[0-9a-f]{16}$"},
+    "account_id": {"type": "string", "pattern": "^acct_[0-9a-f]{16}$"},
+    "target_id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "class": {"enum": ["at_rest_by_type", "at_rest_by_history", "at_rest_declared", "spend_only", "not_applicable", "unknown"]},
+    "reason": {
+      "enum": [
+        "P2PK", "BARE_MULTISIG", "P2TR_OUTPUT_KEY", "BARE_OTHER_KEY",
+        "SPENT_SAME_SCRIPT", "SPENT_SIBLING_SCRIPT", "KEY_SEEN_ELSEWHERE", "MEMPOOL_REVEAL",
+        "XPUB_SHARED", "SIGNED_MESSAGE", "LN_CHANNEL_ANNOUNCED", "FORK_CHAIN_SPEND", "BROADCAST_UNCONFIRMED", "DECLARED_OTHER",
+        "HASHED_NEVER_SHOWN", "UNSPENDABLE", "NO_EC_KEY", "UNKNOWN_WITNESS_VERSION", "UNPARSED_SCRIPT"
+      ]
+    },
+    "history_reason": {"enum": ["SPENT_SAME_SCRIPT", "SPENT_SIBLING_SCRIPT", "KEY_SEEN_ELSEWHERE", "MEMPOOL_REVEAL"]},
+    "declared_code": {"enum": ["XPUB_SHARED", "SIGNED_MESSAGE", "LN_CHANNEL_ANNOUNCED", "FORK_CHAIN_SPEND", "BROADCAST_UNCONFIRMED", "DECLARED_OTHER"]},
+    "flag": {"enum": ["MULTI_UTXO", "SCRIPT_UNKNOWN", "UNECONOMIC"]},
+    "plan_code": {"enum": ["EXPOSED_AT_REST", "HOLD_NOT_EXPOSED", "HOLD_UNECONOMIC", "HOLD_NO_KEY", "REVIEW_UNKNOWN", "NO_UTXO", "SPLIT", "SIZE_UNKNOWN"]},
+    "action": {"enum": ["sweep", "hold", "review", "none"]},
+    "outcome": {"enum": ["affected", "affected_on_spend", "not_affected", "unknown"]},
+    "script_type": {
+      "enum": ["p2pk", "p2pkh", "p2sh", "p2wpkh", "p2wsh", "p2tr", "bare_multisig", "op_return", "p2a", "witness_invalid", "witness_unknown", "nonstandard"]
+    },
+    "totals": {
+      "type": "object",
+      "required": ["key_groups", "utxos", "value_sat"],
+      "additionalProperties": false,
+      "properties": {
+        "key_groups": {"type": "integer", "minimum": 1},
+        "utxos": {"type": "integer", "minimum": 0},
+        "value_sat": {"$ref": "#/$defs/sat"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["reason", "kind", "txid", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "reason": {"$ref": "#/$defs/history_reason"},
+        "kind": {"enum": ["input", "output"]},
+        "txid": {"$ref": "#/$defs/hash"},
+        "vin": {"type": "integer", "minimum": 0},
+        "vout": {"type": "integer", "minimum": 0},
+        "height": {"type": "integer", "minimum": 0},
+        "sibling_script": {"$ref": "#/$defs/script"}
+      },
+      "if": {"properties": {"kind": {"const": "input"}}},
+      "then": {"required": ["vin"], "not": {"required": ["vout"]}},
+      "else": {"required": ["vout"], "not": {"required": ["vin"]}}
+    },
+    "option": {
+      "type": "object",
+      "required": ["target", "status", "cost_basis"],
+      "additionalProperties": false,
+      "properties": {
+        "target": {"$ref": "#/$defs/target_id"},
+        "status": {"enum": ["standard", "nonstandard", "draft", "research"]},
+        "cost_basis": {"enum": ["exact", "estimate", "vendor"]},
+        "transactions": {"type": "integer", "minimum": 1},
+        "est_vbytes": {"type": "integer", "minimum": 1},
+        "fee_sat": {"$ref": "#/$defs/sat"}
+      },
+      "dependentRequired": {
+        "transactions": ["est_vbytes", "fee_sat"],
+        "est_vbytes": ["transactions", "fee_sat"],
+        "fee_sat": ["transactions", "est_vbytes"]
+      },
+      "if": {"properties": {"cost_basis": {"const": "vendor"}}},
+      "then": {"not": {"required": ["est_vbytes"]}}
+    },
+    "plan": {
+      "type": "object",
+      "required": ["action", "codes"],
+      "additionalProperties": false,
+      "properties": {
+        "action": {"$ref": "#/$defs/action"},
+        "codes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/plan_code"}},
+        "rank": {"type": "integer", "minimum": 1},
+        "target": {"$ref": "#/$defs/target_id"}
+      },
+      "if": {"properties": {"action": {"const": "sweep"}}},
+      "then": {"required": ["rank", "target"]},
+      "else": {"not": {"anyOf": [{"required": ["rank"]}, {"required": ["target"]}]}}
+    },
+    "key_group": {
+      "type": "object",
+      "required": ["id", "scripts", "utxos", "value_sat", "exposure", "flags", "scenarios"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/group_id"},
+        "scripts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/script"}},
+        "accounts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/account_id"}},
+        "utxos": {"type": "integer", "minimum": 0},
+        "value_sat": {"$ref": "#/$defs/sat"},
+        "exposure": {
+          "type": "object",
+          "required": ["class", "reasons", "evidence"],
+          "additionalProperties": false,
+          "properties": {
+            "class": {"$ref": "#/$defs/class"},
+            "reasons": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/reason"}},
+            "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+            "exposed_since_height": {"type": "integer", "minimum": 0}
+          }
+        },
+        "flags": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/flag"}},
+        "attributes": {
+          "type": "object",
+          "required": ["keys_required", "keys_total"],
+          "additionalProperties": false,
+          "properties": {
+            "keys_required": {"type": "integer", "minimum": 1, "maximum": 20},
+            "keys_total": {"type": "integer", "minimum": 1, "maximum": 20}
+          }
+        },
+        "scenarios": {
+          "type": "object",
+          "required": ["long_exposure", "short_exposure"],
+          "additionalProperties": false,
+          "properties": {
+            "long_exposure": {"$ref": "#/$defs/outcome"},
+            "short_exposure": {"$ref": "#/$defs/outcome"}
+          }
+        },
+        "options": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/option"}},
+        "plan": {"$ref": "#/$defs/plan"}
+      }
+    }
+  }
+}

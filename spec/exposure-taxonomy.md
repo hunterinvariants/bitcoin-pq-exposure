@@ -2,25 +2,29 @@
 
 | | |
 |---|---|
-| Spec version | 0.1.0 (draft) |
+| Spec version | 0.2.0 (draft) |
 | Scenario set | 2026-12 |
-| Date | 2026-12-05 |
-| Test vectors | [`test-vectors/v0.1.json`](test-vectors/v0.1.json), checked by [`tools/check_vectors.py`](../tools/check_vectors.py) |
+| Registry | [`registry/2026-12.json`](registry/2026-12.json) |
+| Report schema | [`report.schema.json`](report.schema.json) |
+| Exposure vectors | [`test-vectors/v0.1.json`](test-vectors/v0.1.json), checked by [`tools/check_vectors.py`](../tools/check_vectors.py) |
+| Plan vectors | [`test-vectors/plan-v0.2.json`](test-vectors/plan-v0.2.json), checked by [`tools/check_plan.py`](../tools/check_plan.py) |
 
 This document defines how a scanner classifies Bitcoin outputs by how far their
 public keys are exposed to an attacker with a quantum computer, which codes it
-uses to explain each classification, and how a migration plan is ordered. The
-classification can be reviewed and tested on its own, without a scanner. The
-Rust crate in this repository implements detection level 1 of sections 3 to 8;
-it does not implement the registry or the plan (sections 9 and 10).
+uses to explain each classification, what moving a key group costs, and how a
+migration plan is ordered. The classification can be reviewed and tested on
+its own, without a scanner. The Rust crate in this repository implements
+detection level 1 of sections 3 to 8 and the registry, cost model and plan of
+sections 9 to 11. It does not show the saving of batching groups, which rule
+P5 allows.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 ## 1. Scope
 
 In scope: exposure classes, reason codes, flags, scenario outcomes, the
-migration-target registry, planning rules, the report fields that carry them,
-and test vectors.
+migration-target registry, the cost of moving funds, planning rules, the
+report fields that carry them, and test vectors.
 
 Out of scope: key generation, signing, transaction construction, and any
 estimate of when a cryptographically relevant quantum computer (CRQC) will
@@ -227,7 +231,7 @@ Flags record facts that matter for planning but are not exposure.
 |---|---|
 | `MULTI_UTXO` | The key group holds two or more unspent outputs at the as-of block. The first spend reveals the key for all of them. |
 | `SCRIPT_UNKNOWN` | P2SH or P2WSH whose contents are known neither from a spend nor from a descriptor. The number and kind of keys inside are unknown. |
-| `UNECONOMIC` | At the report's feerate, moving the group costs at least as much as it holds (section 10). |
+| `UNECONOMIC` | At the report's feerate, a sweep of the group would leave less than the dust threshold (section 11, rule P4). Set only in a report with a plan. |
 
 ## 7. Detection levels and limits
 
@@ -299,81 +303,207 @@ meaning.
 
 The registry lists output constructions a group could be moved to. It is
 versioned separately from this spec because the proposals change faster than
-the taxonomy.
+the taxonomy. Each version is published as data, in
+`registry/<version>.json`. A scanner MAY read a newer registry file than the
+one it was built with.
 
 | Field | Values |
 |---|---|
-| `id` | registry identifier |
+| `id` | registry identifier: lower case letters, digits and `_` |
+| `construction` | what the output is |
 | `status` | `standard`: valid and relayed today. `nonstandard`: valid under current consensus, not relayed by default. `draft`: needs a consensus change, has a numbered BIP draft. `research`: needs a consensus change, no complete numbered proposal. |
 | `spec` | reference and version, for example `bip360@0.12.1` |
 | `cost_basis` | `exact`: computed from serialized sizes. `estimate`: derived from a draft that may change. `vendor`: taken from the publisher, not reproduced. |
 | `protects` | scenarios the target protects against once funds are there |
+| `keys` | `one`: the target holds a single key. `any`: it can hold any script. |
+| `output_script_bytes` | length of the target's scriptPubKey, or `null` where the registry gives no size |
+| `notes` | optional remarks |
+
+A registry file MUST meet these rules; a scanner MUST refuse one that does
+not:
+
+- ids are unique, and every entry protects against at least one scenario;
+- an `exact` entry has `output_script_bytes`, and a `vendor` entry has none;
+- a `standard` entry is `exact`;
+- at least one `standard` entry takes `any` script, so that every key group
+  has a default target (rule P2);
+- a field the scanner does not know is an error, not something to skip.
 
 Registry `2026-12`:
 
-| id | Construction | `status` | `spec` | `cost_basis` | `protects` |
-|---|---|---|---|---|---|
-| `p2wpkh_fresh` | P2WPKH on a key that was never used or shared | `standard` | BIP-141 | `exact` | `long_exposure` |
-| `p2wsh_fresh` | P2WSH on a script whose keys were never used or shared | `standard` | BIP-141 | `exact` | `long_exposure` |
-| `pqb` | Fireblocks "Post-Quantum Bitcoin" output | `nonstandard` | vendor publication of 2026-12-01 | `vendor` | `long_exposure`, `short_exposure` (vendor claim) |
-| `p2mr` | BIP-360 pay-to-Merkle-root with Schnorr leaves | `draft` | `bip360@0.12.1` | `estimate` | `long_exposure` |
-| `p2mr_shrincs` | P2MR leaf checked with a SHRINCS hash-based signature | `research` | SHRINCS draft | `estimate` | `long_exposure`, `short_exposure` |
+| id | Construction | `status` | `spec` | `cost_basis` | `protects` | `keys` | Output bytes |
+|---|---|---|---|---|---|---|--:|
+| `p2wpkh_fresh` | P2WPKH on a key that was never used or shared | `standard` | BIP-141 | `exact` | `long_exposure` | `one` | 22 |
+| `p2wsh_fresh` | P2WSH on a script whose keys were never used or shared | `standard` | BIP-141 | `exact` | `long_exposure` | `any` | 34 |
+| `pqb` | Fireblocks "Post-Quantum Bitcoin" output | `nonstandard` | vendor publication of 2026-12-01 | `vendor` | `long_exposure`, `short_exposure` (vendor claim) | `any` | |
+| `p2mr` | BIP-360 pay-to-Merkle-root with Schnorr leaves | `draft` | `bip360@0.12.1` | `estimate` | `long_exposure` | `any` | 34 |
+| `p2mr_shrincs` | P2MR leaf checked with a SHRINCS hash-based signature | `research` | SHRINCS draft | `estimate` | `long_exposure`, `short_exposure` | `any` | 34 |
 
 Notes:
 
 - SHRINCS is a signature scheme, not an output type, so it appears only in
   combination with an output type that can host it.
+- Under `bip360@0.12.1` a P2MR script tree of depth zero can be spent by
+  anyone. A P2MR target needs at least two leaves.
 - Only `standard` targets may be selected by default. All others are listed
   for information, with their status shown next to every number derived from
   them.
 - Moving out of any existing output takes an elliptic-curve signature. Under
   `short_exposure` the migration transaction is itself exposed while it waits.
-- Holding is a plan action (section 10), not a registry entry.
+- Holding is a plan action (section 11), not a registry entry.
 
-## 10. Planning rules
+## 10. Cost model
+
+The cost model gives the size and fee of a **sweep**: transactions that spend
+unspent outputs of one key group and pay a single output of a registry
+target. The size is an upper bound. A real sweep of the same outputs is never
+larger, and is usually a few bytes smaller.
+
+**Inputs.** An input is described by the items it puts on chain:
+
+| Script spent | scriptSig items | Witness items |
+|---|---|---|
+| P2PK | signature | |
+| P2PKH | signature, key | |
+| P2WPKH | | signature, key |
+| P2SH-P2WPKH | redeem script (22 bytes) | signature, key |
+| P2SH with redeem script R | satisfaction of R, then R | |
+| P2SH-P2WSH with witness script W | redeem script (34 bytes) | satisfaction of W, then W |
+| P2WSH with witness script W | | satisfaction of W, then W |
+| P2TR | | Schnorr signature |
+| bare multisig, m of n | empty item, then m signatures | |
+
+The satisfaction of `<key> OP_CHECKSIG` is one signature. The satisfaction of
+`m <key>… n OP_CHECKMULTISIG` is one empty item and m signatures, because
+OP_CHECKMULTISIG takes one item more than it needs. For any other script, and
+for a P2SH or P2WSH whose script is not known, the model gives no size.
+
+**Item sizes.**
+
+- An ECDSA signature counts 72 bytes with its sighash byte. That is the
+  largest a standard signature can be: DER with a 33-byte r and a 32-byte s
+  (policy requires a low s), plus one. Wallets that grind for a low r write
+  71 bytes.
+- A Schnorr signature counts 64 bytes: a sweep signs with the default
+  sighash, which adds no byte.
+- A key counts its length, 33 or 65 bytes, once the scanner has seen the key
+  anywhere: in an input, in an output, or in a descriptor. A P2WPKH key that
+  was never seen counts 33 bytes, because an uncompressed key cannot be spent
+  from a version 0 witness under standard policy. A P2PKH key that was never
+  seen has no known length, so its input has no size.
+- A P2TR output is taken as spent by its key path. The scanner does not see a
+  script tree behind the output key.
+
+**Serialization.** In a scriptSig, an item of n bytes takes a minimal push:
+1 byte for n = 0, 1 + n up to 75, 2 + n up to 255, 3 + n up to 65,535. In a
+witness it takes CompactSize(n) + n, and the witness starts with the
+CompactSize of its item count. An input with a scriptSig of s bytes has
+36 + CompactSize(s) + s + 4 bytes outside the witness.
+
+**Transactions.** A sweep transaction has a 4-byte version, the CompactSize
+of the input count, the inputs, the CompactSize of the output count (one),
+the output, and a 4-byte locktime. The output takes 8 + CompactSize(k) + k
+bytes for a target scriptPubKey of k bytes (`output_script_bytes`). Its
+weight is 4 times these bytes. If any input has a witness, add 2 for the
+marker and flag, each witness, and 1 for the empty witness of each input
+without one. The size is the virtual size of BIP-141: the weight divided by
+4, rounded up. Bitcoin Core counts a transaction as larger when it has many
+signature operations for its weight. None of the inputs above has enough to
+reach that.
+
+**Batches.** The inputs of a group are ordered by outpoint: the txid as
+usually written in hex, then the output index as a number. They fill one
+transaction until the next input would take it above 400,000 weight units,
+Bitcoin Core's `MAX_STANDARD_TX_WEIGHT`. Then the next transaction starts.
+
+**Fee.** Each transaction pays ceil(size × feerate). The feerate is given in
+sat/vB with at most three decimals, so every fee is exact. The cost of a
+sweep is the number of transactions, the sum of their sizes and the sum of
+their fees.
+
+**Dust.** Bitcoin Core does not relay an output worth less than its dust
+threshold: 3 sat/vB times the size of the output plus 67 bytes, for an output
+that is a witness program. That is 294 sat for a P2WPKH output and 330 sat
+for a 34-byte one. Every target of registry `2026-12` is a witness program.
+
+**Cost basis.** For a `standard` target the numbers follow from serialized
+sizes alone and are `exact`. An `estimate` target is sized by the same rules
+with the output size its draft gives; the number changes when the draft
+does. A `vendor` target gets no number. The cost of spending from the target
+later is not part of the sweep.
+
+## 11. Planning rules
 
 The plan orders work. It does not say when to do it; that depends on which
-scenario the user wants to be covered against.
+scenario the user wants to be covered against. A plan is made for a feerate
+and a registry version, both stated in the report.
 
 - **P1. Key-atomic.** All unspent outputs of a key group go into the same
-  batch. If they do not fit into one standard transaction, the batches are
-  consecutive and the group is marked as split. Whatever is left behind sits
-  under a key the spend has just shown.
+  sweep. If they do not fit into one standard transaction, they fill
+  consecutive transactions (section 10) and the plan carries `SPLIT`. Whatever
+  is left behind sits under a key the spend has just shown.
 - **P2. Actions.** Each group gets one action:
 
   | Action | Given to | Plan code |
   |---|---|---|
+  | `none` | groups without an unspent output | `NO_UTXO` |
   | `sweep` | `at_rest_*` groups | `EXPOSED_AT_REST` |
   | `hold` | `spend_only` groups | `HOLD_NOT_EXPOSED` |
-  | `hold` | groups flagged `UNECONOMIC` | `HOLD_UNECONOMIC` |
+  | `hold` | `at_rest_*` groups flagged `UNECONOMIC` | `HOLD_UNECONOMIC` |
   | `hold` | `not_applicable` groups | `HOLD_NO_KEY` |
   | `review` | `unknown` groups | `REVIEW_UNKNOWN` |
 
-  `UNECONOMIC` takes precedence: an `at_rest_*` group with that flag gets
-  `hold`, as in the example in section 11 (110 vbytes at 6 sat/vB cost more
-  than the 560 sat it holds).
+  `NO_UTXO` comes first. `UNECONOMIC` comes before `EXPOSED_AT_REST`: an
+  `at_rest_*` group with that flag gets `hold`, as in the example in
+  section 12 (110 vbytes at 6 sat/vB cost more than the 560 sat it holds).
+
+  A sweep goes to the **default target**: of the `standard` targets that take
+  the group, the one with the shortest output, the first in registry order
+  on a tie. A target with `keys: one` takes a group only if the group's
+  `keys_total` is 1. A sweep whose size the cost model cannot give carries
+  `SIZE_UNKNOWN` next to `EXPOSED_AT_REST`; it is still a sweep.
 
   `hold` is the correct answer for a `spend_only` group as long as no selected
   target protects against `short_exposure`: moving it to another hashed
   elliptic-curve output reveals the old key and buys nothing.
-- **P3. Rank.** `sweep` groups are ranked by: publicly exposed
+- **P3. Rank.** `sweep` groups are ranked from 1: publicly exposed
   (`at_rest_by_type`, `at_rest_by_history`) before `at_rest_declared`; then
   group value, highest first; then group id. Other actions are not ranked.
-- **P4. Uneconomic.** A group is `UNECONOMIC` when the fee to sweep it to the
-  cheapest `standard` target, at the report's feerate, is at least its value.
+- **P4. Uneconomic.** A group is `UNECONOMIC` when the value left after the
+  fee of a sweep to its default target, at the report's feerate, is below the
+  dust threshold of that target (section 10). Without a size the flag is not
+  set. A `spend_only` group can carry the flag; its action stays `hold` with
+  `HOLD_NOT_EXPOSED`.
 - **P5. No silent linking.** Batching several key groups into one transaction
   saves fees and links the groups on chain. A planner MUST NOT do it by
   default. It MAY show the saving and the groups that would be linked.
 - **P6. Codes, not scores.** Every plan entry carries its codes and the
   exposure reasons behind them. There is no numeric risk score.
 
-## 11. Report fields
+| Plan code | Meaning |
+|---|---|
+| `EXPOSED_AT_REST` | The key is exposed at rest: sweep the group. |
+| `HOLD_NOT_EXPOSED` | A hash hides the key. A move would show it and gain nothing. |
+| `HOLD_UNECONOMIC` | The key is exposed, but a sweep would leave less than the dust threshold. |
+| `HOLD_NO_KEY` | No elliptic-curve key controls the outputs. |
+| `REVIEW_UNKNOWN` | The scanner cannot analyse the script. |
+| `NO_UTXO` | The group holds nothing at the as-of block. |
+| `SPLIT` | The sweep needs more than one transaction (rule P1). |
+| `SIZE_UNKNOWN` | The cost model cannot size the sweep: the key or the script behind a hash is not known. |
+
+**Options.** A group in an `at_rest_*` class or `spend_only` with at least
+one unspent output lists, in registry order, every target that takes it. An
+option carries the target's `status` and `cost_basis`, and `transactions`,
+`est_vbytes` and `fee_sat` for a sweep of the whole group to it, where the
+cost model gives a size.
+
+## 12. Report fields
 
 Exposure lives on the key group. Outputs point to their group.
 
 ```json
 {
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "scenario_set": "2026-12",
   "registry_version": "2026-12",
   "as_of": {"height": 978700, "block_hash": "0000…a369"},
@@ -398,19 +528,41 @@ Exposure lives on the key group. Outputs point to their group.
       "flags": ["UNECONOMIC"],
       "attributes": {"keys_required": 1, "keys_total": 1},
       "scenarios": {"long_exposure": "affected", "short_exposure": "affected"},
-      "options": [{"target": "p2wpkh_fresh", "status": "standard", "cost_basis": "exact", "est_vbytes": 110}],
+      "options": [
+        {"target": "p2wpkh_fresh", "status": "standard", "cost_basis": "exact", "transactions": 1, "est_vbytes": 110, "fee_sat": 660},
+        {"target": "p2wsh_fresh", "status": "standard", "cost_basis": "exact", "transactions": 1, "est_vbytes": 122, "fee_sat": 732},
+        {"target": "pqb", "status": "nonstandard", "cost_basis": "vendor"},
+        {"target": "p2mr", "status": "draft", "cost_basis": "estimate", "transactions": 1, "est_vbytes": 122, "fee_sat": 732},
+        {"target": "p2mr_shrincs", "status": "research", "cost_basis": "estimate", "transactions": 1, "est_vbytes": 122, "fee_sat": 732}
+      ],
       "plan": {"action": "hold", "codes": ["HOLD_UNECONOMIC"]}
     }
   ],
-  "summary": {"by_class": {"at_rest_by_history": {"key_groups": 1, "utxos": 1, "value_sat": 560}}}
+  "summary": {
+    "by_class": {"at_rest_by_history": {"key_groups": 1, "utxos": 1, "value_sat": 560}},
+    "by_action": {"hold": {"key_groups": 1, "utxos": 1, "value_sat": 560}}
+  }
 }
 ```
+
+The plan entry of a sweep names its rank and its default target:
+
+```json
+{"action": "sweep", "codes": ["EXPOSED_AT_REST"], "rank": 1, "target": "p2wpkh_fresh"}
+```
+
+- `parameters.feerate_sat_vb` is a JSON number in sat/vB with at most three
+  decimals.
+- `summary.by_action` counts key groups, unspent outputs and value per
+  action. For `sweep` it adds `transactions`, `est_vbytes` and `fee_sat`,
+  summed over the sweeps whose size is known at their default target, and
+  `size_unknown`, the number of sweeps without a size, where there is one.
 
 **Determinism.** Given the same scan set, declarations, as-of block, spec
 version, scenario set, registry version, feerate and detection level, two
 conforming scanners MUST agree on every group's membership, class, reasons,
-flags, scenario outcomes, action, codes and rank. Evidence and
-`exposed_since_height` may differ.
+flags, scenario outcomes, options, action, codes, rank and target. Evidence
+and `exposed_since_height` may differ.
 
 `script_type` is one of `p2pk`, `p2pkh`, `p2sh`, `p2wpkh`, `p2wsh`, `p2tr`,
 `bare_multisig`, `op_return`, `p2a`, `witness_invalid`, `witness_unknown` and
@@ -419,7 +571,8 @@ whose pushes are not keys is still `bare_multisig`; the reason code says
 whether it holds keys.
 
 A report that covers exposure only omits `registry_version`, `parameters`,
-`options` and `plan`.
+`options`, `plan` and `summary.by_action`, and no group carries
+`UNECONOMIC`.
 
 When scripts come from descriptors, the report lists the accounts, each key
 group names the accounts its scripts were derived from, and a declaration made
@@ -437,9 +590,13 @@ for an account is echoed with the account id:
 MUST NOT contain the xpub or the descriptor: a report is made to be passed on,
 and passing on the xpub is what `XPUB_SHARED` describes.
 
-A formal JSON Schema for the report is not part of this version.
+**Schema.** [`report.schema.json`](report.schema.json) is a JSON Schema
+(draft 2020-12) for the report. A conforming report validates against it. The
+schema checks names, types and codes. The rules that tie fields to each
+other, such as a class to its reasons or a fee to its size, are checked by
+the test vectors.
 
-## 12. Test vectors
+## 13. Test vectors
 
 `test-vectors/v0.1.json` holds 19 vectors. Each is one scriptPubKey scanned on
 its own, without descriptors, at as-of block 978700. A vector carries the
@@ -511,7 +668,33 @@ vectors this makes no difference (rule C3). A `spend_only` vector goes stale
 the day its script is spent from; the checker then reports `STALE` and the
 vector has to be re-pinned or replaced.
 
-## 13. Open questions
+### Plan vectors
+
+`test-vectors/plan-v0.2.json` holds the vectors of sections 9 to 11, for
+registry `2026-12`:
+
+- `inputs`: 10 real mainnet inputs, one for each row of the input table of
+  section 10, from a P2PK spend in block 170 to a P2TR key-path spend.
+  `weight_seen` is the weight of the input on chain. With the signature
+  lengths it really has (`signature_bytes_seen`) the table gives exactly that
+  weight, and with the largest signatures it gives `weight`.
+- `transactions`: 7 sweeps built from the table, with their weight and
+  virtual size: the 110 vbytes of the example above, a transaction without
+  any witness, a mix of inputs with and without one, 253 inputs, and a
+  scriptSig of more than 252 bytes.
+- `plans`: 9 sets of key groups as a planner sees them: class,
+  `keys_total`, and unspent outputs with what spending each takes. With a
+  feerate in sat per 1000 vbytes, each set lists the options, flags and plan
+  entry every group gets.
+
+`tools/check_plan.py` checks the registry file and these vectors with the
+standard library only. From bytes it proves that each input transaction
+hashes to its txid, that the input carries the items its row says, that it
+opens the script it spends, and that the table gives its weight. With
+`--esplora` it also fetches the transactions the inputs spend and compares
+their scripts. The plan vectors it recomputes from the rules.
+
+## 14. Open questions
 
 1. **Hash strength.** P2PKH, P2WPKH and P2SH commit with 160 bits, P2WSH with
    256. This version does not model the difference.
@@ -523,10 +706,25 @@ vector has to be re-pinned or replaced.
    no backend for them is specified.
 4. **Level 2 index.** How the revealed-key index is built, shipped and verified
    is not specified.
-5. **Cost model.** The size calculation behind `exact` and the assumptions
-   behind `estimate` need their own section and vectors.
+5. **Cost of the second move.** Spending from a target later (a P2MR leaf, a
+   hash-based signature) costs more than spending from today's outputs. It
+   matters when targets are compared and is not part of the sweep. The drafts
+   do not fix those sizes yet.
 6. **`pqb` entry.** It rests on the vendor's description and has to be pinned
    to a specific revision and reviewed before any number derived from it is
    shown.
 7. **Taproot key linking.** Whether grouping by internal key (known from a
    descriptor or a script-path spend) is worth requiring.
+8. **Dust inside a group.** Rule P1 puts every output of a group into the
+   sweep, also outputs worth less than the fee for their own input. Whether a
+   plan should leave those behind, exposed, is open.
+
+## 15. Changes
+
+**0.2.0.** Adds the cost model (section 10); the `keys`, `output_script_bytes`
+and `notes` fields of the registry and its publication as a file; the default
+target; the `none` action with `NO_UTXO`; the plan codes `SPLIT` and
+`SIZE_UNKNOWN`; `rank` and `target` in the plan entry; `summary.by_action`;
+the report schema; and the plan vectors. Rule P4 now compares the value left
+after the fee with the dust threshold instead of with zero. Sections 3 to 8
+did not change, so the exposure vectors of 0.1.0 still apply.
