@@ -2,9 +2,10 @@
 
 #![forbid(unsafe_code)]
 
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use pq_exposure::esplora::{EsploraSource, UreqClient};
 use pq_exposure::input::{parse_declaration, parse_item, parse_lines, Declared, Item};
+use pq_exposure::render;
 use pq_exposure::source::CachedSource;
 use pq_exposure::wallet::{AccountSpec, WalletError, DEFAULT_GAP_LIMIT};
 use pq_exposure::{scan, Account, Declaration, ScanRequest, Target};
@@ -49,12 +50,25 @@ struct ScanArgs {
     /// needed. Can be given more than once.
     #[arg(long, value_name = "CODE [NOTE]")]
     declare: Vec<String>,
+    /// json is the report as specified. markdown is the same report for
+    /// people to read.
+    #[arg(long, value_enum, default_value_t = Format::Json)]
+    format: Format,
+    /// Also write the report as Markdown to this file, from the same scan.
+    #[arg(long, value_name = "FILE")]
+    markdown: Option<String>,
     /// File with one item per line, and declare lines for the item above
     /// them. Use - for standard input.
     #[arg(long)]
     input: Option<String>,
     /// Addresses, script:<hex>, output descriptors or extended public keys.
     items: Vec<String>,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum Format {
+    Json,
+    Markdown,
 }
 
 enum Fail {
@@ -160,8 +174,14 @@ fn run() -> Result<(), Fail> {
              An output spent in them can be missing from the report."
         );
     }
-    let json = serde_json::to_string_pretty(&report).map_err(run_err)?;
-    writeln!(std::io::stdout().lock(), "{json}").map_err(|e| Fail::Run(format!("stdout: {e}")))
+    if let Some(path) = &args.markdown {
+        std::fs::write(path, render::markdown(&report)).map_err(|e| Fail::Run(format!("{path}: {e}")))?;
+    }
+    let text = match args.format {
+        Format::Json => serde_json::to_string_pretty(&report).map_err(run_err)? + "\n",
+        Format::Markdown => render::markdown(&report),
+    };
+    std::io::stdout().lock().write_all(text.as_bytes()).map_err(|e| Fail::Run(format!("stdout: {e}")))
 }
 
 fn read_items(args: &ScanArgs) -> Result<Vec<Given<Item>>, Fail> {

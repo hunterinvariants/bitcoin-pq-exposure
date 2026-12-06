@@ -7,7 +7,8 @@
 //! reads a server you name. Addresses and raw scripts are parsed by [`input`].
 //! Output descriptors and extended public keys are read by the `wallet`
 //! module, compiled with the `descriptors` feature. It derives scripts
-//! locally; a chain source never sees a descriptor or a key.
+//! locally; a chain source never sees a descriptor or a key. [`render`]
+//! writes a report as Markdown.
 //!
 //! ```
 //! use pq_exposure::source::{AsOf, MemorySource};
@@ -29,6 +30,7 @@
 #[cfg(feature = "esplora")]
 pub mod esplora;
 pub mod input;
+pub mod render;
 pub mod reveal;
 pub mod script;
 pub mod source;

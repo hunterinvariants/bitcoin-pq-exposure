@@ -162,6 +162,29 @@ fn a_wallet_is_scanned_without_the_server_seeing_the_key() {
 }
 
 #[test]
+fn the_readable_report_goes_to_standard_output_or_next_to_the_json() {
+    let p2tr = hex::decode(P2TR).unwrap();
+    let server = Server::start(&[p2tr]);
+    let item = format!("script:{P2TR}");
+
+    let output = run(&["scan", "--esplora", &server.url, "--delay-ms", "0", "--format", "markdown", &item], "");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert!(text.starts_with("# Exposure report\n"));
+    assert!(text.contains("**Exposed at rest:** 0.00010000 BTC in 1 unspent output, 100.0 % of the value scanned."), "{text}");
+
+    let path = std::env::temp_dir().join(format!("pq-exposure-cli-{}.md", std::process::id()));
+    let file = path.to_str().unwrap();
+    let output = run(&["scan", "--esplora", &server.url, "--delay-ms", "0", "--markdown", file, &item], "");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let written = std::fs::read_to_string(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    assert!(written.contains(&format!("Chain state at block {}", report["as_of"]["height"])));
+    assert_eq!(written, text, "the same scan gives the same text");
+}
+
+#[test]
 fn a_private_key_stops_the_tool_before_any_request() {
     let server = Server::start(&[]);
     let mut data = base58::decode_check(ZPUB).unwrap();

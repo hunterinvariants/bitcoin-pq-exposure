@@ -29,6 +29,8 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
   and scenario outcomes. The `esplora` feature reads an Esplora server, the
   `descriptors` feature reads output descriptors and extended public keys,
   and the `cli` feature is the `pq-exposure scan` command.
+- [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
+  vectors, a public test wallet, and the rewards of blocks 1 to 100.
 - [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
   in the vector file is backed by chain data. Python 3, standard library only.
 
@@ -143,6 +145,21 @@ declare DECLARED_OTHER posted in a forum thread
 `SIGNED_MESSAGE`, `LN_CHANNEL_ANNOUNCED`, `FORK_CHAIN_SPEND`,
 `BROADCAST_UNCONFIRMED` and `DECLARED_OTHER`, which needs a note after the
 code.
+
+## Read the report
+
+The report is JSON, as the specification defines it. `--format markdown`
+prints the same report for people to read instead, and `--markdown FILE`
+writes it to a file next to the JSON, from the same scan:
+
+```bash
+cargo run --features cli -- scan --esplora https://blockstream.info/api \
+  --input wallet.txt --markdown report.md > report.json
+```
+
+The readable report starts with the totals per class, then lists every key
+group with the transaction that proves its class, explains each code that
+occurs, and ends with what the scan cannot see. See [`samples/`](samples/).
 
 ## Use the library
 

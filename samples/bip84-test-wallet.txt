@@ -1,0 +1,5 @@
+# Account 0 of the BIP-84 test wallet. Its seed, "abandon abandon ... about",
+# is published in BIP-39 test vectors, and BIP-84 publishes this key, so
+# anyone can spend from it. Its xpub is public, which XPUB_SHARED records.
+wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)
+declare XPUB_SHARED

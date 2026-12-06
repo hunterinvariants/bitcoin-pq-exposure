@@ -1,0 +1,3187 @@
+{
+  "spec_version": "0.1.0",
+  "scenario_set": "2026-12",
+  "as_of": {
+    "height": 978834,
+    "block_hash": "00000000000000000000e471b0a996d1b88b8c32e61225cb8b923fc676434d90"
+  },
+  "backend": {
+    "kind": "esplora",
+    "detection_level": 1
+  },
+  "declarations": [],
+  "outputs": [
+    {
+      "outpoint": "04391286b3aefbb5df4cdb515ac7fce7942525fa602e1d7757e90a4fd41a1e20:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410427df882a156b4c29a4d05eec8d0c4b53f976f7e0ee2639dc8cbb6327451b8cf0957abb3418696243f392e73b586ea4b074e5bdc856a234c9e174615e3bbcea24ac",
+      "script_type": "p2pk",
+      "key_group": "kg_947161d2d643a240"
+    },
+    {
+      "outpoint": "0731f33cf07a2e5f749a2910c437a015968e1fc2ed79c95634829167db280c4f:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104480b0d9f662fa54744f9da98a4671b89290dd30a1c4aabd9fd276417f6671770dc0c3bddca76080bfd4fc37d85cf84260f06aaa8a15b141f2f98da4215dd9b59ac",
+      "script_type": "p2pk",
+      "key_group": "kg_607f6cdc32550423"
+    },
+    {
+      "outpoint": "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac",
+      "script_type": "p2pk",
+      "key_group": "kg_348dc4a6a27203ca"
+    },
+    {
+      "outpoint": "12272d79ff1fbc1238d78d7d6e0e75c5f0e7aae7925e4f59b96b02fc2cd82bfc:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104d5897fd3690b923198285547881b89ea914fda24d5ea71db9742244a4b047b2d9a57d24c49067438491eef34585f2c6178bfb45c677afe7034e7b4ae5b603132ac",
+      "script_type": "p2pk",
+      "key_group": "kg_6808b6ac436b3fd6"
+    },
+    {
+      "outpoint": "1484c18ba443b13851098597d8cb6d49d5983eab63c53d6b0dcc565612e7ca6b:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41046154d4ed678ddf5fbb9e09ef7d1cf3a8053f5a09fc89303d150d4e715bc691b240c93729cd412d707c48f7bafe41db684c2f9a39aa5995786827e9ed4d185e36ac",
+      "script_type": "p2pk",
+      "key_group": "kg_17c47757051a9abe"
+    },
+    {
+      "outpoint": "194c9715279d8626bc66f2b6552f2ae67b3df3a00b88553245b12bffffad5b59:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41048644947f13359243d46be6436fb04bc20f92c1ed34b9548b31838bdb5ef721da70c360f2a8886e47addf7b3f87142b5245d95c9bbd6e36f43055998174db8417ac",
+      "script_type": "p2pk",
+      "key_group": "kg_ae45bb68421467db"
+    },
+    {
+      "outpoint": "19521c62482ac299b37c8ae4eab67abd150e3c21dc66b7e2b0919444769ee2ed:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104ea258025b3a5fa9352ab84951c1141affb5d7e0364ab18ed65d7f970b9af1cd7f9550cb69a016480d825e4e112ba9f16c717ec3a421c02155de4425a2066d208ac",
+      "script_type": "p2pk",
+      "key_group": "kg_09932c99f8b13d9f"
+    },
+    {
+      "outpoint": "20251a76e64e920e58291a30d4b212939aae976baca40e70818ceaa596fb9d37:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410408ce279174b34c077c7b2043e3f3d45a588b85ef4ca466740f848ead7fb498f0a795c982552fdfa41616a7c0333a269d62108588e260fd5a48ac8e4dbf49e2bcac",
+      "script_type": "p2pk",
+      "key_group": "kg_41ee33faf7ad73c6"
+    },
+    {
+      "outpoint": "223b0620a8f1c1f23a2ebf8032ed11321b921017d01974e74cddd651319b5474:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104180bfa57bff462c7641fa0b91efe29344a77086b073cd9c5f769cb2393acc151a4e7377eaabacc39f5b2bd2cd4bcb5ed1855939619e491c79c0bb5793d4edbf3ac",
+      "script_type": "p2pk",
+      "key_group": "kg_0f50f1defb8c7c5f"
+    },
+    {
+      "outpoint": "2306da842919574ed10ee9c211508b2bae2e8729b2fa5e83b4173831b89d2c28:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410476a73b9d3afd848cbe8c99a0b1cca07ad5117d8ade5a314ce7739f0a189a0be77406d13cb6c92fe6d9b69c2fa338136938af9e930db3146fee39c5464a6707e3ac",
+      "script_type": "p2pk",
+      "key_group": "kg_793160d2c7a2fb96"
+    },
+    {
+      "outpoint": "230cf03a6ce420eaa42e3c64feebb47920f3470efb4323b4574b4b6e5a004f65:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104a43f4de451f220ee2606ed79883797000e57a17ad8d418eb2de21339a045fd1e399953a0b9474b2e1fa510696c1eb4812dcd0ea4fda1932344bbd914f52e4e2fac",
+      "script_type": "p2pk",
+      "key_group": "kg_b3581ff01ca31654"
+    },
+    {
+      "outpoint": "27c4d937dca276fb2b61e579902e8a876fd5b5abc17590410ced02d5a9f8e483:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104462b00d67b254e4b10de6fe0b277b6a34f2438758fc5fc2c18c5b53e9352322b94d2be6ca5a2557ebf55905f7dc6cca699162b0faf919754b5ca369d31d0bb31ac",
+      "script_type": "p2pk",
+      "key_group": "kg_776666a42a5c2f41"
+    },
+    {
+      "outpoint": "2b9905f06583c01454f10f720b5709e3b667c9dd3d9efc423c97b7e70afdc0c9:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104b949980bb46aee11510519b4af0dfcc3cc7464b3ede15f184b7c8126a98bf6d6e698eaf16b938814174a002ba24daa03e59a7c0927248517b581c09ec70f216eac",
+      "script_type": "p2pk",
+      "key_group": "kg_8ec87ea65ab56e5e"
+    },
+    {
+      "outpoint": "2d05f0c9c3e1c226e63b5fac240137687544cf631cd616fd34fd188fc9020866:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104e70a02f5af48a1989bf630d92523c9d14c45c75f7d1b998e962bff6ff9995fc5bdb44f1793b37495d80324acba7c8f537caaf8432b8d47987313060cc82d8a93ac",
+      "script_type": "p2pk",
+      "key_group": "kg_6c90d295099718f6"
+    },
+    {
+      "outpoint": "2f5c03ce19e9a855ac93087a1b68fe6592bcf4bd7cbb9c1ef264d886a785894e:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410492ade9a7a1fde25016c02d223e2f1c501d2af11b492e0a3f0cd617a01798c5f5eabd9d5957a7b2d66d1b42f688a6fd5d2bc60ad0d7a00f6006fc4838fb4c248aac",
+      "script_type": "p2pk",
+      "key_group": "kg_3368faa318ed182c"
+    },
+    {
+      "outpoint": "308bc3b8c3987ce86f2af1c32a6e8727f18cb151604b26ab0ce6b21ae5b500b1:0",
+      "value_sat": 5000,
+      "script_pubkey": "410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac",
+      "script_type": "p2pk",
+      "key_group": "kg_348dc4a6a27203ca"
+    },
+    {
+      "outpoint": "3226a75aaf23565ab1f4b4d3cf7f945e188b1ef35d14bba50bd3ee05df985490:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104c50039dc8f8f4878f3d56d88befef5d7a1a1baebac823518dbbd06d36accfa7f28486ea8f6af26a18b3ab415273e1000ea213c53a82f78767347f1a72e69fd66ac",
+      "script_type": "p2pk",
+      "key_group": "kg_98a2f1d86ec7db70"
+    },
+    {
+      "outpoint": "32edede0b7d0c37340a665de057f418df634452f6bb80dcb8a5ff0aeddf1158a:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410455f09e54cc544e9f61d0394db1bec90c30ea89c88c554196ebb68e9c8e02c5ea7f3291521dddb44abee835ed376152f04039634ae7af2b5ef2587776348d0b34ac",
+      "script_type": "p2pk",
+      "key_group": "kg_16d41c65c5640ceb"
+    },
+    {
+      "outpoint": "33a4592d4d8dc04304361ad7bcd96fe23fa801db6d7d917074f75c732079a569:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104c6b866deb67d6f20d7030817e1afa3c57ab94ffa1b3b39d365fa047aa518868697376dec5a78d497965af57cd27af63362c2df85e7823a0144e06a37851e072eac",
+      "script_type": "p2pk",
+      "key_group": "kg_566a4237212f620a"
+    },
+    {
+      "outpoint": "363b51af1b3892fe94df43d2287161d8f6d904934af6fe78b7eca840f11bfa01:0",
+      "value_sat": 5000,
+      "script_pubkey": "41047211a824f55b505228e4c3d5194c1fcfaa15a456abdf37f9b9d97a4040afc073dee6c89064984f03385237d92167c13e236446b417ab79a0fcae412ae3316b77ac",
+      "script_type": "p2pk",
+      "key_group": "kg_64e70afbb9250d07"
+    },
+    {
+      "outpoint": "382501ac2d50c5944465c2c316dbe2c70f23dd0de73ea86d339ea5f2bca7b648:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104a5f1b7ea48a8d5913bfc569b1b9e091d7fbbbb5cdb97af0442f40be158fa5af68417e4bde42dfa04326e38613d583aafb5edb675b19e32465e8454fdd4c64202ac",
+      "script_type": "p2pk",
+      "key_group": "kg_8c6851404f6441a2"
+    },
+    {
+      "outpoint": "3b96bb7e197ef276b85131afd4a09c059cc368133a26ca04ebffb0ab4f75c8b8:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410478ebe2c28660cd2fa1ba17cc04e58d6312679005a7cad1fd56a7b7f4630bd700bcdb84a888a43fe1a2738ea1f3d2301d02faef357e8a5c35a706e4ae0352a6adac",
+      "script_type": "p2pk",
+      "key_group": "kg_69ca09f94f9556bd"
+    },
+    {
+      "outpoint": "3c0db11484606a63b04ef4b8adcd665655939d3932ab1ebe90d1dfc5f077ca95:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41047fcd0b4211b1c3cde62dcea8da192533f3fd1446734c221f5ff54904d28803eb77c16aeb9b1a0562e79d38b9ba281f9fc0a4c24d7d8d5af9d4c11b670dc61fc1ac",
+      "script_type": "p2pk",
+      "key_group": "kg_3e9e3a983a1ebe5b"
+    },
+    {
+      "outpoint": "3c6f58905f06a9fe9b4313a88827c43dbfb0156fcc3b17bb311d51e8be6746f5:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104cad6127556bbeb5753c0e9a0c13787a7f7d4773c1544651072c8a17c5d68d47974b6ae5118344b268ecb52d164917cd9db6cecdcb4e6be44aaf302abd81985caac",
+      "script_type": "p2pk",
+      "key_group": "kg_b1158b42011935b2"
+    },
+    {
+      "outpoint": "41b48c64cba68c21e0b7b37f589408823f112bb7cbccef4aece29df25347ffb4:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41041ff327e119b244f3c6140c13f94fdde6432fa02aebaac4a263859615080d0096a43d447affc1572e3391d762de5aa8aa650cda877b3bf42ecd157cfe49ad838aac",
+      "script_type": "p2pk",
+      "key_group": "kg_031d2bc0d87b6466"
+    },
+    {
+      "outpoint": "439aee1e1aa6923ad61c1990459f88de1faa3e18b4ee125f99b94b82e1e0af5f:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104c9eb99d7bbbd9acfab695c8aa8b931beb43292f2fecdc19d7e687b524d2e2c8a9d167f9be930634adae005424b441a9de8e8c15d8b2462661eb78418a8aba662ac",
+      "script_type": "p2pk",
+      "key_group": "kg_7a5166efa1536a53"
+    },
+    {
+      "outpoint": "43c39b8b3728c6cb26fae0fc18803ca6cf43e15fde218e3dfbd54e633cf6753e:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41049523af765da5408d0a4f9d33af2e103c57b8b31877969173e7a7c313bf09a9803dcceec9b29d0fab4737173e3cb6dcc11ab7f233d8b1d715748ca4d715770ac3ac",
+      "script_type": "p2pk",
+      "key_group": "kg_d90a649f75d4aa67"
+    },
+    {
+      "outpoint": "47c981c4193d62d9d33b59fe1a6de9c27ff78d9f9003325b61e686a720673626:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104737918981d5f4caa7efd6c11cccd696b4b588e823053ce202dbe1b2531f09150f885e32ff0af259d2bfa3f0ba573807addcc096375961f1490a50a860444204cac",
+      "script_type": "p2pk",
+      "key_group": "kg_1dd8bc0b649bcaa7"
+    },
+    {
+      "outpoint": "48fd11fe6afe22ba59742537efb26c1abcd110a981c7aecb2ccac37ba68ff58f:0",
+      "value_sat": 7777,
+      "script_pubkey": "41047fcd0b4211b1c3cde62dcea8da192533f3fd1446734c221f5ff54904d28803eb77c16aeb9b1a0562e79d38b9ba281f9fc0a4c24d7d8d5af9d4c11b670dc61fc1ac",
+      "script_type": "p2pk",
+      "key_group": "kg_3e9e3a983a1ebe5b"
+    },
+    {
+      "outpoint": "50748b7a193a0b23f1e9494b51131d2f954cc6cf4792bacc69d207d16002080d:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104e0041b4b4d9b6feb7221803a35d997efada6e2b5d24f5fc7205f2ea6b62a1adc9983a7a7dab7e93ea791bed5928e7a32286fa4facadd16313b75b467aea77499ac",
+      "script_type": "p2pk",
+      "key_group": "kg_a8750f7619ddb27a"
+    },
+    {
+      "outpoint": "540a7e54fd64478554519f1b2d643ecc888c5030631487f9cfc530b71d281309:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41041ada81ea00c11098d2f52c20d5aa9f5ba13f9b583fda66f2a478dd7d95a7ab615159d98b63df2e6f3ecb3ef9eda138e4587e7afd31e7f434cbb6837e17feb0c5ac",
+      "script_type": "p2pk",
+      "key_group": "kg_24720d8e1c30f12c"
+    },
+    {
+      "outpoint": "561eebc615218a12a9588ac78dde63aa56f3b1b43eb17174d2f093d1e2d1ca73:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410426f1f79f707063f225a9d48097d0fe6923afb3f8c210b536c93b8465e8a5d937a90806c0e2861b92a91d050f81c61e837e638aecd53584205bfd521bc9a14aa6ac",
+      "script_type": "p2pk",
+      "key_group": "kg_83046a314956df73"
+    },
+    {
+      "outpoint": "5c4c653395879f5992949b3e28bb0be7b27d49e9e11d64899c5de30928d4ad99:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104f0d742c83392ae7f885fca7739a1681df9039d9930f4eede9fef7b7c85fb191fad43e584345e8b872c84260b39c2e192512ead631083be327a6825fa0ba561e5ac",
+      "script_type": "p2pk",
+      "key_group": "kg_4cd294c13ac3e5c5"
+    },
+    {
+      "outpoint": "5ed287fa7b07229b53b15c6ad95ab49c1c222aa0fcfa2dd6603fa8492fae54c6:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104e869b280ddc2eb25995d46264e9b94d99214f0c3c3eec3b285c54bba7658edce94a3dca09c2206ec7a81aa1aef82bbf43c548f19731c37744c2bd97742e84173ac",
+      "script_type": "p2pk",
+      "key_group": "kg_f6e328d86556b368"
+    },
+    {
+      "outpoint": "5f716bfbb5be57a4f2283509938898cffe7971af12adb152a058ac02405c85d8:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410466997c6a5c2d1a61b07dccc317f31f1846c4054b9b8d3623a325358cd120ac6b60cbd6b1fe70102d293732401b7ad20d125de6371905fde9f2c7fbcb4c049125ac",
+      "script_type": "p2pk",
+      "key_group": "kg_d00676f0a8847bb4"
+    },
+    {
+      "outpoint": "63522845d294ee9b0188ae5cac91bf389a0c3723f084ca1025e7d9cdfe481ce1:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410456579536d150fbce94ee62b47db2ca43af0a730a0467ba55c79e2a7ec9ce4ad297e35cdbb8e42a4643a60eef7c9abee2f5822f86b1da242d9c2301c431facfd8ac",
+      "script_type": "p2pk",
+      "key_group": "kg_0a036aba2f3c5a38"
+    },
+    {
+      "outpoint": "637571f61146edb77e4bd9f7662bb48f2486e947cf483d50aace9a764d3114ab:0",
+      "value_sat": 5000,
+      "script_pubkey": "4104184f32b212815c6e522e66686324030ff7e5bf08efb21f8b00614fb7690e19131dd31304c54f37baa40db231c918106bb9fd43373e37ae31a0befc6ecaefb867ac",
+      "script_type": "p2pk",
+      "key_group": "kg_64ae8f3e48f1928c"
+    },
+    {
+      "outpoint": "67c1e8143bb6ad221a4ce77d6c8be68f2e25e0743f51b2db1a7b22bab59014dc:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41040baf81984793a57324f886d6a9a040513258dc310fd95e66955f9890d51a4efcc9d5bf69da30be69e16e426770b9927c18d0a06c610c6d7ebfbc6a59023a4ad0ac",
+      "script_type": "p2pk",
+      "key_group": "kg_62724011c1dd0ca9"
+    },
+    {
+      "outpoint": "6d344eb5d67ed329a1c1d7603bba4b85d5916435b49f7a585bb370b76820287d:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104655798e5ce83da2f24955e16396846528d919c223c9c2945b211b722d55a85ccb8930066eaf34c501ac37c4d41c8e579ccc00f54d5a5f1b3c27de525ece5a5d5ac",
+      "script_type": "p2pk",
+      "key_group": "kg_a48590d987ced96d"
+    },
+    {
+      "outpoint": "701ce76c033e0b03fa79503770a5874840373e30cd9c1eca472ec66617f3a3ee:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41043fcbb41d06811e2df06c70dbf78e63c6a4404c28a0c990a837ee54f6c09fe259182f4d18233399262a640ac8c2f8b58b354bcf57ea7bb2dfb6261ceb8ca908fcac",
+      "script_type": "p2pk",
+      "key_group": "kg_0d5105d8cf09e851"
+    },
+    {
+      "outpoint": "71cbe112176d6dc40490dde588798bd75de80133438016a0c05754d74ee1925a:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104cd2f49d4c04cb91fed784dc604f8021ed3ff52a56ffefbff5e6f843079cf34a37d47a5c0c86a98e3a52f2ac8eaef2baa5975620b6bf097ca9d4db5abdec58715ac",
+      "script_type": "p2pk",
+      "key_group": "kg_e50dd05948d7fc6a"
+    },
+    {
+      "outpoint": "797556eb999f8fdfd8198dd9ea80723409a359ddcd75c4a54a511970745812f0:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104db2bfc4aee47f0b45ae88bc76431940aa2547ef7ba34e4bf176f7cd37a3713e56a21ebece2a105df52bd6b4d213aaa8c7bb7c6556bff3e2a9d43e4658d5e3af2ac",
+      "script_type": "p2pk",
+      "key_group": "kg_abc02619a79f8539"
+    },
+    {
+      "outpoint": "807822a80b4ed7b7dfbe560a79705c62a71e48be9dbcce152ab70f94b1eb4307:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410443e7444ce6d177ed64331242f38feb451362b84f4ad5a0337b40022ade0fe1e5dbc923c6a5965fbf25a58561c5a28edec98d06e26c5c3c39000fe41a1325d004ac",
+      "script_type": "p2pk",
+      "key_group": "kg_c6e750705b39c613"
+    },
+    {
+      "outpoint": "81b896b98663fb6238c9643545eba3a1b32933f96e1a33d122efed5ab7165f2d:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104ad6f8b8c71859ab32eb863c88f33a9c6d621639cb1b6094ee61c7a8bdfa2fd7070c620d8f0f99e98b090ce932a7ea8d7595eadd0d80ce966c52bece59b96c88fac",
+      "script_type": "p2pk",
+      "key_group": "kg_0e6b621a7da1c55e"
+    },
+    {
+      "outpoint": "81fb4b1430e5c2cdee38be1a147c45fe23b38bbad0375ff67dc64450844445be:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104916315e2bfc2affe420b84b949e53134d996af10a6f6e6a4ffb0158d00ba7433ead8bdd024517e2ec650965ffdf8f6eaf2a5046c0889b3532206f65be6e76a95ac",
+      "script_type": "p2pk",
+      "key_group": "kg_e27228203eb77815"
+    },
+    {
+      "outpoint": "828ef3b079f9c23829c56fe86e85b4a69d9e06e5b54ea597eef5fb3ffef509fe:1",
+      "value_sat": 1800000000,
+      "script_pubkey": "410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac",
+      "script_type": "p2pk",
+      "key_group": "kg_786929a9e558952c"
+    },
+    {
+      "outpoint": "82a1e1731a9b22fdea55c09f2fac191a89efee127956fcfef65caab70f54002d:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41049530a4ab6a53952c94488cada1f77631ed1d29d3b4c8597d8b68623f290f412752c087f2ec0fbda29dbb8496984ff6e1f8b0134da5b8011d34d9b3bfdf702e5bac",
+      "script_type": "p2pk",
+      "key_group": "kg_55fc08ef810948ae"
+    },
+    {
+      "outpoint": "852b1997ed935ba638078998e2d15bc8a91b8ad232e2d988e22c969eba3bafe0:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104bb31566291ceb63ed600b0c29d6825d7924e73c265abac43fa088ad3e1a477c6fd15373fc40229cc895732d4175f6db615e4a2b6e9411e92974b6923d7985518ac",
+      "script_type": "p2pk",
+      "key_group": "kg_936c25b61812bb3e"
+    },
+    {
+      "outpoint": "86b33edba8ff663b0f73ef487e4433f34d26ef91de15659d2cc09594d27b52cb:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104c26035a5e1e1db8b18043d1b31cef10a8fe6f58757e2b3e5147154df627ae020f39720adc9a623857db379217063896ef28ea6b8a0a43e7f1bec4a36dc68185cac",
+      "script_type": "p2pk",
+      "key_group": "kg_39b7ee0c882f4260"
+    },
+    {
+      "outpoint": "8aa673bc752f2851fd645d6a0a92917e967083007d9c1684f9423b100540673f:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104a59e64c774923d003fae7491b2a7f75d6b7aa3f35606a8ff1cf06cd3317d16a41aa16928b1df1f631f31f28c7da35d4edad3603adb2338c4d4dd268f31530555ac",
+      "script_type": "p2pk",
+      "key_group": "kg_563447dd264d8ff1"
+    },
+    {
+      "outpoint": "8f2cd8d8c2b4ac9162cd8fb11856982ca1bb33898d19f6b50d8361b1318b7dc0:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104c00009ba97102d1bd4703d13d0ebcb0743a54e9b14f5ee4190dd96ad7c4beffa61ed95ab3f60187ce8c619843a088df19781fd24f92aa90a2464f02689de4e2eac",
+      "script_type": "p2pk",
+      "key_group": "kg_7973a89a7ced9979"
+    },
+    {
+      "outpoint": "9635054e3de101ea39dcfa5f4cec63ceb1205db6e0a99304c8db2b3a162137e4:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410438a186480a0dba427b44e72dbcfa73c7c7597ad0facd2fce69aa6a227d8533bb2219f1a6d7b0e057f52f7075d1858f2a9f725cdde03dc22d9ea6db10f6274091ac",
+      "script_type": "p2pk",
+      "key_group": "kg_29bd29c7d703c585"
+    },
+    {
+      "outpoint": "972f52ddbab7114c901d6b42610bbe48312dbaad5bba77b008a50d32481ec7c7:1",
+      "value_sat": 777,
+      "script_pubkey": "41047211a824f55b505228e4c3d5194c1fcfaa15a456abdf37f9b9d97a4040afc073dee6c89064984f03385237d92167c13e236446b417ab79a0fcae412ae3316b77ac",
+      "script_type": "p2pk",
+      "key_group": "kg_64e70afbb9250d07"
+    },
+    {
+      "outpoint": "9962d5c704ec27243364cbe9d384808feeac1c15c35ac790dffd1e929829b271:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104c5a68f5fa2192b215016c5dfb384399a39474165eea22603cd39780e653baad9106e36947a1ba3ad5d3789c5cead18a38a538a7d834a8a2b9f0ea946fb4e6f68ac",
+      "script_type": "p2pk",
+      "key_group": "kg_7b163dc92f22b934"
+    },
+    {
+      "outpoint": "999e1c837c76a1b7fbb7e57baf87b309960f5ffefbf2a9b95dd890602272f644:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410494b9d3e76c5b1629ecf97fff95d7a4bbdac87cc26099ada28066c6ff1eb9191223cd897194a08d0c2726c5747f1db49e8cf90e75dc3e3550ae9b30086f3cd5aaac",
+      "script_type": "p2pk",
+      "key_group": "kg_1a727f5b8af6a6d6"
+    },
+    {
+      "outpoint": "9a3d8485cde248ab7dcea68c5a8539498ecb8ad337f2574fc2143d2f644b2e1d:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104e761595b66d7c108dcec83722a23a24ce0b2cf3f8f5db4fb483b62a36a96e5ad93698cd2006cbca41b4294af51fb61c13202eb9a871c86f8ce3479eccda1fa45ac",
+      "script_type": "p2pk",
+      "key_group": "kg_ee81467bee390369"
+    },
+    {
+      "outpoint": "9b0f52332d7d013b49016416c4818b5abb80b01ca526b7b813830348ad2321be:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104bff063a080c07aa9d8e7038c9d1bd7e5076fc28dd3e905b76517ad958e9df65e83abefcdbdcd7310231aaaf16a53e9bc24598826a3291e5dab338675618e7f12ac",
+      "script_type": "p2pk",
+      "key_group": "kg_669a634880387acd"
+    },
+    {
+      "outpoint": "9b0fc92260312ce44e74ef369f5c66bbb85848f2eddd5a7a1cde251e54ccfdd5:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41047211a824f55b505228e4c3d5194c1fcfaa15a456abdf37f9b9d97a4040afc073dee6c89064984f03385237d92167c13e236446b417ab79a0fcae412ae3316b77ac",
+      "script_type": "p2pk",
+      "key_group": "kg_64e70afbb9250d07"
+    },
+    {
+      "outpoint": "9b9e461221e5284f3bfe5656efdc8c7cc633b2f1beef54a86316bf2ae3a3e230:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104f5efde0c2d30ab28e3dbe804c1a4aaf13066f9b198a4159c76f8f79b3b20caf99f7c979ed6c71481061277a6fc8666977c249da99960c97c8d8714fda9f0e883ac",
+      "script_type": "p2pk",
+      "key_group": "kg_82c28860e569e3c7"
+    },
+    {
+      "outpoint": "9d66b5d55c7f0a28cedb931aecc13f71b69b35ab4d6565fa69f515b2a514eb5a:0",
+      "value_sat": 5000,
+      "script_pubkey": "410456579536d150fbce94ee62b47db2ca43af0a730a0467ba55c79e2a7ec9ce4ad297e35cdbb8e42a4643a60eef7c9abee2f5822f86b1da242d9c2301c431facfd8ac",
+      "script_type": "p2pk",
+      "key_group": "kg_0a036aba2f3c5a38"
+    },
+    {
+      "outpoint": "9e2eaf1d7e5178a2d116f331c340f1f7fd6de7540783ac36a7054fe9a4d64943:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104aef905809d1004da2b0187dd5198e0f5b11ab291230cdcd9606bbc99acd15bc91f951de6307f5adae03f2e18d523ec8778e7d8e9b7c24ba282c8eaa9bcded840ac",
+      "script_type": "p2pk",
+      "key_group": "kg_1a5ff6ddc6cc0c34"
+    },
+    {
+      "outpoint": "9efa6cb3b8cca3c9387144f397f80e7b4bc2dd86026fdd308625a2e100a08d5a:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104a449ee292e46745b6e8e350a04777ee938f151af438a6b80c2fb86a65e71e6a677897ef1f8e997dcddc024d92639620e09021710ae3076836c90f3fa2fcdedd3ac",
+      "script_type": "p2pk",
+      "key_group": "kg_9a728222daee6a7e"
+    },
+    {
+      "outpoint": "9f94cc5c9211258c39f048f4da42dd3048e4d1434c2eff2d28dbf3b3612775c6:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104580bf58d578798b7ac68e19e933ffe544045b43b05ec4b2a40b5da5371664bd88bd008ce766a37607ea34b29b18e2a6a0bd1c47d025eeddf6afd88a193cacdacac",
+      "script_type": "p2pk",
+      "key_group": "kg_3986ede4d5bb5ffa"
+    },
+    {
+      "outpoint": "a09c89d2a31440658a42ec97aeee0d36b01529e45b315922e2aa2955334d1821:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41043cba05459e89a46f9f3ef8e01d07ccd4ce9fc2bb35a6508419c98883230374ce1c5e177efb612f30842cd699d1aeaeda61e720592d0518db0f9c2b9de9a2cea1ac",
+      "script_type": "p2pk",
+      "key_group": "kg_d6f6192e27d5c619"
+    },
+    {
+      "outpoint": "a2e6580599d949ebcdebd85888e7abbf3ce5113bbaa276bb2ce0b722fcaa3aa2:1",
+      "value_sat": 777,
+      "script_pubkey": "410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac",
+      "script_type": "p2pk",
+      "key_group": "kg_348dc4a6a27203ca"
+    },
+    {
+      "outpoint": "a3e0b7558e67f5cadd4a3166912cbf6f930044124358ef3a9afd885ac391625d:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41045ca3b93e90fe9785734e07c8e564fd72a0d68a200bf907ee01dabab784ad5817f59a41f4f7e04edc3e9b80cc370c281b0f406eb58187664bdf93decc5bb63264ac",
+      "script_type": "p2pk",
+      "key_group": "kg_46bb0371d59af168"
+    },
+    {
+      "outpoint": "a6f7f1c0dad0f2eb6b13c4f33de664b1b0e9f22efad5994a6d5b6086d85e85e3:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104cc8d85f5e7933cb18f13b97d165e1189c1fb3e9c98b0dd5446b2a1989883ff9e740a8a75da99cc59a21016caf7a7afd3e4e9e7952983e18d1ff70529d62e0ba1ac",
+      "script_type": "p2pk",
+      "key_group": "kg_343a777e871d95c4"
+    },
+    {
+      "outpoint": "aa5f3068b53941915d82be382f2b35711305ec7d454a34ca69f8897510db7ab8:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41048bc631c0da8fa813d18cc2cbe89559054e135bdd4a590f3a25fc66ff642e2de7f18f5f398c6f00a12df74f5a82053bfcd4ccb55bd4f231d2ffee618e7267a1c2ac",
+      "script_type": "p2pk",
+      "key_group": "kg_aea589cbf98bf560"
+    },
+    {
+      "outpoint": "ae6eedf8e47ac6dda10ca9f3334bd3031795c55a124948003acd944ebd31fee1:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41042a988f492cef43f38089fc1a6f11ab07f3cd52ca3c0fb6850bc2d31b83dbc97c7575203691a5afe51fc36d287bff42506979e40ab61a758adafc51f746b2d6aeac",
+      "script_type": "p2pk",
+      "key_group": "kg_959f5d1fc8080151"
+    },
+    {
+      "outpoint": "b17fc28c1dc15ca4b05bf4784419c145b14e79ece54c793656997984c4e46715:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41049977f4ef44b1c7c3854e52c3706c3a9614d7981ba3a7d4c7a168399c2ae324242c9b1e22e5ab8d0e8f732d56f353555e6c8ccb6116b1f46ff5fcc0298f9fadfdac",
+      "script_type": "p2pk",
+      "key_group": "kg_6783253773968db5"
+    },
+    {
+      "outpoint": "b3f978e6ee5e91662af30a634b3f3268c6f5d34aac1eb54e6cc9535026f5084f:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41045c1f2f8b3f3e51ff51a7230dcc4c0983986a8aecb1751242dd62a0cadb653b90c2636ed13fb479f80f805ba462c08ddc2863367932b9615046adbecc1443af60ac",
+      "script_type": "p2pk",
+      "key_group": "kg_3912f53c56ff4ea7"
+    },
+    {
+      "outpoint": "b5015619429af022efa69e0401891a92533b1852f214b68504c2e435a8cb7d0e:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104c8e38a2d330ef2c1317df46c906ed13c462bf5f360f1e26b1427ea38bf8f4075c91742ae5a0658b5beffb512dcc00f661b4813e85f584708204db09e4f6bd9b6ac",
+      "script_type": "p2pk",
+      "key_group": "kg_c231159b082e7e59"
+    },
+    {
+      "outpoint": "bbebeb0e826b016fa96a7c61802b61263d900f02949a6cd430562ad9c5737304:0",
+      "value_sat": 5000,
+      "script_pubkey": "410494b9d3e76c5b1629ecf97fff95d7a4bbdac87cc26099ada28066c6ff1eb9191223cd897194a08d0c2726c5747f1db49e8cf90e75dc3e3550ae9b30086f3cd5aaac",
+      "script_type": "p2pk",
+      "key_group": "kg_1a727f5b8af6a6d6"
+    },
+    {
+      "outpoint": "bc0f0f8b3235421a036122299db7046a00c3a7cd1d650de3d92969780b873728:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41042f1c4a33266a8d0560b16a1ca35982ef0414ef30b268786de15c8c9836b91a612f5a043f026e3787bbb40952e4acd6a21d34285d939bfa6a23ba94b72de78247ac",
+      "script_type": "p2pk",
+      "key_group": "kg_41182bf7c070072a"
+    },
+    {
+      "outpoint": "bdc5121446fd203abbf0e4d13fe99594dc3dc4c1cb95504feb459e8982d923be:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104440de3fdefd849e2d4725cef4dccf25a7bd8b8dcc181edaf189391790a5cae414a08e75a76df0fc4ed2fb79dfba9fdc3026ceded3582a34a20fffcfa4fb12153ac",
+      "script_type": "p2pk",
+      "key_group": "kg_f42f194e2483a22a"
+    },
+    {
+      "outpoint": "bdeaa0089cd84670da5e6385f0185c2d7978bf57a1aa5540d3ff3b3eabaa1210:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104804d71f6a91c908a973cae7ef4363f7689520116b995d6936328de00be56f92baee0dabf3a240e0ed2dce7f374f12cbba7649808528236cb04c558f028dd61edac",
+      "script_type": "p2pk",
+      "key_group": "kg_0e992b19f97af6fe"
+    },
+    {
+      "outpoint": "c184c93d7494f4096e9e9cb420f7d74c79c4ffd2806d68ff03bb7633bbf21d67:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104a48c81c934bd903ab347c7fb03d624c75305cf1e78e66c09f334e1617b52484ea130bceaae53ffd13804b5d188d4f590a469d1e878ad151e1f4fa6e07aeac505ac",
+      "script_type": "p2pk",
+      "key_group": "kg_6a173092e52ae8c5"
+    },
+    {
+      "outpoint": "c361e2f4581f035dd58b99788347884e046e47b4c17ec347344ff8b24cd377ec:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41048e2c3ad3142a375ee969eccb3e14470971d898bc67077f28293245b97afbc509d180829f4cd419c208c8302728dd51a6d88392fb30a09d3ec27dd23fb2346d03ac",
+      "script_type": "p2pk",
+      "key_group": "kg_c79bd72065278813"
+    },
+    {
+      "outpoint": "c39bde3039372f835ca96f15d5f38df585fac24a316d28cb5febae7c4af15cb4:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410433b8523d01fa02c9ff12b73bb4e6dcb4dac725e0853d119cf13d791e202b4e30dcb6da12d3627d638ff9ff225b6d7667ee7d2a36e5e140634772b6da6041479cac",
+      "script_type": "p2pk",
+      "key_group": "kg_0ca5295e3eff56f4"
+    },
+    {
+      "outpoint": "cc4d0dd009ccf08805d9dca9232a47c60681375312a520f3609045649c2a1690:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410418b81a849bb96e40b9317cb8daf633cc8994a42b2e7a5d59fe61a4c106fadc1bcf20894b144498742007fbde4736affc2eab2fc26697aa285468e3e62138b1b2ac",
+      "script_type": "p2pk",
+      "key_group": "kg_61e9048460c76636"
+    },
+    {
+      "outpoint": "d05d256fbd5845b30039e37d48215788a4e438249048c47ddb9c83cd927d4d5a:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104ce29c26fb59eadf6b9b38a3e7f52646877bcdcd7b5f290a47a7a61668bda2c82c8f13f66e8665cfe7594d7da51f431df4df2f60df08ecfd53d2f2d076b4bc24eac",
+      "script_type": "p2pk",
+      "key_group": "kg_5a98e0f4507fd0c4"
+    },
+    {
+      "outpoint": "d0d31488af1205e17630a459d0e2874d18e3102bee42b4dd3806dd9169638b66:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104be296437b546e1c6e70d2f98552c93adf000d2a6cb2bafd17aed5a0c7c52eb04293901c380a8c64417a127963984a6be2e501fb75d2d111eb0e6deffc09f9163ac",
+      "script_type": "p2pk",
+      "key_group": "kg_26ca0626113a0cd6"
+    },
+    {
+      "outpoint": "d17b9c9c609309049dfb9005edd7011f02d7875ca7dab6effddf4648bb70eff6:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104a4a43c49a491bcad58a1578ddeed00ee13ac58c33a4d50fdb0b06d2ca97b6791097e127f9a4fe2d8f952b2420ef82c669c84d3e65d4fce257d707ec214562c29ac",
+      "script_type": "p2pk",
+      "key_group": "kg_38d7cb4d65435dbe"
+    },
+    {
+      "outpoint": "d3ad39fa52a89997ac7381c95eeffeaf40b66af7a57e9eba144be0a175a12b11:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104fcc2888ca91cf0103d8c5797c256bf976e81f280205d002d85b9b622ed1a6f820866c7b5fe12285cfa78c035355d752fc94a398b67597dc4fbb5b386816425ddac",
+      "script_type": "p2pk",
+      "key_group": "kg_1f140dac59f5bcc7"
+    },
+    {
+      "outpoint": "d3dc9be5d58809579e56cdd64e78257ecd24e2726cf26ef0a698f4e5c07670b5:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41041ef7071c442fef11b695edb2c555bdc14ab797683e709695775e356f8a016969507842c8071353c33ad5d169959712be1cd2ee5db9e2b84769b5b9541b6486feac",
+      "script_type": "p2pk",
+      "key_group": "kg_0dd21e8e19b22c2e"
+    },
+    {
+      "outpoint": "d472546c5171ea73bc9000f2994f069631c7706f5e922e2fe5f8e50e0402bed6:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41044ec8b0fcf5304f08f97348130e5c12c89f2f1678b1599d7f78b033597944945362ca67001ad40afaac594d09cb25ef323ea1bea28ae01c392397a7c673206072ac",
+      "script_type": "p2pk",
+      "key_group": "kg_95e1b369542e188d"
+    },
+    {
+      "outpoint": "ddd4d06365155ab4caaaee552fb3d8643207bd06efe14f920698a6dd4eb22ffa:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104da82f7361830281e40cf9a8fbc5fea33f35d52ef06b7a72e4b12665374f843839f4a7ad2021e07377c58eb14cc1d01d2017a38281910b6935182cff99930dd8bac",
+      "script_type": "p2pk",
+      "key_group": "kg_1a7a70b29f776ebc"
+    },
+    {
+      "outpoint": "dea3224cc1333edf41b3b97913d8b2a6402bddf6132f2137e003b535369f9ae1:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104d2b452aa16024f4eb306bfc304e7f1ff5a01c2f4953859ea6608a7ad5a7c3e5b238bc6310d3816f7b8851e06a3c218911a16c3eedf7d1db982b06dba8c399a34ac",
+      "script_type": "p2pk",
+      "key_group": "kg_e835c5ba1e610ed6"
+    },
+    {
+      "outpoint": "df2b060fa2e5e9c8ed5eaf6a45c13753ec8c63282b2688322eba40cd98ea067a:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104184f32b212815c6e522e66686324030ff7e5bf08efb21f8b00614fb7690e19131dd31304c54f37baa40db231c918106bb9fd43373e37ae31a0befc6ecaefb867ac",
+      "script_type": "p2pk",
+      "key_group": "kg_64ae8f3e48f1928c"
+    },
+    {
+      "outpoint": "e0175970efb4417950921bfcba2a3a1e88c007c21232ff706009cc70b89210b4:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41042b08ebb6ada0057e47a125d0a2e99dd2b86c201d41aaf7aa295c625c2c2f1997a8bc6cb9dbda889669989b8d12804c400168e54b093ad05d1170c516abca7d28ac",
+      "script_type": "p2pk",
+      "key_group": "kg_3269b568f71d5df6"
+    },
+    {
+      "outpoint": "e1afd89295b68bc5247fe0ca2885dd4b8818d7ce430faa615067d7bab8640156:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41043e8ac6b8ea64e85928b6469f17db0096de0bcae7d09a4497413d9bba49c00ffdf9cb0ce07c404784928b3976f0beea42fe2691a8f0430bcb2b0daaf5aa02b30eac",
+      "script_type": "p2pk",
+      "key_group": "kg_afecac38079aca12"
+    },
+    {
+      "outpoint": "e1cf3476234d8446653ad52a8939ed792003eefdcd0e897319ab9d2cb4c14c8c:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41041a24b5639c12b2b0a612011eb780a682020b6312782fef0bc29a75eee7cf66abd081121a0b7b5c3076e055648379c25ed52eff8d2b11871e5a7e0c8604f4053fac",
+      "script_type": "p2pk",
+      "key_group": "kg_f5d9ec6cb184a6a1"
+    },
+    {
+      "outpoint": "e690daeb9f73d29d8a22cb4b5ec29970e9b32283d4376adeaad8691ccb449a68:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41046312c744cb65614769150309590257c89cf5d2ee4f048e5a944fa50c768d205ee6083314a55d8b3f9caff539758c13a8f73be4aac6a6e8c5a917dc670e042f11ac",
+      "script_type": "p2pk",
+      "key_group": "kg_31e6a32a0d219fa1"
+    },
+    {
+      "outpoint": "e79fc1dad370e628614702f048edc8e98829cf8ea8f6615db19f992b1be92e44:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104977367164ca24f1f2de2e2cfb9e5c3f22d510d3f33683de200283100af0c8667dba7e4e389fa9953c6cb83d6ea72990e139f529b58cfbbac27607a28207b2a37ac",
+      "script_type": "p2pk",
+      "key_group": "kg_c2382f60d8cf5fe6"
+    },
+    {
+      "outpoint": "ebdb8335d5b148e9cc1b1bb795ee619a649bd1638e5514fdfc3004b1c56fd6a4:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410419ba01c19d1c68af6bc780289ec1a5d4c181e81089f275325c6e1abc1c2f44c67d99ba9be5d3b9c0b903a8655b853c62717bb99924a1d9bf501d3f9f12b56dc5ac",
+      "script_type": "p2pk",
+      "key_group": "kg_e2b47d4201819c3d"
+    },
+    {
+      "outpoint": "edb7b78f88263e5c47717ee0761131683e85cc31beeac9a98554917c30686440:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104212f1e2bc4abbef7682da4e136de7f8cfb6e49cf21eccfed72046ec0ae5f034a282db6ba0391205055aee425ba21e033c94441227eb86cd9f13a93c330afd563ac",
+      "script_type": "p2pk",
+      "key_group": "kg_a9d681147755eabe"
+    },
+    {
+      "outpoint": "ee1afca2d1130676503a6db5d6a77075b2bf71382cfdf99231f89717b5257b5b:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410408ab2f56361f83064e4ce51acc291fb57c2cbcdb1d6562f6278c43a1406b548fd6cefc11bcc29eb620d5861cb9ed69dc39f2422f54b06a8af4f78c8276cfdc6bac",
+      "script_type": "p2pk",
+      "key_group": "kg_4d95d64b6140c57d"
+    },
+    {
+      "outpoint": "f01d7897ca02ed20dfb5544b3c1228e225fd97b72510d40af6c9d8e489033a74:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104931ec0965431158d18f122abc012edfa87e83df07028d2d3bd71504de74cac5798608b8283278f885639030029b1e5215f4a087506be0455fc9ebb5fa2aadd0eac",
+      "script_type": "p2pk",
+      "key_group": "kg_e23bd097cef79444"
+    },
+    {
+      "outpoint": "f15c7c51118c1dc93129a9f4999c7768ef2ff8cda3230f56d32576518c5f9349:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104066687fe17381d3ea7490b084a2e9cab4ab37369089accc8b005cbea944789d1e34fcc418ed70c98936ae2c97cd8478bdc37264260421999b150573d1106d492ac",
+      "script_type": "p2pk",
+      "key_group": "kg_24f7afab1f59fae7"
+    },
+    {
+      "outpoint": "f399cb6c5bed7bb36d44f361c29dd5ecf12deba163470d8835b7ba0c4ed8aebd:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104d3a4fd2722f5754102b96cd8b8ec7ea870c10ed5363290b8ac92eaf6b1202a569ed95ed4957c644df7fc0794774b03bf9f63baf7a55cde9e5076774f67987b34ac",
+      "script_type": "p2pk",
+      "key_group": "kg_0b2690cedd1d3c3b"
+    },
+    {
+      "outpoint": "f5e26c8b82401c585235c572ba8265f16f7d9304ed8e31c198eab571754f5331:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41042cf59fafd089a348c5834283573608e89a305c60a034604c7d22dde50998f1b9bb74681986ca1884a6b1df8ce7f1b79a2277057de855a634626e7a5851c1e716ac",
+      "script_type": "p2pk",
+      "key_group": "kg_87d6bec2addcee80"
+    },
+    {
+      "outpoint": "f69778085f1e78a1ea1cfcfe3b61ffb5c99870f5ae382e41ec43cf165d66a6d9:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104e049e5c6fb83743c8ef0a640cc82ea14191026643e3e2a1c84edf168bb9690f3c201d04a30c8609aa9406c1eb565e1b9fa218317da5177060de158f25ccc879dac",
+      "script_type": "p2pk",
+      "key_group": "kg_c46f9017973d2022"
+    },
+    {
+      "outpoint": "f8325d8f7fa5d658ea143629288d0530d2710dc9193ddc067439de803c37066e:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41046cc86ddcd0860b7cef16cbaad7fe31fda1bf073c25cb833fa9e409e7f51e296f39b653a9c8040a2f967319ff37cf14b0991b86173462a2d5907cb6c5648b5b76ac",
+      "script_type": "p2pk",
+      "key_group": "kg_7f994465892dc0c5"
+    },
+    {
+      "outpoint": "f925f26deb2dc4696be8782ab7ad9493d04721b28ee69a09d7dfca51b863ca23:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "4104cf37a46b304e4dad17e081361502d0eff20af2b1360c7b18392a29f9f08ae5a95aa24f859533dabbc8585598bf8c5c71c0e8d89d3655889aee8c49fd948f59feac",
+      "script_type": "p2pk",
+      "key_group": "kg_ad5520f182001aac"
+    },
+    {
+      "outpoint": "fb9967077804b9a4b7f5c80f7d8c567639cc14b17955da27c10b9947ddbd1825:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "41045180728bae477149c556f55987b95b926a0da0f542adf2e8f4f811cd929b8e5c73b92ac9f454a2bfc7b1463be7f553b9e7ba26f7229d513241ff3b5cdf6b72bbac",
+      "script_type": "p2pk",
+      "key_group": "kg_ac5f63898cfbfd3e"
+    },
+    {
+      "outpoint": "fd83acf6e35be34a654ae53fbdc43ae4a7c4e1bcc334064a6360bf6b32339fcb:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410439fc9a6971cd37f858dca09e85506cddf42ceba231d3a53960bc8b6ca73d98c4785ff33a7c24f5de6a251381c87fdc104867df420495b7d93d39861cf5238c36ac",
+      "script_type": "p2pk",
+      "key_group": "kg_6bed3a05f50cf87d"
+    },
+    {
+      "outpoint": "fe9ccc6c8b44c67ab170135d4148d6424e748f7549547d8174d59b5127df0102:0",
+      "value_sat": 5000000000,
+      "script_pubkey": "410494a494a15a35b0fb7d69d03e1a0824d73933d57ca21236fdb4aa9412f19c4a5bf772b50a0544e743af767582523840eeee684aac0e21d5da4b6a41320564ac24ac",
+      "script_type": "p2pk",
+      "key_group": "kg_feb3e2fe15d121ea"
+    }
+  ],
+  "key_groups": [
+    {
+      "id": "kg_031d2bc0d87b6466",
+      "scripts": [
+        "41041ff327e119b244f3c6140c13f94fdde6432fa02aebaac4a263859615080d0096a43d447affc1572e3391d762de5aa8aa650cda877b3bf42ecd157cfe49ad838aac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_09932c99f8b13d9f",
+      "scripts": [
+        "4104ea258025b3a5fa9352ab84951c1141affb5d7e0364ab18ed65d7f970b9af1cd7f9550cb69a016480d825e4e112ba9f16c717ec3a421c02155de4425a2066d208ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0a036aba2f3c5a38",
+      "scripts": [
+        "410456579536d150fbce94ee62b47db2ca43af0a730a0467ba55c79e2a7ec9ce4ad297e35cdbb8e42a4643a60eef7c9abee2f5822f86b1da242d9c2301c431facfd8ac"
+      ],
+      "utxos": 2,
+      "value_sat": 5000005000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [
+        "MULTI_UTXO"
+      ],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0b2690cedd1d3c3b",
+      "scripts": [
+        "4104d3a4fd2722f5754102b96cd8b8ec7ea870c10ed5363290b8ac92eaf6b1202a569ed95ed4957c644df7fc0794774b03bf9f63baf7a55cde9e5076774f67987b34ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0ca5295e3eff56f4",
+      "scripts": [
+        "410433b8523d01fa02c9ff12b73bb4e6dcb4dac725e0853d119cf13d791e202b4e30dcb6da12d3627d638ff9ff225b6d7667ee7d2a36e5e140634772b6da6041479cac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0d5105d8cf09e851",
+      "scripts": [
+        "41043fcbb41d06811e2df06c70dbf78e63c6a4404c28a0c990a837ee54f6c09fe259182f4d18233399262a640ac8c2f8b58b354bcf57ea7bb2dfb6261ceb8ca908fcac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0dd21e8e19b22c2e",
+      "scripts": [
+        "41041ef7071c442fef11b695edb2c555bdc14ab797683e709695775e356f8a016969507842c8071353c33ad5d169959712be1cd2ee5db9e2b84769b5b9541b6486feac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0e6b621a7da1c55e",
+      "scripts": [
+        "4104ad6f8b8c71859ab32eb863c88f33a9c6d621639cb1b6094ee61c7a8bdfa2fd7070c620d8f0f99e98b090ce932a7ea8d7595eadd0d80ce966c52bece59b96c88fac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0e992b19f97af6fe",
+      "scripts": [
+        "4104804d71f6a91c908a973cae7ef4363f7689520116b995d6936328de00be56f92baee0dabf3a240e0ed2dce7f374f12cbba7649808528236cb04c558f028dd61edac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_0f50f1defb8c7c5f",
+      "scripts": [
+        "4104180bfa57bff462c7641fa0b91efe29344a77086b073cd9c5f769cb2393acc151a4e7377eaabacc39f5b2bd2cd4bcb5ed1855939619e491c79c0bb5793d4edbf3ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_16d41c65c5640ceb",
+      "scripts": [
+        "410455f09e54cc544e9f61d0394db1bec90c30ea89c88c554196ebb68e9c8e02c5ea7f3291521dddb44abee835ed376152f04039634ae7af2b5ef2587776348d0b34ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_17c47757051a9abe",
+      "scripts": [
+        "41046154d4ed678ddf5fbb9e09ef7d1cf3a8053f5a09fc89303d150d4e715bc691b240c93729cd412d707c48f7bafe41db684c2f9a39aa5995786827e9ed4d185e36ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_1a5ff6ddc6cc0c34",
+      "scripts": [
+        "4104aef905809d1004da2b0187dd5198e0f5b11ab291230cdcd9606bbc99acd15bc91f951de6307f5adae03f2e18d523ec8778e7d8e9b7c24ba282c8eaa9bcded840ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_1a727f5b8af6a6d6",
+      "scripts": [
+        "410494b9d3e76c5b1629ecf97fff95d7a4bbdac87cc26099ada28066c6ff1eb9191223cd897194a08d0c2726c5747f1db49e8cf90e75dc3e3550ae9b30086f3cd5aaac"
+      ],
+      "utxos": 2,
+      "value_sat": 5000005000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [
+        "MULTI_UTXO"
+      ],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_1a7a70b29f776ebc",
+      "scripts": [
+        "4104da82f7361830281e40cf9a8fbc5fea33f35d52ef06b7a72e4b12665374f843839f4a7ad2021e07377c58eb14cc1d01d2017a38281910b6935182cff99930dd8bac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_1dd8bc0b649bcaa7",
+      "scripts": [
+        "4104737918981d5f4caa7efd6c11cccd696b4b588e823053ce202dbe1b2531f09150f885e32ff0af259d2bfa3f0ba573807addcc096375961f1490a50a860444204cac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_1f140dac59f5bcc7",
+      "scripts": [
+        "4104fcc2888ca91cf0103d8c5797c256bf976e81f280205d002d85b9b622ed1a6f820866c7b5fe12285cfa78c035355d752fc94a398b67597dc4fbb5b386816425ddac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_24720d8e1c30f12c",
+      "scripts": [
+        "41041ada81ea00c11098d2f52c20d5aa9f5ba13f9b583fda66f2a478dd7d95a7ab615159d98b63df2e6f3ecb3ef9eda138e4587e7afd31e7f434cbb6837e17feb0c5ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_24f7afab1f59fae7",
+      "scripts": [
+        "4104066687fe17381d3ea7490b084a2e9cab4ab37369089accc8b005cbea944789d1e34fcc418ed70c98936ae2c97cd8478bdc37264260421999b150573d1106d492ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_26ca0626113a0cd6",
+      "scripts": [
+        "4104be296437b546e1c6e70d2f98552c93adf000d2a6cb2bafd17aed5a0c7c52eb04293901c380a8c64417a127963984a6be2e501fb75d2d111eb0e6deffc09f9163ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_29bd29c7d703c585",
+      "scripts": [
+        "410438a186480a0dba427b44e72dbcfa73c7c7597ad0facd2fce69aa6a227d8533bb2219f1a6d7b0e057f52f7075d1858f2a9f725cdde03dc22d9ea6db10f6274091ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_31e6a32a0d219fa1",
+      "scripts": [
+        "41046312c744cb65614769150309590257c89cf5d2ee4f048e5a944fa50c768d205ee6083314a55d8b3f9caff539758c13a8f73be4aac6a6e8c5a917dc670e042f11ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_3269b568f71d5df6",
+      "scripts": [
+        "41042b08ebb6ada0057e47a125d0a2e99dd2b86c201d41aaf7aa295c625c2c2f1997a8bc6cb9dbda889669989b8d12804c400168e54b093ad05d1170c516abca7d28ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_3368faa318ed182c",
+      "scripts": [
+        "410492ade9a7a1fde25016c02d223e2f1c501d2af11b492e0a3f0cd617a01798c5f5eabd9d5957a7b2d66d1b42f688a6fd5d2bc60ad0d7a00f6006fc4838fb4c248aac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_343a777e871d95c4",
+      "scripts": [
+        "4104cc8d85f5e7933cb18f13b97d165e1189c1fb3e9c98b0dd5446b2a1989883ff9e740a8a75da99cc59a21016caf7a7afd3e4e9e7952983e18d1ff70529d62e0ba1ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_348dc4a6a27203ca",
+      "scripts": [
+        "410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac"
+      ],
+      "utxos": 3,
+      "value_sat": 5000005777,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [
+        "MULTI_UTXO"
+      ],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_38d7cb4d65435dbe",
+      "scripts": [
+        "4104a4a43c49a491bcad58a1578ddeed00ee13ac58c33a4d50fdb0b06d2ca97b6791097e127f9a4fe2d8f952b2420ef82c669c84d3e65d4fce257d707ec214562c29ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_3912f53c56ff4ea7",
+      "scripts": [
+        "41045c1f2f8b3f3e51ff51a7230dcc4c0983986a8aecb1751242dd62a0cadb653b90c2636ed13fb479f80f805ba462c08ddc2863367932b9615046adbecc1443af60ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_3986ede4d5bb5ffa",
+      "scripts": [
+        "4104580bf58d578798b7ac68e19e933ffe544045b43b05ec4b2a40b5da5371664bd88bd008ce766a37607ea34b29b18e2a6a0bd1c47d025eeddf6afd88a193cacdacac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_39b7ee0c882f4260",
+      "scripts": [
+        "4104c26035a5e1e1db8b18043d1b31cef10a8fe6f58757e2b3e5147154df627ae020f39720adc9a623857db379217063896ef28ea6b8a0a43e7f1bec4a36dc68185cac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_3e9e3a983a1ebe5b",
+      "scripts": [
+        "41047fcd0b4211b1c3cde62dcea8da192533f3fd1446734c221f5ff54904d28803eb77c16aeb9b1a0562e79d38b9ba281f9fc0a4c24d7d8d5af9d4c11b670dc61fc1ac"
+      ],
+      "utxos": 2,
+      "value_sat": 5000007777,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [
+        "MULTI_UTXO"
+      ],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_41182bf7c070072a",
+      "scripts": [
+        "41042f1c4a33266a8d0560b16a1ca35982ef0414ef30b268786de15c8c9836b91a612f5a043f026e3787bbb40952e4acd6a21d34285d939bfa6a23ba94b72de78247ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_41ee33faf7ad73c6",
+      "scripts": [
+        "410408ce279174b34c077c7b2043e3f3d45a588b85ef4ca466740f848ead7fb498f0a795c982552fdfa41616a7c0333a269d62108588e260fd5a48ac8e4dbf49e2bcac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_46bb0371d59af168",
+      "scripts": [
+        "41045ca3b93e90fe9785734e07c8e564fd72a0d68a200bf907ee01dabab784ad5817f59a41f4f7e04edc3e9b80cc370c281b0f406eb58187664bdf93decc5bb63264ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_4cd294c13ac3e5c5",
+      "scripts": [
+        "4104f0d742c83392ae7f885fca7739a1681df9039d9930f4eede9fef7b7c85fb191fad43e584345e8b872c84260b39c2e192512ead631083be327a6825fa0ba561e5ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_4d95d64b6140c57d",
+      "scripts": [
+        "410408ab2f56361f83064e4ce51acc291fb57c2cbcdb1d6562f6278c43a1406b548fd6cefc11bcc29eb620d5861cb9ed69dc39f2422f54b06a8af4f78c8276cfdc6bac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_55fc08ef810948ae",
+      "scripts": [
+        "41049530a4ab6a53952c94488cada1f77631ed1d29d3b4c8597d8b68623f290f412752c087f2ec0fbda29dbb8496984ff6e1f8b0134da5b8011d34d9b3bfdf702e5bac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_563447dd264d8ff1",
+      "scripts": [
+        "4104a59e64c774923d003fae7491b2a7f75d6b7aa3f35606a8ff1cf06cd3317d16a41aa16928b1df1f631f31f28c7da35d4edad3603adb2338c4d4dd268f31530555ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_566a4237212f620a",
+      "scripts": [
+        "4104c6b866deb67d6f20d7030817e1afa3c57ab94ffa1b3b39d365fa047aa518868697376dec5a78d497965af57cd27af63362c2df85e7823a0144e06a37851e072eac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_5a98e0f4507fd0c4",
+      "scripts": [
+        "4104ce29c26fb59eadf6b9b38a3e7f52646877bcdcd7b5f290a47a7a61668bda2c82c8f13f66e8665cfe7594d7da51f431df4df2f60df08ecfd53d2f2d076b4bc24eac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_607f6cdc32550423",
+      "scripts": [
+        "4104480b0d9f662fa54744f9da98a4671b89290dd30a1c4aabd9fd276417f6671770dc0c3bddca76080bfd4fc37d85cf84260f06aaa8a15b141f2f98da4215dd9b59ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_61e9048460c76636",
+      "scripts": [
+        "410418b81a849bb96e40b9317cb8daf633cc8994a42b2e7a5d59fe61a4c106fadc1bcf20894b144498742007fbde4736affc2eab2fc26697aa285468e3e62138b1b2ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_62724011c1dd0ca9",
+      "scripts": [
+        "41040baf81984793a57324f886d6a9a040513258dc310fd95e66955f9890d51a4efcc9d5bf69da30be69e16e426770b9927c18d0a06c610c6d7ebfbc6a59023a4ad0ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_64ae8f3e48f1928c",
+      "scripts": [
+        "4104184f32b212815c6e522e66686324030ff7e5bf08efb21f8b00614fb7690e19131dd31304c54f37baa40db231c918106bb9fd43373e37ae31a0befc6ecaefb867ac"
+      ],
+      "utxos": 2,
+      "value_sat": 5000005000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [
+        "MULTI_UTXO"
+      ],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_64e70afbb9250d07",
+      "scripts": [
+        "41047211a824f55b505228e4c3d5194c1fcfaa15a456abdf37f9b9d97a4040afc073dee6c89064984f03385237d92167c13e236446b417ab79a0fcae412ae3316b77ac"
+      ],
+      "utxos": 3,
+      "value_sat": 5000005777,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [
+        "MULTI_UTXO"
+      ],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_669a634880387acd",
+      "scripts": [
+        "4104bff063a080c07aa9d8e7038c9d1bd7e5076fc28dd3e905b76517ad958e9df65e83abefcdbdcd7310231aaaf16a53e9bc24598826a3291e5dab338675618e7f12ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_6783253773968db5",
+      "scripts": [
+        "41049977f4ef44b1c7c3854e52c3706c3a9614d7981ba3a7d4c7a168399c2ae324242c9b1e22e5ab8d0e8f732d56f353555e6c8ccb6116b1f46ff5fcc0298f9fadfdac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_6808b6ac436b3fd6",
+      "scripts": [
+        "4104d5897fd3690b923198285547881b89ea914fda24d5ea71db9742244a4b047b2d9a57d24c49067438491eef34585f2c6178bfb45c677afe7034e7b4ae5b603132ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_69ca09f94f9556bd",
+      "scripts": [
+        "410478ebe2c28660cd2fa1ba17cc04e58d6312679005a7cad1fd56a7b7f4630bd700bcdb84a888a43fe1a2738ea1f3d2301d02faef357e8a5c35a706e4ae0352a6adac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_6a173092e52ae8c5",
+      "scripts": [
+        "4104a48c81c934bd903ab347c7fb03d624c75305cf1e78e66c09f334e1617b52484ea130bceaae53ffd13804b5d188d4f590a469d1e878ad151e1f4fa6e07aeac505ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_6bed3a05f50cf87d",
+      "scripts": [
+        "410439fc9a6971cd37f858dca09e85506cddf42ceba231d3a53960bc8b6ca73d98c4785ff33a7c24f5de6a251381c87fdc104867df420495b7d93d39861cf5238c36ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_6c90d295099718f6",
+      "scripts": [
+        "4104e70a02f5af48a1989bf630d92523c9d14c45c75f7d1b998e962bff6ff9995fc5bdb44f1793b37495d80324acba7c8f537caaf8432b8d47987313060cc82d8a93ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_776666a42a5c2f41",
+      "scripts": [
+        "4104462b00d67b254e4b10de6fe0b277b6a34f2438758fc5fc2c18c5b53e9352322b94d2be6ca5a2557ebf55905f7dc6cca699162b0faf919754b5ca369d31d0bb31ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_786929a9e558952c",
+      "scripts": [
+        "410411db93e1dcdb8a016b49840f8c53bc1eb68a382e97b1482ecad7b148a6909a5cb2e0eaddfb84ccf9744464f82e160bfa9b8b64f9d4c03f999b8643f656b412a3ac"
+      ],
+      "utxos": 1,
+      "value_sat": 1800000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_793160d2c7a2fb96",
+      "scripts": [
+        "410476a73b9d3afd848cbe8c99a0b1cca07ad5117d8ade5a314ce7739f0a189a0be77406d13cb6c92fe6d9b69c2fa338136938af9e930db3146fee39c5464a6707e3ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_7973a89a7ced9979",
+      "scripts": [
+        "4104c00009ba97102d1bd4703d13d0ebcb0743a54e9b14f5ee4190dd96ad7c4beffa61ed95ab3f60187ce8c619843a088df19781fd24f92aa90a2464f02689de4e2eac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_7a5166efa1536a53",
+      "scripts": [
+        "4104c9eb99d7bbbd9acfab695c8aa8b931beb43292f2fecdc19d7e687b524d2e2c8a9d167f9be930634adae005424b441a9de8e8c15d8b2462661eb78418a8aba662ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_7b163dc92f22b934",
+      "scripts": [
+        "4104c5a68f5fa2192b215016c5dfb384399a39474165eea22603cd39780e653baad9106e36947a1ba3ad5d3789c5cead18a38a538a7d834a8a2b9f0ea946fb4e6f68ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_7f994465892dc0c5",
+      "scripts": [
+        "41046cc86ddcd0860b7cef16cbaad7fe31fda1bf073c25cb833fa9e409e7f51e296f39b653a9c8040a2f967319ff37cf14b0991b86173462a2d5907cb6c5648b5b76ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_82c28860e569e3c7",
+      "scripts": [
+        "4104f5efde0c2d30ab28e3dbe804c1a4aaf13066f9b198a4159c76f8f79b3b20caf99f7c979ed6c71481061277a6fc8666977c249da99960c97c8d8714fda9f0e883ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_83046a314956df73",
+      "scripts": [
+        "410426f1f79f707063f225a9d48097d0fe6923afb3f8c210b536c93b8465e8a5d937a90806c0e2861b92a91d050f81c61e837e638aecd53584205bfd521bc9a14aa6ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_87d6bec2addcee80",
+      "scripts": [
+        "41042cf59fafd089a348c5834283573608e89a305c60a034604c7d22dde50998f1b9bb74681986ca1884a6b1df8ce7f1b79a2277057de855a634626e7a5851c1e716ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_8c247b47ae4436ab",
+      "scripts": [
+        "4104fd024595ebaa7a83bd672cd7d59e6eb42f0f04e7dc77a4f0634e45c2420d8a949cba06cde901f23d52cda564d494d172ba80281fa2d9c2a2e825e9c462be0da6ac"
+      ],
+      "utxos": 0,
+      "value_sat": 0,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_8c6851404f6441a2",
+      "scripts": [
+        "4104a5f1b7ea48a8d5913bfc569b1b9e091d7fbbbb5cdb97af0442f40be158fa5af68417e4bde42dfa04326e38613d583aafb5edb675b19e32465e8454fdd4c64202ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_8ec87ea65ab56e5e",
+      "scripts": [
+        "4104b949980bb46aee11510519b4af0dfcc3cc7464b3ede15f184b7c8126a98bf6d6e698eaf16b938814174a002ba24daa03e59a7c0927248517b581c09ec70f216eac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_936c25b61812bb3e",
+      "scripts": [
+        "4104bb31566291ceb63ed600b0c29d6825d7924e73c265abac43fa088ad3e1a477c6fd15373fc40229cc895732d4175f6db615e4a2b6e9411e92974b6923d7985518ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_947161d2d643a240",
+      "scripts": [
+        "410427df882a156b4c29a4d05eec8d0c4b53f976f7e0ee2639dc8cbb6327451b8cf0957abb3418696243f392e73b586ea4b074e5bdc856a234c9e174615e3bbcea24ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_959f5d1fc8080151",
+      "scripts": [
+        "41042a988f492cef43f38089fc1a6f11ab07f3cd52ca3c0fb6850bc2d31b83dbc97c7575203691a5afe51fc36d287bff42506979e40ab61a758adafc51f746b2d6aeac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_95e1b369542e188d",
+      "scripts": [
+        "41044ec8b0fcf5304f08f97348130e5c12c89f2f1678b1599d7f78b033597944945362ca67001ad40afaac594d09cb25ef323ea1bea28ae01c392397a7c673206072ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_98a2f1d86ec7db70",
+      "scripts": [
+        "4104c50039dc8f8f4878f3d56d88befef5d7a1a1baebac823518dbbd06d36accfa7f28486ea8f6af26a18b3ab415273e1000ea213c53a82f78767347f1a72e69fd66ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_9a728222daee6a7e",
+      "scripts": [
+        "4104a449ee292e46745b6e8e350a04777ee938f151af438a6b80c2fb86a65e71e6a677897ef1f8e997dcddc024d92639620e09021710ae3076836c90f3fa2fcdedd3ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_a48590d987ced96d",
+      "scripts": [
+        "4104655798e5ce83da2f24955e16396846528d919c223c9c2945b211b722d55a85ccb8930066eaf34c501ac37c4d41c8e579ccc00f54d5a5f1b3c27de525ece5a5d5ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_a8750f7619ddb27a",
+      "scripts": [
+        "4104e0041b4b4d9b6feb7221803a35d997efada6e2b5d24f5fc7205f2ea6b62a1adc9983a7a7dab7e93ea791bed5928e7a32286fa4facadd16313b75b467aea77499ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_a9d681147755eabe",
+      "scripts": [
+        "4104212f1e2bc4abbef7682da4e136de7f8cfb6e49cf21eccfed72046ec0ae5f034a282db6ba0391205055aee425ba21e033c94441227eb86cd9f13a93c330afd563ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_abc02619a79f8539",
+      "scripts": [
+        "4104db2bfc4aee47f0b45ae88bc76431940aa2547ef7ba34e4bf176f7cd37a3713e56a21ebece2a105df52bd6b4d213aaa8c7bb7c6556bff3e2a9d43e4658d5e3af2ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_ac5f63898cfbfd3e",
+      "scripts": [
+        "41045180728bae477149c556f55987b95b926a0da0f542adf2e8f4f811cd929b8e5c73b92ac9f454a2bfc7b1463be7f553b9e7ba26f7229d513241ff3b5cdf6b72bbac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_ad5520f182001aac",
+      "scripts": [
+        "4104cf37a46b304e4dad17e081361502d0eff20af2b1360c7b18392a29f9f08ae5a95aa24f859533dabbc8585598bf8c5c71c0e8d89d3655889aee8c49fd948f59feac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_ae45bb68421467db",
+      "scripts": [
+        "41048644947f13359243d46be6436fb04bc20f92c1ed34b9548b31838bdb5ef721da70c360f2a8886e47addf7b3f87142b5245d95c9bbd6e36f43055998174db8417ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_aea589cbf98bf560",
+      "scripts": [
+        "41048bc631c0da8fa813d18cc2cbe89559054e135bdd4a590f3a25fc66ff642e2de7f18f5f398c6f00a12df74f5a82053bfcd4ccb55bd4f231d2ffee618e7267a1c2ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_afecac38079aca12",
+      "scripts": [
+        "41043e8ac6b8ea64e85928b6469f17db0096de0bcae7d09a4497413d9bba49c00ffdf9cb0ce07c404784928b3976f0beea42fe2691a8f0430bcb2b0daaf5aa02b30eac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_b1158b42011935b2",
+      "scripts": [
+        "4104cad6127556bbeb5753c0e9a0c13787a7f7d4773c1544651072c8a17c5d68d47974b6ae5118344b268ecb52d164917cd9db6cecdcb4e6be44aaf302abd81985caac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_b3581ff01ca31654",
+      "scripts": [
+        "4104a43f4de451f220ee2606ed79883797000e57a17ad8d418eb2de21339a045fd1e399953a0b9474b2e1fa510696c1eb4812dcd0ea4fda1932344bbd914f52e4e2fac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_c231159b082e7e59",
+      "scripts": [
+        "4104c8e38a2d330ef2c1317df46c906ed13c462bf5f360f1e26b1427ea38bf8f4075c91742ae5a0658b5beffb512dcc00f661b4813e85f584708204db09e4f6bd9b6ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_c2382f60d8cf5fe6",
+      "scripts": [
+        "4104977367164ca24f1f2de2e2cfb9e5c3f22d510d3f33683de200283100af0c8667dba7e4e389fa9953c6cb83d6ea72990e139f529b58cfbbac27607a28207b2a37ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_c46f9017973d2022",
+      "scripts": [
+        "4104e049e5c6fb83743c8ef0a640cc82ea14191026643e3e2a1c84edf168bb9690f3c201d04a30c8609aa9406c1eb565e1b9fa218317da5177060de158f25ccc879dac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_c6e750705b39c613",
+      "scripts": [
+        "410443e7444ce6d177ed64331242f38feb451362b84f4ad5a0337b40022ade0fe1e5dbc923c6a5965fbf25a58561c5a28edec98d06e26c5c3c39000fe41a1325d004ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_c79bd72065278813",
+      "scripts": [
+        "41048e2c3ad3142a375ee969eccb3e14470971d898bc67077f28293245b97afbc509d180829f4cd419c208c8302728dd51a6d88392fb30a09d3ec27dd23fb2346d03ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_d00676f0a8847bb4",
+      "scripts": [
+        "410466997c6a5c2d1a61b07dccc317f31f1846c4054b9b8d3623a325358cd120ac6b60cbd6b1fe70102d293732401b7ad20d125de6371905fde9f2c7fbcb4c049125ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_d6f6192e27d5c619",
+      "scripts": [
+        "41043cba05459e89a46f9f3ef8e01d07ccd4ce9fc2bb35a6508419c98883230374ce1c5e177efb612f30842cd699d1aeaeda61e720592d0518db0f9c2b9de9a2cea1ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_d90a649f75d4aa67",
+      "scripts": [
+        "41049523af765da5408d0a4f9d33af2e103c57b8b31877969173e7a7c313bf09a9803dcceec9b29d0fab4737173e3cb6dcc11ab7f233d8b1d715748ca4d715770ac3ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_e23bd097cef79444",
+      "scripts": [
+        "4104931ec0965431158d18f122abc012edfa87e83df07028d2d3bd71504de74cac5798608b8283278f885639030029b1e5215f4a087506be0455fc9ebb5fa2aadd0eac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_e27228203eb77815",
+      "scripts": [
+        "4104916315e2bfc2affe420b84b949e53134d996af10a6f6e6a4ffb0158d00ba7433ead8bdd024517e2ec650965ffdf8f6eaf2a5046c0889b3532206f65be6e76a95ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_e2b47d4201819c3d",
+      "scripts": [
+        "410419ba01c19d1c68af6bc780289ec1a5d4c181e81089f275325c6e1abc1c2f44c67d99ba9be5d3b9c0b903a8655b853c62717bb99924a1d9bf501d3f9f12b56dc5ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_e50dd05948d7fc6a",
+      "scripts": [
+        "4104cd2f49d4c04cb91fed784dc604f8021ed3ff52a56ffefbff5e6f843079cf34a37d47a5c0c86a98e3a52f2ac8eaef2baa5975620b6bf097ca9d4db5abdec58715ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_e835c5ba1e610ed6",
+      "scripts": [
+        "4104d2b452aa16024f4eb306bfc304e7f1ff5a01c2f4953859ea6608a7ad5a7c3e5b238bc6310d3816f7b8851e06a3c218911a16c3eedf7d1db982b06dba8c399a34ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_ee81467bee390369",
+      "scripts": [
+        "4104e761595b66d7c108dcec83722a23a24ce0b2cf3f8f5db4fb483b62a36a96e5ad93698cd2006cbca41b4294af51fb61c13202eb9a871c86f8ce3479eccda1fa45ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_f42f194e2483a22a",
+      "scripts": [
+        "4104440de3fdefd849e2d4725cef4dccf25a7bd8b8dcc181edaf189391790a5cae414a08e75a76df0fc4ed2fb79dfba9fdc3026ceded3582a34a20fffcfa4fb12153ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_f5d9ec6cb184a6a1",
+      "scripts": [
+        "41041a24b5639c12b2b0a612011eb780a682020b6312782fef0bc29a75eee7cf66abd081121a0b7b5c3076e055648379c25ed52eff8d2b11871e5a7e0c8604f4053fac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_f6e328d86556b368",
+      "scripts": [
+        "4104e869b280ddc2eb25995d46264e9b94d99214f0c3c3eec3b285c54bba7658edce94a3dca09c2206ec7a81aa1aef82bbf43c548f19731c37744c2bd97742e84173ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    },
+    {
+      "id": "kg_feb3e2fe15d121ea",
+      "scripts": [
+        "410494a494a15a35b0fb7d69d03e1a0824d73933d57ca21236fdb4aa9412f19c4a5bf772b50a0544e743af767582523840eeee684aac0e21d5da4b6a41320564ac24ac"
+      ],
+      "utxos": 1,
+      "value_sat": 5000000000,
+      "exposure": {
+        "class": "at_rest_by_type",
+        "reasons": [
+          "P2PK"
+        ],
+        "evidence": []
+      },
+      "flags": [],
+      "attributes": {
+        "keys_required": 1,
+        "keys_total": 1
+      },
+      "scenarios": {
+        "long_exposure": "affected",
+        "short_exposure": "affected"
+      }
+    }
+  ],
+  "summary": {
+    "by_class": {
+      "at_rest_by_type": {
+        "key_groups": 100,
+        "utxos": 107,
+        "value_sat": 491800034331
+      }
+    }
+  }
+}
