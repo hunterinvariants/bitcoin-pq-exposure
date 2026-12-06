@@ -308,6 +308,44 @@ fn private_keys_are_refused_and_not_repeated() {
 }
 
 #[test]
+fn a_refusal_leaves_out_the_words_of_the_descriptor() {
+    let hex_key = "0000000000000000000000000000000000000000000000000000000000000001";
+    let seed = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    // each case: the descriptor, what the parser's reason still says
+    let cases = [
+        (format!("wpkh({hex_key})"), "not allowed in Segwitv0"),
+        (format!("wsh(multi(1,{hex_key}))"), "not allowed in Segwitv0"),
+        (format!("sh(wpkh({hex_key}))"), "not allowed in Segwitv0"),
+        (format!("wpkh({seed})"), "64, 66 or 130 characters"),
+        (format!("{seed}(02{hex_key})"), "unrecognized name"),
+        (format!("wpkh(02{hex_key})#{hex_key}"), "checksum"),
+        (format!("wpkh(02{hex_key})#abcdefgh"), "expected"),
+    ];
+    for (text, reason) in cases {
+        let message = refusal(&text);
+        assert!(message.starts_with("not a usable descriptor: "), "{message}");
+        assert!(message.contains(reason), "{message}");
+        for secret in [hex_key, "abandon", "abcdefgh"] {
+            assert!(!message.contains(secret), "the refusal repeats the input: {message}");
+        }
+    }
+}
+
+#[test]
+fn a_descriptor_with_a_long_word_is_refused_at_once() {
+    let word = "z".repeat(200_000);
+    let start = std::time::Instant::now();
+    for text in [format!("wpkh({word})"), format!("[deadbeef]{word}"), format!("tr({word})")] {
+        assert!(refusal(&text).contains("more than 130 characters"), "{}", refusal(&text));
+    }
+    assert!(start.elapsed() < std::time::Duration::from_secs(10), "{:?}", start.elapsed());
+    // an uncompressed key, the longest word a descriptor holds, is read
+    let uncompressed = "0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798\
+                        483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8";
+    assert_eq!(AccountSpec::parse(&format!("pkh({uncompressed})")).unwrap().chains(), 1);
+}
+
+#[test]
 fn what_cannot_be_derived_is_refused() {
     let tpub = with_version(XPUB84, [0x04, 0x35, 0x87, 0xcf]);
     let multisig_zpub = with_version(XPUB84, [0x02, 0xaa, 0x7e, 0xd3]);

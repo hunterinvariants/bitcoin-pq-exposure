@@ -300,6 +300,27 @@ fn a_private_key_stops_the_tool_before_any_request() {
 }
 
 #[test]
+fn unreadable_input_is_not_repeated() {
+    let server = Server::start(&[]);
+    let hex_key = "0000000000000000000000000000000000000000000000000000000000000001";
+    let seed = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    let wif_typo = "5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuD1";
+    let descriptor = format!("wpkh({hex_key})");
+    for text in [seed, hex_key, wif_typo, &descriptor] {
+        let from_argument = run(&["scan", "--esplora", &server.url, text], "");
+        let from_input = run(&["scan", "--esplora", &server.url, "--input", "-"], &format!("{text}\n"));
+        for (output, place) in [(from_argument, "argument 1"), (from_input, "line 1")] {
+            assert_eq!(output.status.code(), Some(2), "{}", stderr(&output));
+            assert!(stderr(&output).contains(place), "{}", stderr(&output));
+            for secret in [hex_key, "abandon", wif_typo] {
+                assert!(!stderr(&output).contains(secret), "the error repeats the input: {}", stderr(&output));
+            }
+        }
+    }
+    assert!(server.paths().is_empty());
+}
+
+#[test]
 fn bad_input_stops_the_tool_before_any_request() {
     let server = Server::start(&[]);
     let hardened = format!("wpkh({XPUB}/0h/*)");

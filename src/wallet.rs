@@ -18,7 +18,7 @@
 //! assert!(report.key_groups.is_empty(), "nothing of this wallet is on the empty chain");
 //! ```
 
-use crate::input::contains_private_key;
+use crate::input::{contains_private_key, extended_key_bytes};
 use crate::scan::{account_id, history_as_of, on_chain};
 use crate::source::{ChainSource, SourceError};
 use crate::{Account, AccountScript};
@@ -70,8 +70,36 @@ impl From<SourceError> for WalletError {
     }
 }
 
+/// The longest word in a descriptor: a public key in hex, uncompressed.
+/// Extended keys are 111 or 112 characters, hashes 64 at most.
+const MAX_WORD: usize = 130;
+
 fn err(message: impl Into<String>) -> WalletError {
     WalletError::Descriptor(message.into())
+}
+
+/// A parser's message about `input`, with the words of the input left out.
+/// A descriptor that cannot be read may still hold a secret: a key in hex,
+/// a key with a typo, seed words. A word of the message is left out if it
+/// is a word of the input, or a part of one at least 12 characters long.
+/// Short numbers stay, so that a position or a count still reads.
+fn without_input(message: &str, input: &str) -> String {
+    let is_word = |c: char| c.is_ascii_alphanumeric();
+    let words: BTreeSet<&str> = input.split(|c: char| !is_word(c)).filter(|w| !w.is_empty()).collect();
+    let mut out = String::with_capacity(message.len());
+    let mut rest = message;
+    while let Some(start) = rest.find(is_word) {
+        out.push_str(&rest[..start]);
+        let tail = &rest[start..];
+        let end = tail.find(|c: char| !is_word(c)).unwrap_or(tail.len());
+        let word = &tail[..end];
+        let short_number = word.len() < 12 && word.bytes().all(|b| b.is_ascii_digit());
+        let from_input = (word.len() >= 3 && words.contains(word)) || (word.len() >= 12 && input.contains(word));
+        out.push_str(if from_input && !short_number { "…" } else { word });
+        rest = &tail[end..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// A descriptor or an extended public key, checked and split into its
@@ -91,13 +119,17 @@ impl AccountSpec {
     /// `pkh()`, `sh(wpkh())`, `wpkh()` and `tr()`, unless a key origin in
     /// front of it names the purpose (44, 49, 84 or 86).
     ///
-    /// Private keys are refused, and the error does not repeat them.
+    /// Private keys are refused. An error does not repeat the words of the
+    /// text, which may be secret even when they cannot be read.
     pub fn parse(text: &str) -> Result<Self, WalletError> {
         let text = text.trim();
         if contains_private_key(text) {
             return Err(err(
                 "this contains a private key. The scan needs public keys only: give the xpub or the public descriptor",
             ));
+        }
+        if text.split(|c: char| !c.is_ascii_alphanumeric()).any(|word| word.len() > MAX_WORD) {
+            return Err(err(format!("a word in it has more than {MAX_WORD} characters, more than any key")));
         }
         for (form, instead) in [
             ("addr(", "give the address itself"),
@@ -112,14 +144,18 @@ impl AccountSpec {
         let mut chains = Vec::new();
         for descriptor in &descriptors {
             let parsed = Descriptor::<DescriptorPublicKey>::from_str(descriptor)
-                .map_err(|e| err(format!("not a usable descriptor: {e}")))?;
+                .map_err(|e| err(format!("not a usable descriptor: {}", without_input(&e.to_string(), text))))?;
             if parsed.for_any_key(|k| k.has_hardened_step() || k.wildcard() == Some(Wildcard::Hardened)) {
                 return Err(err("a public key cannot derive hardened children. Give the xpub at the last hardened step, usually the account"));
             }
             if !matches!(parsed.xkey_network(), XKeyNetwork::NoXKeys | XKeyNetwork::Single(NetworkKind::Main)) {
                 return Err(err("not a mainnet key"));
             }
-            chains.extend(parsed.into_single_descriptors().map_err(|e| err(format!("not a usable descriptor: {e}")))?);
+            chains.extend(
+                parsed
+                    .into_single_descriptors()
+                    .map_err(|e| err(format!("not a usable descriptor: {}", without_input(&e.to_string(), text))))?,
+            );
         }
         Ok(Self { chains })
     }
@@ -252,8 +288,7 @@ fn key_descriptors(text: &str) -> Result<Vec<String>, WalletError> {
             "an extended key with a derivation path needs a descriptor around it, for example wpkh(KEY/<0;1>/*)",
         ));
     }
-    let mut data =
-        base58::decode_check(key).ok().filter(|d| d.len() == 78).ok_or_else(|| err("not an extended public key"))?;
+    let mut data = extended_key_bytes(key).ok_or_else(|| err("not an extended public key"))?;
     let templates: &[(&str, &str)] = match [data[0], data[1], data[2], data[3]] {
         XPUB => match purpose(origin) {
             Some(44) => &[PKH],

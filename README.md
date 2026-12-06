@@ -225,6 +225,9 @@ cargo run --features cli -- scan --esplora https://blockstream.info/api \
   keys each one needs.
 - Private keys are refused. So are hardened steps after the key, which a
   public key cannot derive.
+- An error names the argument or the line, not the text in it: text that
+  cannot be read may still be secret, such as seed words or a key with a
+  typo.
 
 Scripts are derived on this machine. The server is asked about single
 scripts and never sees the descriptor or the key. It does see which scripts

@@ -68,7 +68,11 @@ impl std::error::Error for InputError {}
 
 /// A mainnet address, `script:` and a scriptPubKey in hex, an output
 /// descriptor, or an extended public key. Text with a private key in it is
-/// refused, and the error does not repeat it.
+/// refused.
+///
+/// An error does not repeat the text. Text that cannot be read may still
+/// be secret: seed words, a raw key in hex, a key with a typo. The caller
+/// names the argument or the line instead.
 pub fn parse_item(text: &str) -> Result<Item, InputError> {
     let text = text.trim();
     if contains_private_key(text) {
@@ -80,11 +84,9 @@ pub fn parse_item(text: &str) -> Result<Item, InputError> {
     if looks_like_account(text) {
         return Ok(Item::Account(text.to_string()));
     }
-    let unchecked =
-        Address::from_str(text).map_err(|e| InputError::new(format!("{text}: not a valid address ({e})")))?;
-    let address = unchecked
-        .require_network(Network::Bitcoin)
-        .map_err(|_| InputError::new(format!("{text}: not a mainnet address")))?;
+    let unchecked = Address::from_str(text)
+        .map_err(|_| InputError::new("not a valid address, script:<hex>, descriptor or extended public key"))?;
+    let address = unchecked.require_network(Network::Bitcoin).map_err(|_| InputError::new("not a mainnet address"))?;
     Ok(Item::Script(address.script_pubkey().as_bytes().to_vec()))
 }
 
@@ -92,7 +94,27 @@ pub fn parse_item(text: &str) -> Result<Item, InputError> {
 /// path after it. No address has any of these forms.
 fn looks_like_account(text: &str) -> bool {
     let key = text.split('/').next().unwrap_or_default();
-    text.contains('(') || text.starts_with('[') || base58::decode_check(key).is_ok_and(|d| d.len() == 78)
+    text.contains('(') || text.starts_with('[') || extended_key_bytes(key).is_some()
+}
+
+/// The four bytes of checksum at the end of base58 text.
+const CHECKSUM: usize = 4;
+
+/// Can base58 text of this length decode to `bytes` bytes? A character
+/// carries less than 5.86 bits and a leading `1` stands for one zero byte,
+/// so `bytes` bytes take from `bytes` up to 1.37 times as many characters.
+/// Decoding takes time quadratic in the length: a word that cannot be a
+/// key is not decoded.
+fn base58_fits(word: &str, bytes: usize) -> bool {
+    (bytes..=bytes * 137 / 100 + 1).contains(&word.len())
+}
+
+/// The 78 bytes of an extended key of any version, if the text is one.
+pub(crate) fn extended_key_bytes(text: &str) -> Option<Vec<u8>> {
+    if !base58_fits(text, 78 + CHECKSUM) {
+        return None;
+    }
+    base58::decode_check(text).ok().filter(|d| d.len() == 78)
 }
 
 /// `CODE` or `CODE NOTE`, where the code is one of the declared codes.
@@ -109,13 +131,23 @@ pub fn parse_declaration(text: &str) -> Result<Declared, InputError> {
         Reason::ALL.iter().filter(|r| r.class() == ExposureClass::AtRestDeclared).map(|r| r.as_str()).collect();
     let code =
         code_text.parse::<Reason>().ok().filter(|r| r.class() == ExposureClass::AtRestDeclared).ok_or_else(|| {
-            InputError::new(format!("{code_text} cannot be declared. The codes are {}", declared.join(", ")))
+            // Only a word written like a code is repeated.
+            let name = if looks_like_code(code_text) { code_text } else { "this code" };
+            InputError::new(format!("{name} cannot be declared. The codes are {}", declared.join(", ")))
         })?;
     let note = note.filter(|n| !n.is_empty());
     if code == Reason::DeclaredOther && note.is_none() {
         return Err(InputError::new("DECLARED_OTHER needs a note after the code"));
     }
     Ok(Declared { code, note })
+}
+
+/// Capital letters, digits and `_`, starting with a letter, as the codes
+/// are written.
+fn looks_like_code(text: &str) -> bool {
+    text.len() <= 32
+        && text.starts_with(|c: char| c.is_ascii_uppercase())
+        && text.bytes().all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
 }
 
 fn parse_script_hex(hex_text: &str) -> Result<Vec<u8>, InputError> {
@@ -134,8 +166,10 @@ pub fn contains_private_key(text: &str) -> bool {
     text.split(|c: char| !c.is_ascii_alphanumeric()).any(|word| {
         // An extended key is 78 bytes. A private one has a zero byte in front
         // of its 32-byte key, where a public key starts with 2 or 3.
-        let extended_private = base58::decode_check(word).is_ok_and(|d| d.len() == 78 && d[45] == 0);
-        extended_private || PrivateKey::from_wif(word).is_ok()
+        let extended_private = extended_key_bytes(word).is_some_and(|d| d[45] == 0);
+        // A WIF key is a version byte, the key, and a byte 1 if compressed.
+        let wif_length = base58_fits(word, 33 + CHECKSUM) || base58_fits(word, 34 + CHECKSUM);
+        extended_private || (wif_length && PrivateKey::from_wif(word).is_ok())
     })
 }
 

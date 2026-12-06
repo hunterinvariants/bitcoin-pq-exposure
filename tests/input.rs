@@ -40,14 +40,14 @@ fn a_bad_line_names_its_number() {
 #[test]
 fn rejects_a_testnet_address() {
     let err = parse_item("tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx").unwrap_err();
-    assert_eq!(err.to_string(), "tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx: not a mainnet address");
+    assert_eq!(err.to_string(), "not a mainnet address");
 }
 
 #[test]
 fn rejects_a_bad_checksum() {
     // The last character of a real address, changed.
     let err = parse_item("1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDq").unwrap_err();
-    assert!(err.to_string().starts_with("1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDq: not a valid address"), "{err}");
+    assert_eq!(err.to_string(), "not a valid address, script:<hex>, descriptor or extended public key");
 }
 
 #[test]
@@ -89,6 +89,59 @@ fn a_private_key_is_refused_and_not_repeated() {
     }
 }
 
+/// The text with its last character changed, as a typo would.
+fn with_typo(text: &str) -> String {
+    let (head, last) = text.split_at(text.len() - 1);
+    format!("{head}{}", if last == "1" { "2" } else { "1" })
+}
+
+#[test]
+fn unreadable_text_is_not_repeated() {
+    // the uncompressed WIF of secret key 1, and an extended private key
+    // with the same secret, each with a typo
+    let wif = with_typo("5HpHagT65TZzG1PH3CSu63k8DbpvD8s5ip4nEB3kEsreAnchuDf");
+    let mut data = bitcoin::base58::decode_check(ZPUB).unwrap();
+    data[..4].copy_from_slice(&[0x04, 0x88, 0xad, 0xe4]);
+    data[45] = 0;
+    data[46..].copy_from_slice(&[[0; 31].as_slice(), &[1]].concat());
+    let xprv = with_typo(&bitcoin::base58::encode_check(&data));
+    let seed = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    let hex_key = "0000000000000000000000000000000000000000000000000000000000000001";
+    for text in [seed, hex_key, &wif, &xprv, "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5"] {
+        let message = parse_item(text).unwrap_err().to_string();
+        assert!(message.starts_with("not a valid address"), "{message}");
+        for word in text.split(' ') {
+            assert!(!message.contains(word), "the error repeats the input: {message}");
+        }
+        let message = parse_lines(&format!("script:51\n{text}\n")).unwrap_err().to_string();
+        assert!(message.starts_with("line 2: not a valid address"), "{message}");
+        assert!(!message.contains(text.split(' ').next().unwrap()), "{message}");
+    }
+    // a declaration after an item repeats only a word written like a code
+    for (line, expected) in [
+        (format!("declare {seed}"), "line 2: this code cannot be declared"),
+        (format!("declare {}", hex_key.to_uppercase()), "line 2: this code cannot be declared"),
+        ("declare ABCDEF0123456789ABCDEF0123456789AB".to_string(), "line 2: this code cannot be declared"),
+        ("declare REUSED".to_string(), "line 2: REUSED cannot be declared"),
+    ] {
+        let message = parse_lines(&format!("script:51\n{line}\n")).unwrap_err().to_string();
+        assert!(message.starts_with(expected), "{message}");
+    }
+}
+
+#[test]
+fn a_long_word_is_refused_at_once() {
+    // Base58 decoding takes time quadratic in the length: 200 000
+    // characters would take minutes if they were decoded.
+    let word = "z".repeat(200_000);
+    let start = std::time::Instant::now();
+    for text in [word.clone(), format!("script:{word}"), format!("{word}/0/*"), format!("bc1q{word}")] {
+        assert!(parse_item(&text).is_err());
+    }
+    assert!(parse_lines(&format!("{word} {word}\n")).is_err());
+    assert!(start.elapsed() < std::time::Duration::from_secs(10), "{:?}", start.elapsed());
+}
+
 #[test]
 fn declare_lines_apply_to_the_item_above() {
     let text = format!(
@@ -121,7 +174,7 @@ fn bad_declarations_name_their_line() {
     assert_eq!(error("script:51\ndeclare DECLARED_OTHER\n"), "line 2: DECLARED_OTHER needs a note after the code");
     assert_eq!(error("script:51\ndeclare\n"), "line 2: a declaration needs a code");
     // "declared" is not the keyword, so it is read as an item
-    assert!(error("declared XPUB_SHARED\n").starts_with("line 1: declared XPUB_SHARED: not a valid address"));
+    assert!(error("declared XPUB_SHARED\n").starts_with("line 1: not a valid address"));
 }
 
 #[test]
