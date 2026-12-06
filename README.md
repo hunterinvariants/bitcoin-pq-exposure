@@ -346,7 +346,8 @@ python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
 
 The first form reads from an Esplora-compatible backend (default
 `https://blockstream.info/api`, change it with `--esplora`). The second runs
-only the checks that need no chain data.
+only the checks that need no chain data. Every Monday, CI runs the first
+form and `check_plan.py --esplora` against mainnet.
 
 ```bash
 python3 tools/check_plan.py

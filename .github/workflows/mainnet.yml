@@ -1,0 +1,28 @@
+name: Mainnet vectors
+
+# The vector files say what mainnet held at a given block. Every week this
+# checks each claim against a public Esplora server again.
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  vectors:
+    name: Test vectors against mainnet
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exposure vectors
+        run: python3 tools/check_vectors.py spec/test-vectors/v0.1.json
+      - name: Plan vectors and the transactions they spend
+        run: python3 tools/check_plan.py --esplora https://blockstream.info/api
