@@ -3,6 +3,139 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
+## 0.6.0
+
+- The `electrum` feature reads script histories and transactions from an
+  Electrum server such as electrs or Fulcrum. Each history is read as of
+  the block the scan connected at. A history longer than the limit is an
+  error, never "never spent". Every transaction is checked against its
+  txid.
+- Connections over TCP, or TLS checked against the public roots or a pinned
+  certificate of any X.509 version. Requests go in groups of up to 50.
+- `pq-exposure scan --electrum tcp://HOST:PORT` or `ssl://HOST:PORT`, with
+  `--electrum-cert-sha256` and `--max-txs`. Exactly one of `--esplora` and
+  `--electrum` is required.
+- `docs/self-hosted.md` describes how to run your own server and reach it,
+  and its limits.
+- Fulcrum cuts its lists at its `max_history` setting without saying so.
+  From Fulcrum, the scan reads every transaction of a history up to the
+  as-of block, works out the unspent outputs itself, and checks an empty
+  history against `blockchain.scripthash.get_first_use` (Fulcrum 1.9.6 or
+  later). A history Fulcrum has emptied is an error that names
+  `max_history`.
+- `tests/live_electrum.rs` scans the vector scripts on a server you name,
+  `tests/regtest_electrum.rs` checks a server in front of a regtest node,
+  also with lists longer than the server's limit.
+- `tests/regtest_migration.rs` runs a whole migration on a regtest node:
+  the scan of a wallet with exposed coins of four input types, the batch,
+  signing in the node's wallet, and a second scan that finds nothing
+  exposed.
+
+## 0.5.0
+
+Spec 0.3.0: unsigned transactions.
+
+- The `build` module, behind the `descriptors` feature, turns the sweeps of
+  a plan into PSBTs. Destinations come only from the holder's watch-only
+  descriptors, each key group is built whole or not at all, and every
+  transaction stays under a fee cap. Nothing is signed.
+- `scan_with_data` returns what a build needs next to the report, and a
+  `TransactionSource` gives the raw transaction behind an outpoint.
+- `pq-exposure scan --to DESCRIPTOR --psbt-dir DIR` writes one `.psbt` file
+  per transaction and `batch.json`. `--max-fee` caps the fee of each
+  transaction, `--to-start` sets the first index.
+- `spec/test-vectors/batch-v0.3.json` with `tools/check_batch.py`, and
+  `spec/batch.schema.json`.
+
+## 0.4.0
+
+Spec 0.2.0: migration targets, costs and the plan.
+
+- The migration targets are published as data in
+  `spec/registry/2026-12.json`.
+- The `plan` module sizes every input kind, fills transactions up to the
+  standard weight, computes fees and plans a set of key groups.
+- Given `--feerate`, the scan lists the migration options of every key
+  group with coins, gives each group an action and ranks the sweeps.
+  `--registry FILE` reads a newer registry. The Markdown report starts with
+  the plan.
+- `spec/test-vectors/plan-v0.2.json` with `tools/check_plan.py`, and
+  `spec/report.schema.json` with `tools/check_reports.py`.
+- The scan, the report writer and the Esplora backend are split into
+  modules. The public API and the output did not change. `cargo fmt`
+  passes, and `CONTRIBUTING.md` describes the layout.
+
+## 0.3.0
+
+- `render::markdown` writes the report for people to read: totals per
+  class, every key group with the transactions that prove its class, the
+  codes that occur, and what the scan cannot see. `--format markdown`
+  prints it, `--markdown FILE` writes it next to the JSON.
+- Sample reports from mainnet in `samples/`: the public BIP-84 test wallet
+  and the rewards of blocks 1 to 100, each with its input.
+  `samples/test-vectors.*` is the report of all vectors in one scan.
+
+## 0.3.0
+
+Spec 0.2.0 adds migration targets, costs and the plan, and spec 0.3.0
+unsigned transactions.
+
+- `render::markdown` writes the report for people to read: totals per
+  class, every key group with the transactions that prove its class, the
+  codes that occur, and what the scan cannot see. `--format markdown`
+  prints it, `--markdown FILE` writes it next to the JSON.
+- Sample reports from mainnet in `samples/`: the public BIP-84 test wallet
+  and the rewards of blocks 1 to 100, each with its input.
+  `samples/test-vectors.*` is the report of all vectors in one scan.
+- The migration targets are published as data in
+  `spec/registry/2026-12.json`.
+- The `plan` module sizes every input kind, fills transactions up to the
+  standard weight, computes fees and plans a set of key groups.
+- Given `--feerate`, the scan lists the migration options of every key
+  group with coins, gives each group an action and ranks the sweeps.
+  `--registry FILE` reads a newer registry. The Markdown report starts with
+  the plan.
+- `spec/test-vectors/plan-v0.2.json` with `tools/check_plan.py`, and
+  `spec/report.schema.json` with `tools/check_reports.py`.
+- The `build` module, behind the `descriptors` feature, turns the sweeps of
+  a plan into PSBTs. Destinations come only from the holder's watch-only
+  descriptors, each key group is built whole or not at all, and every
+  transaction stays under a fee cap. Nothing is signed.
+- `scan_with_data` returns what a build needs next to the report, and a
+  `TransactionSource` gives the raw transaction behind an outpoint.
+- `pq-exposure scan --to DESCRIPTOR --psbt-dir DIR` writes one `.psbt` file
+  per transaction and `batch.json`. `--max-fee` caps the fee of each
+  transaction, `--to-start` sets the first index.
+- `spec/test-vectors/batch-v0.3.json` with `tools/check_batch.py`, and
+  `spec/batch.schema.json`.
+- The `electrum` feature reads script histories and transactions from an
+  Electrum server such as electrs or Fulcrum. Each history is read as of
+  the block the scan connected at. A history longer than the limit is an
+  error, never "never spent". Every transaction is checked against its
+  txid.
+- Connections over TCP, or TLS checked against the public roots or a pinned
+  certificate of any X.509 version. Requests go in groups of up to 50.
+- `pq-exposure scan --electrum tcp://HOST:PORT` or `ssl://HOST:PORT`, with
+  `--electrum-cert-sha256` and `--max-txs`. Exactly one of `--esplora` and
+  `--electrum` is required.
+- `docs/self-hosted.md` describes how to run your own server and reach it,
+  and its limits.
+- Fulcrum cuts its lists at its `max_history` setting without saying so.
+  From Fulcrum, the scan reads every transaction of a history up to the
+  as-of block, works out the unspent outputs itself, and checks an empty
+  history against `blockchain.scripthash.get_first_use` (Fulcrum 1.9.6 or
+  later). A history Fulcrum has emptied is an error that names
+  `max_history`.
+- `tests/live_electrum.rs` scans the vector scripts on a server you name,
+  `tests/regtest_electrum.rs` checks a server in front of a regtest node,
+  also with lists longer than the server's limit.
+- `tests/regtest_migration.rs` runs a whole migration on a regtest node:
+  the scan of a wallet with exposed coins of four input types, the batch,
+  signing in the node's wallet, and a second scan that finds nothing
+  exposed.
+- The scan, the report writer and the Esplora backend are split into
+  modules. `cargo fmt` passes, and `CONTRIBUTING.md` describes the layout.
+
 ## 0.2.0
 
 - A scan request can name accounts: the scripts derived from one descriptor
