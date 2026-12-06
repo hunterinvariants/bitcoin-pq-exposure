@@ -16,6 +16,52 @@ It counts keys, not addresses. One of the test vectors is a P2WPKH address
 that was never spent from, and its key is public anyway: a spend from the
 nested SegWit address (P2SH-P2WPKH) of the same key showed it.
 
+## Check it yourself
+
+Needs Rust 1.82 or newer and Python 3. The first three steps need no
+network.
+
+**The tests.** 154 tests pass. Five more need a live server or a regtest node
+and run only with `--ignored`. Without `--all-features`, only the 82 that need
+no optional feature run.
+
+```bash
+cargo test --all-features
+```
+
+**Three checkers**, each written apart from the library, in Python with the
+standard library only. They report `19 vectors, 0 failed`, `27 of 27
+passed` and `22 of 22 passed`. The first checks what the exposure vectors
+claim, the second computes every size, fee and plan of the plan vectors again,
+and the third reads every PSBT of the batch vectors with its own parser and
+applies the rules of spec section 13.
+
+```bash
+python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
+python3 tools/check_plan.py
+python3 tools/check_batch.py
+```
+
+**A report in, a plan out.** [`samples/`](samples/) holds three scans, each
+with its input, the report as JSON and as Markdown, and the plan. In
+[`samples/test-vectors.md`](samples/test-vectors.md) every key group shows its
+class, its reasons and the transaction that proves them, the plan action with
+its code, and every migration option with its size and fee. `tests/render.rs`
+writes that report again from the vector file and fails if one byte differs.
+
+**Against mainnet.** The first command checks the 19 vectors against the chain
+as of block 978700 and ends with `19 vectors, 0 failed`. The second scans
+account 0 of the BIP-84 test wallet, whose seed is public: its 40 used keys
+are all exposed, each with the transaction that showed it.
+[`samples/bip84-test-wallet.md`](samples/bip84-test-wallet.md) is the same
+scan at block 978844.
+
+```bash
+python3 tools/check_vectors.py spec/test-vectors/v0.1.json
+cargo run --features cli -- scan --esplora https://blockstream.info/api --feerate 5 --format markdown \
+  'wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)'
+```
+
 ## Current status
 
 - [`spec/exposure-taxonomy.md`](spec/exposure-taxonomy.md): exposure classes,
@@ -72,7 +118,7 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
 Needs Rust 1.82 or newer.
 
 ```bash
-cargo test
+cargo test --all-features
 ```
 
 The tests run offline. `tests/vectors.rs` scans every vector on its own and
