@@ -444,6 +444,27 @@ def keys_shown(items):
     return keys
 
 
+def spends(api, spk, as_of, max_pages=40):
+    """Heights of the confirmed spends from spk: every one at or below as_of,
+    and the lowest above it. Esplora lists a history newest first, and a short
+    page is not proof of the last one, so the walk ends at an empty page."""
+    base = "/scripthash/%s/txs/chain" % sha256(spk).hex()
+    path, early, later = base, [], None
+    for _ in range(max_pages):
+        page = api.json(path)
+        if not page:
+            return early, later
+        for tx in page:
+            if any((i.get("prevout") or {}).get("scriptpubkey") == spk.hex() for i in tx["vin"]):
+                h = tx["status"]["block_height"]
+                if h <= as_of:
+                    early.append(h)
+                elif later is None or h < later:
+                    later = h
+        path = "%s/%s" % (base, page[-1]["txid"])
+    raise RuntimeError("the history of the script is longer than %d pages" % max_pages)
+
+
 def check_vector(v, api, as_of, fixtures):
     """Return a list of (level, message); level is 'ok', 'note', 'warn' or 'FAIL'."""
     out = []
@@ -539,8 +560,16 @@ def check_vector(v, api, as_of, fixtures):
     spent = st["chain_stats"]["spent_txo_count"] + st["mempool_stats"]["spent_txo_count"]
     utxos = st["chain_stats"]["funded_txo_count"] - st["chain_stats"]["spent_txo_count"]
     if not opened and typ in ("p2pkh", "p2sh", "p2wpkh", "p2wsh"):
-        ok(spent == 0, "no spend from this script at the backend's tip" if spent == 0 else
-           "STALE: the script has been spent from; its state at as_of_height can no longer be confirmed here")
+        if spent == 0:
+            ok(True, "no spend from this script at the backend's tip")
+        else:
+            # The vector describes the script at as_of_height; a later spend does not change that.
+            early, later = spends(api, spk, as_of)
+            if early:
+                ok(False, "the script was spent from at height %d, at or before as_of_height" % min(early))
+            else:
+                ok(True, "no spend from this script up to as_of_height (spent since, %s)"
+                   % ("first at height %d" % later if later else "not yet confirmed"))
     if ("MULTI_UTXO" in flags) != (utxos >= 2):
         # the flag is defined at as_of_height; the tip can differ, so this is not a failure
         out.append(("warn", "MULTI_UTXO expectation differs from the tip (%d unspent outputs now)" % utxos))
