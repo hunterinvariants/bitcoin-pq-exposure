@@ -22,7 +22,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # A public server can be out of reach for a moment. A check that fails
+      # runs once more after five minutes, and fails the run if it fails again.
       - name: Exposure vectors
-        run: python3 tools/check_vectors.py spec/test-vectors/v0.1.json
+        run: |
+          python3 tools/check_vectors.py spec/test-vectors/v0.1.json ||
+            { sleep 300; python3 tools/check_vectors.py spec/test-vectors/v0.1.json; }
       - name: Plan vectors and the transactions they spend
-        run: python3 tools/check_plan.py --esplora https://blockstream.info/api
+        run: |
+          python3 tools/check_plan.py --esplora https://blockstream.info/api ||
+            { sleep 300; python3 tools/check_plan.py --esplora https://blockstream.info/api; }

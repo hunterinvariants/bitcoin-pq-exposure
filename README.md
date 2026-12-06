@@ -1,7 +1,9 @@
 # Post-quantum exposure scanner
 
 [![CI](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml?query=branch%3Amain)
-[![Test vectors: 19 mainnet outputs](https://img.shields.io/badge/test%20vectors-19%20mainnet%20outputs-brightgreen)](#check-the-vector-files)
+[![Mainnet vectors](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/mainnet.yml/badge.svg)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/mainnet.yml)
+[![Dependencies](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/dependencies.yml/badge.svg)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/dependencies.yml)
+[![SBOM: CycloneDX](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://github.com/hunterinvariants/bitcoin-pq-exposure/releases/latest)
 [![Unsafe code: forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen)](src/lib.rs)
 [![Private keys: never needed](https://img.shields.io/badge/private%20keys-never%20needed-brightgreen)](SECURITY.md)
 [![Spec: exposure taxonomy 0.3.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.3.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
