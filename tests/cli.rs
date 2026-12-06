@@ -1,0 +1,199 @@
+//! The command-line tool, run against a small Esplora server on this machine.
+#![cfg(feature = "cli")]
+
+use bitcoin::base58;
+use pq_exposure::script::sha256;
+use pq_exposure::wallet::AccountSpec;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::{BufRead, BufReader, Write};
+use std::net::TcpListener;
+use std::process::{Command, Output, Stdio};
+use std::sync::{Arc, Mutex};
+
+const ZPUB: &str = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
+/// The same key as ZPUB, with xpub version bytes.
+const XPUB: &str = "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V";
+const P2TR: &str = "5120a37c3903c8d0db6512e2b40b0dffa05e5a3ab73603ce8c9c4b7771e5412328f9";
+const TIP: u32 = 900_000;
+
+/// Answers the requests the tool makes, for a chain on which each funded
+/// script holds one confirmed unspent output and nothing was ever spent.
+/// Every request path is recorded.
+struct Server {
+    url: String,
+    paths: Arc<Mutex<Vec<String>>>,
+}
+
+impl Server {
+    fn start(funded: &[Vec<u8>]) -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let funded: BTreeMap<String, u8> =
+            funded.iter().enumerate().map(|(n, script)| (hex::encode(sha256(script)), n as u8)).collect();
+        let paths = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&paths);
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { continue };
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut request = String::new();
+                if reader.read_line(&mut request).is_err() {
+                    continue;
+                }
+                loop {
+                    let mut header = String::new();
+                    if reader.read_line(&mut header).unwrap_or(0) == 0 || header == "\r\n" {
+                        break;
+                    }
+                }
+                let path = request.split_whitespace().nth(1).unwrap_or_default().to_string();
+                let (status, body) = respond(&path, &funded);
+                log.lock().unwrap().push(path);
+                let _ = write!(stream, "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
+            }
+        });
+        Self { url, paths }
+    }
+
+    fn paths(&self) -> Vec<String> {
+        self.paths.lock().unwrap().clone()
+    }
+}
+
+fn respond(path: &str, funded: &BTreeMap<String, u8>) -> (&'static str, String) {
+    if path == "/blocks/tip/height" {
+        return ("200 OK", TIP.to_string());
+    }
+    if path == format!("/block-height/{TIP}") {
+        return ("200 OK", format!("{:0>64}", "abcd"));
+    }
+    let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+    match parts.as_slice() {
+        ["scripthash", hash] => {
+            let count = u8::from(funded.contains_key(*hash));
+            ("200 OK", format!(r#"{{"chain_stats":{{"funded_txo_count":{count},"spent_txo_count":0}}}}"#))
+        }
+        ["scripthash", hash, "utxo"] => match funded.get(*hash) {
+            Some(&n) => (
+                "200 OK",
+                format!(
+                    r#"[{{"txid":"{}","vout":0,"value":{},"status":{{"confirmed":true,"block_height":800000}}}}]"#,
+                    hex::encode([n + 1; 32]),
+                    10_000 + u64::from(n)
+                ),
+            ),
+            None => ("200 OK", "[]".to_string()),
+        },
+        _ => ("404 Not Found", "unknown path".to_string()),
+    }
+}
+
+fn run(args: &[&str], stdin: &str) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_pq-exposure"))
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(stdin.as_bytes()).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+fn stderr(output: &Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+#[test]
+fn a_wallet_is_scanned_without_the_server_seeing_the_key() {
+    let wallet = AccountSpec::parse(ZPUB).unwrap();
+    let receive = wallet.script_at(0, 0).unwrap();
+    let change = wallet.script_at(1, 1).unwrap();
+    let p2tr = hex::decode(P2TR).unwrap();
+    let server = Server::start(&[receive.clone(), change.clone(), p2tr]);
+
+    let input = format!("# a wallet and one more script\n{ZPUB}\ndeclare XPUB_SHARED\nscript:{P2TR}\n");
+    let output = run(&["scan", "--esplora", &server.url, "--delay-ms", "0", "--input", "-"], &input);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+
+    let id = wallet.id().unwrap();
+    // receive: index 0 used, then 20 unused; change: 0 unused, 1 used, then 20 unused
+    let checked = 21 + 22;
+    assert_eq!(report["accounts"], json!([{"id": id, "gap_limit": 20, "scripts_checked": checked, "scripts": 2}]));
+    assert_eq!(report["declarations"], json!([{"code": "XPUB_SHARED", "account": id}]));
+    let groups = report["key_groups"].as_array().unwrap();
+    assert_eq!(groups.len(), 3);
+    for group in groups {
+        let in_wallet = group["scripts"] == json!([hex::encode(&receive)]) || group["scripts"] == json!([hex::encode(&change)]);
+        if in_wallet {
+            assert_eq!(group["accounts"], json!([id]));
+            assert_eq!(group["exposure"]["class"], "at_rest_declared");
+        } else {
+            assert_eq!(group["scripts"], json!([P2TR]));
+            assert!(group.get("accounts").is_none());
+            assert_eq!(group["exposure"]["class"], "at_rest_by_type");
+        }
+    }
+    assert!(
+        stderr(&output).contains(&format!("standard input line 2: account {id}, 2 of {checked} derived scripts used")),
+        "{}",
+        stderr(&output)
+    );
+
+    let paths = server.paths();
+    for path in &paths {
+        let parts: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+        let allowed = match parts.as_slice() {
+            ["blocks", "tip", "height"] => true,
+            ["block-height", height] => height.parse::<u32>().is_ok(),
+            ["scripthash", hash] | ["scripthash", hash, "utxo"] => hash.len() == 64 && hex::decode(hash).is_ok(),
+            _ => false,
+        };
+        assert!(allowed, "the server was asked {path}");
+    }
+    let lookups: Vec<&String> = paths.iter().filter(|p| p.starts_with("/scripthash/")).collect();
+    let distinct: BTreeSet<&&String> = lookups.iter().collect();
+    assert_eq!(lookups.len(), distinct.len(), "no script is looked up twice");
+    // the derived scripts, two sibling scripts for each used key hash, and the P2TR
+    let stats = lookups.iter().filter(|p| !p.ends_with("/utxo")).count();
+    assert_eq!(stats, checked + 2 * 2 + 1);
+}
+
+#[test]
+fn a_private_key_stops_the_tool_before_any_request() {
+    let server = Server::start(&[]);
+    let mut data = base58::decode_check(ZPUB).unwrap();
+    data[..4].copy_from_slice(&[0x04, 0x88, 0xad, 0xe4]);
+    data[45] = 0;
+    data[46..].copy_from_slice(&[9; 32]);
+    let xprv = base58::encode_check(&data);
+    let descriptor = format!("wpkh({xprv}/<0;1>/*)");
+
+    let output = run(&["scan", "--esplora", &server.url, &descriptor], "");
+    assert_eq!(output.status.code(), Some(2));
+    assert!(stderr(&output).starts_with("argument 1: this contains a private key"), "{}", stderr(&output));
+    assert!(!stderr(&output).contains(&xprv));
+    assert!(server.paths().is_empty());
+}
+
+#[test]
+fn bad_input_stops_the_tool_before_any_request() {
+    let server = Server::start(&[]);
+    let hardened = format!("wpkh({XPUB}/0h/*)");
+    let script = format!("script:{P2TR}");
+    let cases: [(Vec<&str>, &str, &str); 3] = [
+        (vec!["--declare", "SPENT_SAME_SCRIPT", &script], "", "--declare: SPENT_SAME_SCRIPT cannot be declared"),
+        (vec!["--input", "-"], "declare XPUB_SHARED\n", "standard input: line 1: a declaration applies to the item above it"),
+        (vec![&hardened], "", "argument 1: a public key cannot derive hardened children"),
+    ];
+    for (extra, stdin, expected) in cases {
+        let mut args = vec!["scan", "--esplora", &server.url];
+        args.extend(extra);
+        let output = run(&args, stdin);
+        assert_eq!(output.status.code(), Some(2), "{args:?}: {}", stderr(&output));
+        assert!(stderr(&output).starts_with(expected), "{args:?}: {}", stderr(&output));
+    }
+    assert!(server.paths().is_empty());
+}

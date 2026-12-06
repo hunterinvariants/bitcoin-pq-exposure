@@ -22,7 +22,7 @@
 //!
 //! Not implemented: `MEMPOOL_REVEAL` (confirmed history only), `BARE_OTHER_KEY`
 //! (such scripts are reported as `unknown`, which is never shown as safe),
-//! declarations on the command line, migration options and the plan.
+//! migration options and the plan.
 
 #![forbid(unsafe_code)]
 

@@ -25,7 +25,7 @@ serde_json = "1"
 default = []
 esplora = ["dep:ureq", "dep:serde_json"]
 descriptors = ["dep:miniscript"]
-cli = ["esplora", "dep:clap"]
+cli = ["esplora", "descriptors", "dep:clap"]
 
 [[bin]]
 name = "pq-exposure"

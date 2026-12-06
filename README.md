@@ -26,17 +26,14 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
   address of BIP-360.
 - [`src/`](src/): a Rust library that implements detection level 1 of the
   spec: script parsing, reveal detection, key groups, classes, reasons, flags
-  and scenario outcomes. The `esplora` feature reads an Esplora server, and
-  the `cli` feature is the `pq-exposure scan` command.
+  and scenario outcomes. The `esplora` feature reads an Esplora server, the
+  `descriptors` feature reads output descriptors and extended public keys,
+  and the `cli` feature is the `pq-exposure scan` command.
 - [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
   in the vector file is backed by chain data. Python 3, standard library only.
 
 ## Still missing
 
-- Declarations in the command-line tool. The library accepts them; the CLI
-  does not.
-- Descriptors and extended public keys. The tool takes addresses and raw
-  scripts.
 - `MEMPOOL_REVEAL`. Only confirmed history is read.
 - `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
   reported as `unknown`, never as safe.
@@ -62,7 +59,8 @@ declarations, the as-of block and input order.
 cargo run --features cli -- scan --esplora https://blockstream.info/api bc1q...
 ```
 
-An item is a mainnet address, or `script:` and the scriptPubKey in hex.
+An item is a mainnet address, `script:` and the scriptPubKey in hex, or a
+wallet (next section).
 `--input FILE` reads one item per line, and `--input -` reads standard input.
 Blank lines and lines starting with `#` are skipped. `--delay-ms` is the pause
 before each request (500 by default) and `--max-pages` is how many history
@@ -91,6 +89,60 @@ contacting a server. To scan the vector scripts on a real server:
 ```bash
 PQ_ESPLORA_URL=https://blockstream.info/api cargo test --all-features --test live_esplora -- --ignored --nocapture
 ```
+
+## Scan a wallet
+
+An item can also be an output descriptor or an extended public key. This is
+account 0 of the BIP-84 test wallet, whose seed is public:
+
+```bash
+cargo run --features cli -- scan --esplora https://blockstream.info/api \
+  'wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)'
+```
+
+- A descriptor is read as written. `<0;1>` stands for the receive and the
+  change path.
+- A `zpub` stands for `wpkh(KEY/<0;1>/*)` and a `ypub` for
+  `sh(wpkh(KEY/<0;1>/*))`. An `xpub` does not say which script type it is
+  used with. On its own it stands for `pkh()`, `sh(wpkh())`, `wpkh()` and
+  `tr()`, unless a key origin such as `[73c5da0a/84h/0h/0h]` in front of it
+  names the purpose (44, 49, 84 or 86).
+- Along each path the tool derives scripts in order and looks each one up,
+  until `--gap` scripts in a row (20 by default) have never received
+  anything. Unused scripts are left out of the report.
+- Multisig descriptors such as `wsh(sortedmulti(2,...))` work the same way.
+  The report then knows the scripts behind the addresses and states how many
+  keys each one needs.
+- Private keys are refused. So are hardened steps after the key, which a
+  public key cannot derive.
+
+Scripts are derived on this machine. The server is asked about single
+scripts and never sees the descriptor or the key. It does see which scripts
+are looked up together, so scanning through someone else's server tells that
+server which addresses belong to one wallet. Use your own server for a
+wallet that matters.
+
+The report names each wallet by an account id such as `acct_a829a399a7e73ff4`,
+a hash of its first scripts, never the key. Standard error shows which input
+each id belongs to.
+
+## Declarations
+
+Exposure the chain cannot show can be declared (spec section 5.3). In an
+input file, a `declare` line applies to the item above it:
+
+```text
+# wallet.txt
+wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)
+declare XPUB_SHARED
+bc1qnjg0jd8228aq7egyzacy8cys3knf9xvrerkf9g
+declare DECLARED_OTHER posted in a forum thread
+```
+
+`--declare CODE` applies to everything scanned. The codes are `XPUB_SHARED`,
+`SIGNED_MESSAGE`, `LN_CHANNEL_ANNOUNCED`, `FORK_CHAIN_SPEND`,
+`BROADCAST_UNCONFIRMED` and `DECLARED_OTHER`, which needs a note after the
+code.
 
 ## Use the library
 
