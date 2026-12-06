@@ -1,0 +1,47 @@
+# What `cargo deny check` accepts in the dependency graph. CI runs it when
+# Cargo.toml or Cargo.lock changes, and every week for new advisories.
+
+[graph]
+all-features = true
+
+[advisories]
+# Any advisory in the RustSec database, unmaintained crates included,
+# fails the check. An exception names the advisory and says why.
+unmaintained = "all"
+ignore = [
+    # time parses RFC 2822 dates with unbounded recursion. It is only a
+    # dev-dependency, through rcgen, which makes the certificates of the TLS
+    # tests and parses no dates. The fix, time 0.3.47, needs Rust 1.88, and
+    # the tests build on Rust 1.82.
+    { id = "RUSTSEC-2026-0009", reason = "dev-dependency only; the fix needs Rust 1.88" },
+]
+
+[licenses]
+# Each one lets the tool be shared under MIT OR Apache-2.0.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "MITNFA",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[bans]
+# Two versions of one crate are allowed while a dependency still needs
+# the older one; the check lists them.
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+# crates.io only: no other registry and no git dependencies.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

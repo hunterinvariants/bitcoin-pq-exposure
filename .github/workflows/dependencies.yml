@@ -1,0 +1,40 @@
+name: Dependencies
+
+# The dependency graph changes only with Cargo.toml and Cargo.lock, but a
+# new advisory can name a crate at any time, so the check also runs weekly.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/dependencies.yml]
+  pull_request:
+    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/dependencies.yml]
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  deny:
+    name: Advisories, licenses and sources
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny --version 0.22.3
+      # deny.toml says what is accepted and lists every exception with its
+      # reason.
+      - name: Check
+        run: cargo deny --locked check

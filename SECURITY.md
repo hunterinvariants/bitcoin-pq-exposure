@@ -14,3 +14,10 @@ Please report them privately, through GitHub's
 [private vulnerability reporting](https://github.com/hunterinvariants/bitcoin-pq-exposure/security/advisories/new),
 not in a public issue. You will get an answer within seven days, and the fix
 ships before the problem is described in public.
+
+## Dependencies
+
+The tool takes its dependencies from crates.io only, pinned in `Cargo.lock`.
+`deny.toml` lists the licenses it accepts and every advisory it ignores,
+with the reason. CI checks the dependencies against the RustSec database
+when they change and every week.

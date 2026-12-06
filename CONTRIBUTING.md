@@ -58,3 +58,7 @@ python3 tools/check_plan.py
 python3 tools/check_batch.py
 python3 tools/check_reports.py samples/*.json spec/test-vectors/batch-v0.3.json
 ```
+
+A change to `Cargo.toml` or `Cargo.lock` also passes `cargo deny check`
+(cargo-deny 0.22.3). `deny.toml` says which licenses and sources are
+accepted, and an advisory is ignored only with its reason written there.
