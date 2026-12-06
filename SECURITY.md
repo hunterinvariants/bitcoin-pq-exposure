@@ -21,3 +21,6 @@ The tool takes its dependencies from crates.io only, pinned in `Cargo.lock`.
 `deny.toml` lists the licenses it accepts and every advisory it ignores,
 with the reason. CI checks the dependencies against the RustSec database
 when they change and every week.
+
+Each release from 0.3.0 on has a CycloneDX bill of materials of every crate a
+build can contain, `pq-exposure-VERSION.cdx.json`, on its release page.

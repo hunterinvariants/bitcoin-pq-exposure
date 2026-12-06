@@ -1,0 +1,58 @@
+name: SBOM
+
+# A CycloneDX bill of materials for each release, made from Cargo.lock at
+# the release tag and attached to the release page with its SHA-256. For an
+# earlier release, run the workflow by hand with its tag.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, such as v0.3.0
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  sbom:
+    name: Bill of materials
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Release tag
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::not a release tag: $TAG"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
+      - name: Install cargo-cyclonedx
+        run: cargo install --locked cargo-cyclonedx --version 0.5.10
+      # Every feature and every target, so that the file lists each crate
+      # any build of the tool can contain. Dev-dependencies are left out.
+      - name: Build
+        run: |
+          name="pq-exposure-${TAG#v}.cdx"
+          cargo cyclonedx --format json --spec-version 1.5 --all-features --target all --override-filename "$name"
+          sha256sum "$name.json" > "$name.json.sha256"
+          jq -r '"\(.metadata.component.name) \(.metadata.component.version): \(.components | length) components"' "$name.json"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "pq-exposure-${TAG#v}.cdx.json" "pq-exposure-${TAG#v}.cdx.json.sha256" --clobber -R "$GITHUB_REPOSITORY"
