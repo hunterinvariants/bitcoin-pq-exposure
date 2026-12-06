@@ -9,7 +9,7 @@ use crate::script::{has_key_form, hash160, key_scripts, parse_script};
 use crate::source::{OutputRef, ScriptHistory, Spend};
 use crate::taxonomy::Reason;
 use bitcoin::secp256k1::PublicKey;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The length of every key the scan has seen, by key hash.
 pub(super) type KeyLengths = BTreeMap<[u8; 20], usize>;
@@ -94,6 +94,11 @@ pub(super) fn link_keys(set: &mut ScanSet, sightings: &[Sighting]) {
             }
         }
     }
+}
+
+/// Every key seen, compressed.
+pub(super) fn keys_seen(sightings: &[Sighting]) -> BTreeSet<[u8; 33]> {
+    sightings.iter().flat_map(|s| &s.keys).map(PublicKey::serialize).collect()
 }
 
 /// The length of every key seen, for the cost model: both encodings of each

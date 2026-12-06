@@ -6,8 +6,8 @@ same report as Markdown for people to read, and the input where there is one.
 | Sample | Scanned | Block | Feerate | What it shows |
 |---|---|---|--:|---|
 | [Test vectors](test-vectors.md) | the 19 test vectors | 978700 | 6 sat/vB | Every class, reason and flag the vectors cover, and every plan action. |
-| [BIP-84 test wallet](bip84-test-wallet.md) | [one descriptor](bip84-test-wallet.txt) | 978839 | 10 sat/vB | A wallet scan. Every used address has been spent from, so every key is on chain. |
-| [Early block rewards](early-coinbase.md) | [100 scripts](early-coinbase.txt) | 978839 | 10 sat/vB | The rewards of blocks 1 to 100. Their keys are in the scripts themselves. |
+| [BIP-84 test wallet](bip84-test-wallet.md) | [one descriptor](bip84-test-wallet.txt) | 978844 | 10 sat/vB | A wallet scan. Every used address has been spent from, so every key is on chain. |
+| [Early block rewards](early-coinbase.md) | [100 scripts](early-coinbase.txt) | 978845 | 10 sat/vB | The rewards of blocks 1 to 100. Their keys are in the scripts themselves. |
 
 ## Notes
 

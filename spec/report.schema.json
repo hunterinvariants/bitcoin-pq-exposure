@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/hunterinvariants/bitcoin-pq-exposure/spec/report.schema.json",
-  "title": "Exposure report, spec version 0.2.0",
+  "title": "Exposure report, spec version 0.3.0",
   "description": "The report of section 12 of spec/exposure-taxonomy.md. The schema checks names, types and codes. Rules that tie fields to each other are checked by the test vectors.",
   "type": "object",
   "required": ["spec_version", "scenario_set", "as_of", "backend", "declarations", "outputs", "key_groups", "summary"],
   "additionalProperties": false,
   "properties": {
-    "spec_version": {"const": "0.2.0"},
+    "spec_version": {"const": "0.3.0"},
     "scenario_set": {"const": "2026-12"},
     "registry_version": {"type": "string", "minLength": 1},
     "as_of": {

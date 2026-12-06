@@ -13,7 +13,8 @@
 //! 5. `planning` adds the options and the plan when the request carries a
 //!    [`Planning`](crate::plan::Planning), and `summary` adds the totals.
 //!
-//! The report types are in `report`.
+//! The report types are in `report`. [`scan_with_data`] also returns what a
+//! build of unsigned transactions needs beyond the report.
 
 mod chain;
 mod classify;
@@ -27,6 +28,7 @@ mod summary;
 
 #[cfg(feature = "descriptors")]
 pub(crate) use chain::{history_as_of, on_chain};
+pub use planning::{Coin, ScanData};
 pub use report::{
     AccountEcho, ActionTotals, Attributes, Backend, ClassTotals, DeclarationEcho, Evidence, EvidenceKind, Exposure,
     KeyGroup, OutputEntry, Parameters, Report, Summary, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
@@ -41,7 +43,15 @@ use set::ScanSet;
 /// The result is deterministic: it does not depend on the order of the
 /// request's scripts or declarations.
 pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, ScanError> {
+    scan_with_data(request, source).map(|(report, _)| report)
+}
+
+/// [`scan`], and what the scan knows beyond the report: the unspent outputs
+/// of each key group with what spending them takes, the scan set, and the
+/// keys seen.
+pub fn scan_with_data(request: &ScanRequest, source: &dyn ChainSource) -> Result<(Report, ScanData), ScanError> {
     let as_of = source.as_of().clone();
+    let mut data = ScanData { scripts: request.scan_set(), ..Default::default() };
     let mut set = ScanSet::read(request, source)?;
     set.apply_accounts(&request.accounts)?;
     set.note_own_spends();
@@ -51,6 +61,7 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
     let sightings = sightings::collect(&histories, &request.accounts);
     sightings::link_keys(&mut set, &sightings);
     let key_bytes = sightings::key_lengths(&sightings, &histories, &request.accounts);
+    data.keys = sightings::keys_seen(&sightings);
     set.apply_declarations(&request.declarations);
 
     let mut key_groups = Vec::new();
@@ -59,9 +70,11 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
     for members in set.key_groups() {
         let group = classify::key_group(&members);
         outputs.extend(classify::outputs(&members, &group.id));
+        let coins = planning::coins(&members, &key_bytes);
         if request.plan.is_some() {
-            plan_groups.push(planning::plan_group(&group, &members, &key_bytes));
+            plan_groups.push(planning::plan_group(&group, &coins));
         }
+        data.coins.insert(group.id.clone(), coins);
         key_groups.push(group);
     }
     if let Some(plan) = &request.plan {
@@ -70,7 +83,7 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
     key_groups.sort_by(|a, b| a.id.cmp(&b.id));
     outputs.sort_by(|a, b| a.outpoint.cmp(&b.outpoint));
 
-    Ok(Report {
+    let report = Report {
         spec_version: SPEC_VERSION,
         scenario_set: SCENARIO_SET,
         registry_version: request.plan.as_ref().map(|p| p.registry.registry_version.clone()),
@@ -82,5 +95,6 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
         outputs,
         summary: summary::summarize(&key_groups),
         key_groups,
-    })
+    };
+    Ok((report, data))
 }

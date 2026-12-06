@@ -22,7 +22,8 @@ pub use feerate::Feerate;
 pub use planner::{plan, Action, GroupPlan, MigrationOption, PlanEntry, PlanGroup, PlanUtxo, Planning};
 pub use registry::{CostBasis, Keys, Registry, RegistryEntry, Scenario, TargetStatus};
 pub use sweep::{
-    dust_threshold, sweep_cost, transaction_weight, vbytes, SweepCost, DUST_RELAY_SAT_PER_KVB, MAX_STANDARD_TX_WEIGHT,
+    batch_sizes, dust_threshold, sweep_cost, transaction_weight, vbytes, SweepCost, DUST_RELAY_SAT_PER_KVB,
+    MAX_STANDARD_TX_WEIGHT,
 };
 pub use template::{
     compact_size, push_bytes, InputKind, InputWeight, Item, Template, COMPRESSED_KEY_BYTES, ECDSA_SIGNATURE_BYTES,

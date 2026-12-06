@@ -4,7 +4,7 @@
 [![Test vectors: 19 mainnet outputs](https://img.shields.io/badge/test%20vectors-19%20mainnet%20outputs-brightgreen)](#check-the-vector-files)
 [![Unsafe code: forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen)](src/lib.rs)
 [![Private keys: never needed](https://img.shields.io/badge/private%20keys-never%20needed-brightgreen)](SECURITY.md)
-[![Spec: exposure taxonomy 0.2.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.2.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
+[![Spec: exposure taxonomy 0.3.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.3.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
 
 This scanner finds Bitcoin outputs whose public keys are already exposed to
 an attacker with a quantum computer. It only reads public chain data, and for
@@ -18,10 +18,11 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
 
 - [`spec/exposure-taxonomy.md`](spec/exposure-taxonomy.md): exposure classes,
   reason codes, scenarios, migration-target registry, cost model, planning
-  rules and report fields.
+  rules, unsigned transactions and report fields.
 - [`spec/registry/2026-12.json`](spec/registry/2026-12.json): the migration
-  targets, as data. [`spec/report.schema.json`](spec/report.schema.json): a
-  JSON Schema for the report.
+  targets, as data. [`spec/report.schema.json`](spec/report.schema.json) and
+  [`spec/batch.schema.json`](spec/batch.schema.json): JSON Schemas for the
+  report and the batch.
 - [`spec/test-vectors/v0.1.json`](spec/test-vectors/v0.1.json): 19 test
   vectors built from public mainnet outputs, pinned to block 978700. The raw
   evidence transactions are in `spec/test-vectors/fixtures/`. They range from
@@ -31,28 +32,33 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
   cost model checked against 10 real mainnet inputs, from a P2PK spend in
   block 170 to a Taproot key-path spend, and 9 sets of key groups with the
   plan they get.
+- [`spec/test-vectors/batch-v0.3.json`](spec/test-vectors/batch-v0.3.json):
+  10 batches of unsigned transactions, built from real mainnet outputs, with
+  every build code and every input kind of the plan vectors.
 - [`src/`](src/): a Rust library that implements detection level 1 of the
   spec: script parsing, reveal detection, key groups, classes, reasons, flags,
   scenario outcomes, and the migration plan with its sizes and fees. The
   `esplora` feature reads an Esplora server, the `descriptors` feature reads
-  output descriptors and extended public keys, and the `cli` feature is the
-  `pq-exposure scan` command.
+  output descriptors and extended public keys and builds unsigned
+  transactions, and the `cli` feature is the `pq-exposure scan` command.
 - [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
   vectors, a public test wallet, and the rewards of blocks 1 to 100.
 - [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
   in the vector file is backed by chain data. Python 3, standard library only.
 - [`tools/check_plan.py`](tools/check_plan.py): checks the registry and the
   plan vectors, with its own reading of the cost model. Standard library only.
-  [`tools/check_reports.py`](tools/check_reports.py) validates reports against
-  the schema.
+- [`tools/check_batch.py`](tools/check_batch.py): checks the batch vectors,
+  with its own reading of section 13 and its own PSBT parser. Standard
+  library only. [`tools/check_reports.py`](tools/check_reports.py) validates
+  reports and batches against the schemas.
 
 ## Still missing
 
 - `MEMPOOL_REVEAL`. Only confirmed history is read.
 - `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
   reported as `unknown`, never as safe.
-- Unsigned transactions. The plan says what to move, where to, and what it
-  costs. It builds no transaction.
+- Key origins on the inputs of a PSBT (open question 9 of the spec). A
+  hardware signer needs them; the wallet in front of it adds them.
 - The fee saved by moving several key groups in one transaction (rule P5).
 - Detection level 2 (a chain-wide index of revealed keys).
 
@@ -69,6 +75,8 @@ compares the result with the vector file. `tests/groups.rs` covers what needs
 more than one script: sibling scripts, keys seen in other outputs and inputs,
 declarations, the as-of block and input order. `tests/plan.rs` checks the
 cost model against real inputs and the plan against the plan vectors.
+`tests/build.rs` builds the batch vectors and compares every byte of every
+PSBT.
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) describes how the code is laid out and
 the checks a change passes.
@@ -212,6 +220,56 @@ published as [`spec/registry/2026-12.json`](spec/registry/2026-12.json).
 Proposed output types such as BIP-360 are listed for information and never
 chosen. `--registry FILE` plans with a newer registry file instead.
 
+## Build unsigned transactions
+
+`--to` writes the sweeps of the plan as unsigned transactions in the PSBT
+format (BIP-174), for the wallet that holds the keys to check and sign:
+
+```bash
+cargo run --features cli -- scan --esplora https://blockstream.info/api \
+  --input wallet.txt --feerate 10 --markdown report.md \
+  --to 'wpkh([fingerprint/84h/0h/1h]xpub.../0/*)' \
+  --max-fee 20000 --psbt-dir batch > report.json
+```
+
+- `--to` is a watch-only descriptor of a wallet the coins should go to:
+  `wpkh(KEY/0/*)` takes groups of single keys, `wsh(...)` with ranged keys
+  takes any group. Give at most one of each. A key origin such as
+  `[fingerprint/84h/0h/1h]` in front of the key lets the signer show that
+  the output is its own. An address is refused.
+- A group goes to its default target if there is a descriptor for it, else
+  to the first other standard target that takes it. Each group gets
+  transactions of its own, all or none, and each transaction gets an index
+  of its own, from `--to-start` on (0 by default).
+- An index is skipped if its script, or a script of one of its keys, has
+  been on chain or is in the scan, or if the scan saw one of its keys.
+  `batch.json` lists the indexes used and skipped, so the next build can
+  start after them. A descriptor that derives from an extended key declared
+  `XPUB_SHARED` is refused.
+- Each transaction has one output and no change. It signals replacement, and
+  its lock time is the as-of block. The fee is the plan's size times the
+  feerate, rounded up, so the signed transaction pays at least the feerate.
+- `--max-fee` is the most one transaction may pay. A group that would pay
+  more is not built, and nor is one whose output would be dust, one whose
+  target has no descriptor, or one the cost model cannot size. Standard
+  error lists each with its code.
+
+`--psbt-dir` must be empty or new. It gets one file per transaction, named
+by rank, key group and number, such as `001-kg_57e04062e0c58da8-1.psbt`, and
+`batch.json` with the as-of block, the indexes, and for each transaction
+its inputs, fee, unsigned txid and the PSBT in Base64. Keep the batch to
+yourself: unlike the report, it names your new addresses. It holds no
+descriptor and no extended key.
+
+Each PSBT carries the whole previous transaction of every input, checked
+against its txid and the output the scan reported, and the scripts a signer
+needs. The output carries its key origins. The inputs carry none: the wallet
+that signs adds them from its own descriptors.
+
+The build asks the server for the history of every script it tries as a
+destination and for the transactions it spends. The server then knows your
+new addresses. Use your own server.
+
 ## Use the library
 
 ```rust
@@ -259,10 +317,18 @@ checks the registry and the plan vectors offline. With `--esplora URL` it
 also fetches the transactions the vector inputs spend.
 
 ```bash
-python3 tools/check_reports.py samples/*.json
+python3 tools/check_batch.py
 ```
 
-validates reports against the schema. It needs `pip install jsonschema`.
+checks the batch vectors offline: the indexes, the fees and every field of
+every PSBT.
+
+```bash
+python3 tools/check_reports.py samples/*.json spec/test-vectors/batch-v0.3.json
+```
+
+validates the reports and the batches against the schemas. It needs
+`pip install jsonschema`.
 
 ## License
 

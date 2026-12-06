@@ -3,7 +3,9 @@
 //! The classifier reads the chain only through [`ChainSource`]. This crate
 //! ships one implementation, [`MemorySource`], which holds whatever it is
 //! given and is what the test vectors run against. Network backends
-//! (Electrum, Esplora, a node) implement the same trait.
+//! (Electrum, Esplora, a node) implement the same trait. Building
+//! transactions also needs the transactions that are spent, through
+//! [`TransactionSource`].
 
 use crate::reveal::input_items;
 use bitcoin::{consensus, Transaction};
@@ -84,6 +86,13 @@ pub trait ChainSource {
     fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError>;
 }
 
+/// Whole transactions by txid.
+pub trait TransactionSource {
+    /// The transaction, serialized as on the network. The caller checks that
+    /// it hashes to `txid`.
+    fn transaction(&self, txid: &str) -> Result<Vec<u8>, SourceError>;
+}
+
 /// Remembers the history of every script it has been asked for.
 ///
 /// Finding the scripts of a wallet and scanning them both look scripts up.
@@ -134,11 +143,21 @@ pub fn spend_from_tx(raw_tx: &[u8], vin: u32, height: u32) -> Result<Spend, Sour
 pub struct MemorySource {
     as_of: AsOf,
     scripts: BTreeMap<Vec<u8>, ScriptHistory>,
+    transactions: BTreeMap<String, Vec<u8>>,
 }
 
 impl MemorySource {
     pub fn new(as_of: AsOf) -> Self {
-        Self { as_of, scripts: BTreeMap::new() }
+        Self { as_of, scripts: BTreeMap::new(), transactions: BTreeMap::new() }
+    }
+
+    /// A whole transaction, for [`TransactionSource`]. Returns the txid
+    /// computed from the bytes.
+    pub fn add_transaction(&mut self, raw_tx: &[u8]) -> Result<String, SourceError> {
+        let tx: Transaction = consensus::deserialize(raw_tx).map_err(|e| SourceError::Decode(e.to_string()))?;
+        let txid = tx.compute_txid().to_string();
+        self.transactions.insert(txid.clone(), raw_tx.to_vec());
+        Ok(txid)
     }
 
     fn note_output(&mut self, script_pubkey: &[u8], output: OutputRef) {
@@ -198,5 +217,11 @@ impl ChainSource for MemorySource {
 
     fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError> {
         Ok(self.scripts.get(script_pubkey).cloned().unwrap_or_default())
+    }
+}
+
+impl TransactionSource for MemorySource {
+    fn transaction(&self, txid: &str) -> Result<Vec<u8>, SourceError> {
+        self.transactions.get(txid).cloned().ok_or_else(|| SourceError::Backend(format!("no transaction {txid}")))
     }
 }

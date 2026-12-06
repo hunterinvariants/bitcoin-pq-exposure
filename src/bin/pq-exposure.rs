@@ -1,17 +1,21 @@
-//! Scan Bitcoin addresses, scripts or whole wallets and print an exposure report.
+//! Scan Bitcoin addresses, scripts or whole wallets and print an exposure
+//! report. With --to, also write the plan's transactions as unsigned PSBTs.
 
 #![forbid(unsafe_code)]
 
 use clap::{Parser, Subcommand, ValueEnum};
+use pq_exposure::build::{self, Batch, BuildRequest, Destination};
 use pq_exposure::esplora::{EsploraSource, UreqClient};
 use pq_exposure::input::{parse_declaration, parse_item, parse_lines, Declared, Item};
 use pq_exposure::plan::{Feerate, Planning, Registry};
 use pq_exposure::render;
 use pq_exposure::source::{CachedSource, ChainSource};
+use pq_exposure::taxonomy::Reason;
 use pq_exposure::wallet::{AccountSpec, WalletError, DEFAULT_GAP_LIMIT};
-use pq_exposure::{scan, Account, Declaration, Report, ScanRequest, Target};
+use pq_exposure::{scan_with_data, Account, Declaration, Report, ScanRequest, Target};
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Duration;
 
@@ -63,6 +67,23 @@ struct ScanArgs {
     /// Also write the report as Markdown to this file, from the same scan.
     #[arg(long, value_name = "FILE")]
     markdown: Option<String>,
+    /// Write the plan's sweeps as unsigned transactions (PSBTs) paying to
+    /// this watch-only descriptor: wpkh(KEY/0/*) for single-key groups,
+    /// wsh(...) with ranged keys for any group. At most one of each. Needs
+    /// --feerate, --max-fee and --psbt-dir. Nothing is signed.
+    #[arg(long, value_name = "DESCRIPTOR")]
+    to: Vec<String>,
+    /// The first index tried in each --to descriptor.
+    #[arg(long = "to-start", value_name = "INDEX", default_value_t = 0)]
+    to_start: u32,
+    /// The most one transaction may pay in fees, in sat. A group whose
+    /// transactions would pay more is not built.
+    #[arg(long = "max-fee", value_name = "SAT")]
+    max_fee: Option<u64>,
+    /// An empty or new directory for batch.json and one .psbt file per
+    /// transaction.
+    #[arg(long = "psbt-dir", value_name = "DIR")]
+    psbt_dir: Option<String>,
     /// File with one item per line, and declare lines for the item above
     /// them. Use - for standard input.
     #[arg(long)]
@@ -80,6 +101,13 @@ enum Format {
 enum Fail {
     Usage(String),
     Run(String),
+}
+
+/// What --to and the options with it ask for.
+struct Building {
+    destinations: Vec<Destination>,
+    max_fee_sat: u64,
+    dir: PathBuf,
 }
 
 /// An item, where it was given, and what was declared for it.
@@ -114,21 +142,94 @@ fn run() -> Result<(), Fail> {
 
     // Everything given is read before the first request.
     let planning = read_planning(&args)?;
+    let building = read_building(&args)?;
     let everything = read_declarations(&args)?;
     let given = parse_accounts(read_items(&args)?)?;
+    if let Some(building) = &building {
+        check_not_shared(building, &given, &everything)?;
+    }
 
     let esplora = connect(&args)?;
     // Finding a wallet's scripts and scanning them read the same scripts.
     let source = CachedSource::new(&esplora);
-    let mut request = ScanRequest { plan: planning, ..Default::default() };
+    let mut request = ScanRequest { plan: planning.clone(), ..Default::default() };
     add_items(&mut request, given, &source, args.gap)?;
     for d in everything {
         request.declarations.push(Declaration { code: d.code, target: Target::ScanSet, note: d.note });
     }
 
-    let report = scan(&request, &source).map_err(run_err)?;
+    let (report, data) = scan_with_data(&request, &source).map_err(run_err)?;
+    let batch = match (building, planning) {
+        (Some(building), Some(planning)) => {
+            let request = BuildRequest {
+                planning,
+                destinations: building.destinations,
+                first_index: args.to_start,
+                max_fee_sat: building.max_fee_sat,
+            };
+            let sweeps = build::sweeps(&report, &data);
+            Some((build::build(&sweeps, &data, &request, &source, &esplora).map_err(run_err)?, building.dir))
+        }
+        _ => None,
+    };
     check_as_of(&esplora)?;
-    write_report(&args, &report)
+    write_report(&args, &report)?;
+    match batch {
+        Some((batch, dir)) => write_batch(&batch, &dir),
+        None => Ok(()),
+    }
+}
+
+/// `--to` and the options that go with it.
+fn read_building(args: &ScanArgs) -> Result<Option<Building>, Fail> {
+    if args.to.is_empty() {
+        let stray = [
+            (args.max_fee.is_some(), "--max-fee"),
+            (args.psbt_dir.is_some(), "--psbt-dir"),
+            (args.to_start != 0, "--to-start"),
+        ];
+        return match stray.iter().find(|(given, _)| *given) {
+            Some((_, flag)) => Err(Fail::Usage(format!("{flag} needs --to"))),
+            None => Ok(None),
+        };
+    }
+    if args.feerate.is_none() {
+        return Err(Fail::Usage("--to needs --feerate: the fees are part of the transactions".into()));
+    }
+    let max_fee_sat = match args.max_fee {
+        None => return Err(Fail::Usage("--to needs --max-fee, the most one transaction may pay in fees".into())),
+        Some(0) => return Err(Fail::Usage("--max-fee: a cap of 0 sat builds nothing".into())),
+        Some(sat) => sat,
+    };
+    let dir = PathBuf::from(args.psbt_dir.as_deref().ok_or_else(|| Fail::Usage("--to needs --psbt-dir".into()))?);
+    if dir.exists() {
+        let mut entries = std::fs::read_dir(&dir).map_err(|e| Fail::Usage(format!("--psbt-dir: {e}")))?;
+        if entries.next().is_some() {
+            return Err(Fail::Usage(format!("--psbt-dir: {} is not empty", dir.display())));
+        }
+    }
+    let mut destinations = Vec::new();
+    for text in &args.to {
+        destinations.push(Destination::parse(text).map_err(|e| Fail::Usage(format!("--to: {e}")))?);
+    }
+    Ok(Some(Building { destinations, max_fee_sat, dir }))
+}
+
+/// A destination must not derive from an extended key that was declared
+/// shared: every key it derives counts as shown.
+fn check_not_shared(building: &Building, given: &[Given<Parsed>], everything: &[Declared]) -> Result<(), Fail> {
+    let shared_everywhere = everything.iter().any(|d| d.code == Reason::XpubShared);
+    for g in given {
+        let Parsed::Account(spec) = &g.item else { continue };
+        let shared = shared_everywhere || g.declarations.iter().any(|d| d.code == Reason::XpubShared);
+        if shared && building.destinations.iter().any(|d| d.shares_key_with(spec)) {
+            return Err(Fail::Usage(format!(
+                "--to: a destination uses an extended key of {}, which is declared XPUB_SHARED",
+                g.place
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// `--declare`: declarations for everything scanned.
@@ -229,6 +330,33 @@ fn write_report(args: &ScanArgs, report: &Report) -> Result<(), Fail> {
         Format::Markdown => render::markdown(report),
     };
     std::io::stdout().lock().write_all(text.as_bytes()).map_err(|e| Fail::Run(format!("stdout: {e}")))
+}
+
+/// Writes batch.json and one PSBT file per transaction, named by rank, key
+/// group and number, and says on standard error what was built.
+fn write_batch(batch: &Batch, dir: &Path) -> Result<(), Fail> {
+    let fail = |path: &Path, e: std::io::Error| Fail::Run(format!("{}: {e}", path.display()));
+    std::fs::create_dir_all(dir).map_err(|e| fail(dir, e))?;
+    for t in &batch.transactions {
+        let path = dir.join(format!("{:03}-{}-{}.psbt", t.rank, t.key_group, t.number));
+        std::fs::write(&path, &t.psbt).map_err(|e| fail(&path, e))?;
+    }
+    let path = dir.join("batch.json");
+    let text = serde_json::to_string_pretty(batch).map_err(run_err)? + "\n";
+    std::fs::write(&path, text).map_err(|e| fail(&path, e))?;
+
+    let mut groups: Vec<&str> = batch.transactions.iter().map(|t| t.key_group.as_str()).collect();
+    groups.dedup();
+    eprintln!(
+        "batch: {} unsigned transaction(s) for {} key group(s) in {}",
+        batch.transactions.len(),
+        groups.len(),
+        dir.display()
+    );
+    for n in &batch.not_built {
+        eprintln!("batch: {} (rank {}) not built: {}", n.key_group, n.rank, n.code.as_str());
+    }
+    Ok(())
 }
 
 fn read_planning(args: &ScanArgs) -> Result<Option<Planning>, Fail> {

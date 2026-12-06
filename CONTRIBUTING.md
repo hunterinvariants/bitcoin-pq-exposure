@@ -14,6 +14,10 @@ do; the parts are private and used through the root.
 - `src/plan.rs`, `src/plan/`: the target registry, the feerate, input
   templates, sweep transactions with their fees, and the planning rules of
   spec section 11.
+- `src/build.rs`, `src/build/`: unsigned transactions (spec section 13).
+  `destination` reads the holder's descriptors and finds fresh indexes,
+  `group` sizes a group's transactions and decides whether it is built,
+  `psbt` writes and re-reads the PSBT, and `batch` holds the batch types.
 - `src/render.rs`, `src/render/`: the Markdown report, one module per section.
 - `src/esplora.rs`, `src/esplora/`: the Esplora backend: the HTTP client, the
   JSON it reads, and the history of one script.
@@ -46,5 +50,6 @@ report format also passes:
 ```bash
 python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
 python3 tools/check_plan.py
-python3 tools/check_reports.py samples/*.json
+python3 tools/check_batch.py
+python3 tools/check_reports.py samples/*.json spec/test-vectors/batch-v0.3.json
 ```

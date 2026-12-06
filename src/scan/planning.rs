@@ -1,5 +1,6 @@
-//! From the scan to the planner (sections 10 and 11): what spending each
-//! unspent output takes, and the plan written back into the key groups.
+//! From the scan to the planner and to a build (sections 10, 11 and 13):
+//! what spending each unspent output takes, and the plan written back into
+//! the key groups.
 
 use super::entry::Entry;
 use super::report::KeyGroup;
@@ -7,16 +8,65 @@ use super::sightings::KeyLengths;
 use crate::plan::{self, InputKind, PlanGroup, PlanUtxo, Planning, COMPRESSED_KEY_BYTES};
 use crate::script::{parse_script, ParsedScript};
 use crate::taxonomy::Flag;
+use std::collections::{BTreeMap, BTreeSet};
 
-/// The key group as the planner sees it.
-pub(super) fn plan_group(group: &KeyGroup, members: &[&Entry], key_bytes: &KeyLengths) -> PlanGroup {
-    let mut utxos = Vec::new();
+/// One unspent output of a key group, with what spending it takes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Coin {
+    pub txid: String,
+    pub vout: u32,
+    pub value_sat: u64,
+    pub script_pubkey: Vec<u8>,
+    /// `None` where the scan does not know what spending it takes.
+    pub kind: Option<InputKind>,
+    /// The redeem script of a P2SH output, where the scan knows it.
+    pub redeem_script: Option<Vec<u8>>,
+}
+
+/// What the scan knows beyond its report. A build of unsigned transactions
+/// (section 13) starts from this and the report.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ScanData {
+    /// The unspent outputs of each key group, by key group id, in outpoint
+    /// order.
+    pub coins: BTreeMap<String, Vec<Coin>>,
+    /// The scan set.
+    pub scripts: BTreeSet<Vec<u8>>,
+    /// Every key the scan saw, compressed: in the inputs that spent a script
+    /// of the scan set, in the clear in a script, or behind the script of an
+    /// account.
+    pub keys: BTreeSet<[u8; 33]>,
+}
+
+/// The unspent outputs of a key group, in outpoint order. `key_bytes` maps a
+/// key hash to the length of the key behind it, for every key the scan has
+/// seen.
+pub(super) fn coins(members: &[&Entry], key_bytes: &KeyLengths) -> Vec<Coin> {
+    let mut coins = Vec::new();
     for entry in members {
         let kind = input_kind(entry, key_bytes);
+        let redeem_script = matches!(entry.parsed, ParsedScript::P2sh { .. }).then(|| entry.redeem_script.clone());
         for u in &entry.history.utxos {
-            utxos.push(PlanUtxo { txid: u.txid.clone(), vout: u.vout, value_sat: u.value_sat, kind: kind.clone() });
+            coins.push(Coin {
+                txid: u.txid.clone(),
+                vout: u.vout,
+                value_sat: u.value_sat,
+                script_pubkey: entry.spk.clone(),
+                kind: kind.clone(),
+                redeem_script: redeem_script.clone().flatten(),
+            });
         }
     }
+    coins.sort_by(|a, b| (&a.txid, a.vout).cmp(&(&b.txid, b.vout)));
+    coins
+}
+
+/// The key group as the planner sees it.
+pub(super) fn plan_group(group: &KeyGroup, coins: &[Coin]) -> PlanGroup {
+    let utxos = coins
+        .iter()
+        .map(|c| PlanUtxo { txid: c.txid.clone(), vout: c.vout, value_sat: c.value_sat, kind: c.kind.clone() })
+        .collect();
     PlanGroup {
         id: group.id.clone(),
         class: group.exposure.class,
@@ -39,8 +89,7 @@ pub(super) fn apply(key_groups: &mut [KeyGroup], plan_groups: &[PlanGroup], plan
 }
 
 /// What spending an output of this script takes, as far as the scan knows
-/// (section 10). `key_bytes` maps a key hash to the length of the key behind
-/// it, for every key the scan has seen.
+/// (section 10).
 fn input_kind(entry: &Entry, key_bytes: &KeyLengths) -> Option<InputKind> {
     let key_or_compressed = |h: &[u8; 20]| key_bytes.get(h).copied().unwrap_or(COMPRESSED_KEY_BYTES);
     let kind = match &entry.parsed {

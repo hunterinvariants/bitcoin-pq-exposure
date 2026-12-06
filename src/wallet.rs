@@ -27,6 +27,7 @@ use bitcoin::secp256k1::{Secp256k1, VerifyOnly};
 use bitcoin::NetworkKind;
 use miniscript::descriptor::{DescriptorPublicKey, ShInner, Wildcard, XKeyNetwork};
 use miniscript::{Descriptor, ForEachKey};
+use std::collections::BTreeSet;
 use std::fmt;
 use std::str::FromStr;
 
@@ -126,6 +127,29 @@ impl AccountSpec {
     /// The number of derivation paths the account is searched along.
     pub fn chains(&self) -> usize {
         self.chains.len()
+    }
+
+    /// The extended public keys the descriptor derives from, written as
+    /// `xpub`, whatever form they were given in.
+    pub fn extended_keys(&self) -> BTreeSet<String> {
+        let mut keys = BTreeSet::new();
+        for chain in &self.chains {
+            chain.for_each_key(|key| {
+                match key {
+                    DescriptorPublicKey::XPub(x) => keys.insert(x.xkey.to_string()),
+                    DescriptorPublicKey::MultiXPub(x) => keys.insert(x.xkey.to_string()),
+                    DescriptorPublicKey::Single(_) => false,
+                };
+                true
+            });
+        }
+        keys
+    }
+
+    /// The descriptor, if it has one derivation path.
+    pub(crate) fn into_single(self) -> Option<Descriptor<DescriptorPublicKey>> {
+        let mut chains = self.chains;
+        (chains.len() == 1).then(|| chains.remove(0))
     }
 
     /// The scriptPubKey at `index` of one derivation path. A path without a

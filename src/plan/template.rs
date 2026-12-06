@@ -1,6 +1,7 @@
 //! What one input puts on chain (section 10, table of inputs), and its size.
 
 use crate::script::{parse_script, ParsedScript};
+use serde::{Deserialize, Serialize};
 
 /// An ECDSA signature with its sighash byte, at the largest size a standard
 /// signature can have: DER with a 33-byte r and a low 32-byte s, plus one.
@@ -98,8 +99,11 @@ pub fn compact_size(n: usize) -> usize {
     }
 }
 
-/// What an input spends, with what its size depends on.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// What an input spends, with what its size depends on. In JSON it is
+/// written as in the plan vectors: `{"kind": "p2wpkh", "key_bytes": 33}`,
+/// with scripts in hex.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum InputKind {
     P2pk,
     P2pkh {
@@ -113,12 +117,15 @@ pub enum InputKind {
     },
     /// Legacy P2SH with this redeem script.
     P2sh {
+        #[serde(with = "hex_bytes")]
         redeem_script: Vec<u8>,
     },
     P2shP2wsh {
+        #[serde(with = "hex_bytes")]
         witness_script: Vec<u8>,
     },
     P2wsh {
+        #[serde(with = "hex_bytes")]
         witness_script: Vec<u8>,
     },
     /// P2TR spent by its key path.
@@ -165,6 +172,19 @@ impl InputKind {
     }
 }
 
+/// Bytes as a hex string.
+mod hex_bytes {
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub fn serialize<S: Serializer>(bytes: &[u8], s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&hex::encode(bytes))
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<u8>, D::Error> {
+        hex::decode(String::deserialize(d)?).map_err(serde::de::Error::custom)
+    }
+}
+
 /// The items that satisfy a redeem or witness script, before the script.
 fn satisfaction(script: &[u8]) -> Option<Vec<Item>> {
     match parse_script(script) {
@@ -187,6 +207,21 @@ mod tests {
     fn pushes_and_counts_grow_at_their_limits() {
         assert_eq!([0, 1, 75, 76, 255, 256, 520].map(push_bytes), [1, 2, 76, 78, 257, 259, 523]);
         assert_eq!([0, 252, 253, 65_535, 65_536].map(compact_size), [1, 1, 3, 3, 5]);
+    }
+
+    #[test]
+    fn input_kinds_are_written_as_in_the_plan_vectors() {
+        let kinds = [
+            (InputKind::P2pk, r#"{"kind":"p2pk"}"#),
+            (InputKind::P2shP2wpkh { key_bytes: 33 }, r#"{"kind":"p2sh_p2wpkh","key_bytes":33}"#),
+            (InputKind::P2wsh { witness_script: vec![0x51] }, r#"{"kind":"p2wsh","witness_script":"51"}"#),
+            (InputKind::P2trKeyPath, r#"{"kind":"p2tr_key_path"}"#),
+            (InputKind::BareMultisig { required: 1 }, r#"{"kind":"bare_multisig","required":1}"#),
+        ];
+        for (kind, json) in kinds {
+            assert_eq!(serde_json::to_string(&kind).unwrap(), json);
+            assert_eq!(serde_json::from_str::<InputKind>(json).unwrap(), kind);
+        }
     }
 
     #[test]

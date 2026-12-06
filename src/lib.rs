@@ -9,7 +9,9 @@
 //! module, compiled with the `descriptors` feature. It derives scripts
 //! locally; a chain source never sees a descriptor or a key. [`plan`] adds
 //! migration options, their cost and the ranked plan to a scan that is given
-//! a feerate. [`render`] writes a report as Markdown.
+//! a feerate. The `build` module, also compiled with `descriptors`, turns
+//! the plan into unsigned transactions (PSBTs) to the holder's own
+//! descriptors. [`render`] writes a report as Markdown.
 //!
 //! ```
 //! use pq_exposure::source::{AsOf, MemorySource};
@@ -28,6 +30,8 @@
 
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "descriptors")]
+pub mod build;
 #[cfg(feature = "esplora")]
 pub mod esplora;
 pub mod input;
@@ -43,7 +47,7 @@ pub mod wallet;
 mod scan;
 
 pub use scan::{
-    account_id, scan, Account, AccountEcho, AccountScript, ActionTotals, Attributes, Backend, ClassTotals, Declaration,
-    DeclarationEcho, Evidence, EvidenceKind, Exposure, KeyGroup, OutputEntry, Parameters, Report, ScanError,
-    ScanRequest, Summary, Target, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
+    account_id, scan, scan_with_data, Account, AccountEcho, AccountScript, ActionTotals, Attributes, Backend,
+    ClassTotals, Coin, Declaration, DeclarationEcho, Evidence, EvidenceKind, Exposure, KeyGroup, OutputEntry,
+    Parameters, Report, ScanData, ScanError, ScanRequest, Summary, Target, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
 };

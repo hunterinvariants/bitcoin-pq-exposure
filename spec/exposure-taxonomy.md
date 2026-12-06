@@ -2,21 +2,24 @@
 
 | | |
 |---|---|
-| Spec version | 0.2.0 (draft) |
+| Spec version | 0.3.0 (draft) |
 | Scenario set | 2026-12 |
 | Registry | [`registry/2026-12.json`](registry/2026-12.json) |
 | Report schema | [`report.schema.json`](report.schema.json) |
+| Batch schema | [`batch.schema.json`](batch.schema.json) |
 | Exposure vectors | [`test-vectors/v0.1.json`](test-vectors/v0.1.json), checked by [`tools/check_vectors.py`](../tools/check_vectors.py) |
 | Plan vectors | [`test-vectors/plan-v0.2.json`](test-vectors/plan-v0.2.json), checked by [`tools/check_plan.py`](../tools/check_plan.py) |
+| Batch vectors | [`test-vectors/batch-v0.3.json`](test-vectors/batch-v0.3.json), checked by [`tools/check_batch.py`](../tools/check_batch.py) |
 
 This document defines how a scanner classifies Bitcoin outputs by how far their
 public keys are exposed to an attacker with a quantum computer, which codes it
-uses to explain each classification, what moving a key group costs, and how a
-migration plan is ordered. The classification can be reviewed and tested on
-its own, without a scanner. The Rust crate in this repository implements
-detection level 1 of sections 3 to 8 and the registry, cost model and plan of
-sections 9 to 11. It does not show the saving of batching groups, which rule
-P5 allows.
+uses to explain each classification, what moving a key group costs, how a
+migration plan is ordered, and how the plan becomes unsigned transactions.
+The classification can be reviewed and tested on its own, without a scanner.
+The Rust crate in this repository implements detection level 1 of sections 3
+to 8, the registry, cost model and plan of sections 9 to 11, and the unsigned
+transactions of section 13. It does not show the saving of batching groups,
+which rule P5 allows.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -24,12 +27,13 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 In scope: exposure classes, reason codes, flags, scenario outcomes, the
 migration-target registry, the cost of moving funds, planning rules, the
-report fields that carry them, and test vectors.
+report fields that carry them, unsigned transactions for the plan, and test
+vectors.
 
-Out of scope: key generation, signing, transaction construction, and any
-estimate of when a cryptographically relevant quantum computer (CRQC) will
-exist. The spec says what an attacker with a stated capability could do. It
-does not say how likely that attacker is.
+Out of scope: key generation, signing, broadcasting, and any estimate of
+when a cryptographically relevant quantum computer (CRQC) will exist. The
+spec says what an attacker with a stated capability could do. It does not
+say how likely that attacker is.
 
 **Exposed does not mean at risk today.** Every class and scenario below
 describes a precondition for an attack, not an attack that is known to be
@@ -503,7 +507,7 @@ Exposure lives on the key group. Outputs point to their group.
 
 ```json
 {
-  "spec_version": "0.2.0",
+  "spec_version": "0.3.0",
   "scenario_set": "2026-12",
   "registry_version": "2026-12",
   "as_of": {"height": 978700, "block_hash": "0000…a369"},
@@ -596,7 +600,138 @@ schema checks names, types and codes. The rules that tie fields to each
 other, such as a class to its reasons or a fee to its size, are checked by
 the test vectors.
 
-## 13. Test vectors
+## 13. Unsigned transactions
+
+A planner MAY turn the plan into unsigned transactions in the PSBT format
+(BIP-174). It sees no private key and signs nothing. The holder checks each
+transaction on the signer that holds the keys, signs it there and broadcasts
+it.
+
+**Destinations.** The holder names where the coins go, as watch-only output
+descriptors: `wpkh()` for target `p2wpkh_fresh` and `wsh()` for
+`p2wsh_fresh`, at most one of each. Each key in it is an extended public key
+whose last step is the wildcard `*`, with no hardened step after the key,
+and the descriptor has one derivation path. A destination is the
+scriptPubKey of the descriptor at one index. A planner MUST NOT take a
+destination from anywhere else, such as an address typed in on its own: a
+descriptor ties every destination to keys the holder's signer can
+recognize. With a key origin (`[fingerprint/path]`) in front of each key, a
+signer can also show that the destination is its own.
+
+- **T1. Own transactions.** The transactions of a `sweep` group are its
+  batches (section 10), in that order. Each spends all of its inputs to one
+  output. No transaction spends outputs of two key groups (rule P5). A group
+  is built whole or not at all: if one of its transactions cannot be
+  written, none is. Groups with any other action get no transaction.
+- **T2. Target.** A group goes to its default target if the holder gave a
+  descriptor for it. Otherwise it goes to the first other `standard` target,
+  in registry order, that takes the group and has a descriptor; its size and
+  fee are then those of that target. Without either it is not built
+  (`NO_DESTINATION`). A sweep whose size the cost model cannot give is not
+  built (`NO_SIZE`).
+- **T3. Fresh destinations.** Every transaction pays to a destination of its
+  own. Destinations are taken in index order, starting at the index the
+  holder names (default 0), for the groups in rank order and their
+  transactions in batch order. An index is skipped when its scriptPubKey, or
+  any single-key script of one of its keys (rule G3), has appeared on chain
+  at or before the as-of block or is in the scan set, or when the scan saw
+  one of its keys. Like the scan, this sees only what detection level 1
+  sees: a key of a multisig destination that was shown in a multisig
+  outside the scan set is not found. A destination MUST NOT derive from an
+  extended key that the holder declared shared (`XPUB_SHARED`): every key
+  it derives counts as shown.
+- **T4. Transaction.** Version 2. The inputs in batch order, each with
+  sequence `0xfffffffd`, so that the holder can replace the transaction with
+  one that pays a higher fee. Lock time is the as-of height, as Bitcoin Core
+  sets it against fee sniping. One output: the destination, with the value
+  of the inputs minus the fee. The fee is ceil(size × feerate), with the
+  size of section 10 for this transaction and its destination. The size is
+  an upper bound, so the signed transaction pays at least the feerate.
+- **T5. Fee cap.** The holder sets a cap in sat for each transaction. A
+  group with a transaction whose fee would be above the cap is not built
+  (`ABOVE_FEE_CAP`). Nor is a group with a transaction whose output would be
+  worth less than the dust threshold of its destination (`BELOW_DUST`). This
+  can happen although the plan sweeps the group: rule P4 looks at the whole
+  group and its default target. Once a transaction is written, its fee is
+  computed again from the PSBT alone: the values of the outputs it spends,
+  read from the previous transactions it carries, minus the value of its
+  output. If that is not the fee it was built with, or is above the cap,
+  the build stops and writes nothing.
+- **T6. PSBT fields.** A version 0 PSBT. Every input carries the whole
+  previous transaction (`non_witness_utxo`). Hardware signers ask for it
+  also for segwit inputs, because it proves the value being spent. A segwit
+  input also carries the output it spends (`witness_utxo`), a P2SH input its
+  redeem script, and a P2WSH or P2SH-P2WSH input its witness script. The
+  output carries the witness script of a `wsh()` destination and the key
+  origins (BIP-32 derivation) that the descriptor gives. No sighash type is
+  set, so signers use `SIGHASH_ALL`. The inputs carry no key origins: the
+  wallet that signs, or the coordinator in front of a hardware signer, adds
+  them from its own descriptors (open question 9). Before writing a PSBT, a
+  planner MUST check that every previous transaction hashes to the txid of
+  the outpoint and that the output it spends has the scriptPubKey and value
+  the scan reported.
+
+A sweep group that is not built gets the first of these codes that applies:
+
+| Build code | Meaning |
+|---|---|
+| `NO_SIZE` | The cost model cannot size the sweep, so its fee cannot be set. |
+| `NO_DESTINATION` | No destination was given for a target that takes the group. |
+| `ABOVE_FEE_CAP` | A transaction of the group would pay more than the cap. |
+| `BELOW_DUST` | A transaction of the group would leave less than the dust threshold. |
+
+**The batch.** The transactions and what they were built from form one JSON
+document. It is kept apart from the report: the report is made to be passed
+on, and the batch names the holder's new addresses.
+
+```json
+{
+  "spec_version": "0.3.0",
+  "registry_version": "2026-12",
+  "as_of": {"height": 978799, "block_hash": "00000000000000000001ed66...0f8e51"},
+  "parameters": {"feerate_sat_vb": 6, "max_fee_sat": 10000},
+  "destinations": [
+    {"account": "acct_f1797e1c3250131a", "target": "p2wpkh_fresh", "first_index": 1, "used": [1], "skipped": []}
+  ],
+  "transactions": [
+    {
+      "key_group": "kg_b",
+      "rank": 1,
+      "number": 1,
+      "of": 1,
+      "target": "p2wpkh_fresh",
+      "inputs": [
+        {"outpoint": "fb9a77f7...8b1b7d5a:0", "value_sat": 990000000, "input": {"kind": "p2wpkh", "key_bytes": 33}}
+      ],
+      "destination": {
+        "account": "acct_f1797e1c3250131a",
+        "index": 1,
+        "script_pubkey": "00149c90f934ea51fa0f6504177043e0908da6929983"
+      },
+      "est_vbytes": 110,
+      "fee_sat": 660,
+      "value_sat": 989999340,
+      "unsigned_txid": "5764d859...98207102",
+      "psbt": "cHNidP8BAFIC..."
+    }
+  ],
+  "not_built": [{"key_group": "kg_a", "rank": 2, "code": "NO_DESTINATION"}]
+}
+```
+
+This is case `bt03` of the batch vectors (section 14), with hashes and the
+PSBT shortened: a 2-of-3 group cannot go to the only destination given.
+
+`destinations` lists one entry per descriptor, in the order given, with the
+indexes the batch uses and those it skipped. An `input` is written as in the
+plan vectors (section 14). `unsigned_txid` is the id of the transaction as
+built; it stays the same after signing only when every input is a segwit
+input. `psbt` is the PSBT in Base64. Transactions are listed in rank order,
+then by number. A batch MUST NOT contain a descriptor or an extended key; the
+account id stands for them. Its schema is
+[`batch.schema.json`](batch.schema.json).
+
+## 14. Test vectors
 
 `test-vectors/v0.1.json` holds 19 vectors. Each is one scriptPubKey scanned on
 its own, without descriptors, at as-of block 978700. A vector carries the
@@ -694,7 +829,51 @@ opens the script it spends, and that the table gives its weight. With
 `--esplora` it also fetches the transactions the inputs spend and compares
 their scripts. The plan vectors it recomputes from the rules.
 
-## 14. Open questions
+### Batch vectors
+
+`test-vectors/batch-v0.3.json` holds 10 cases of section 13. They spend the
+outputs that the 10 inputs of the plan vectors spent, read at an as-of
+block before each was spent: block 169 for the P2PK output, 165083 for the
+bare multisig and 978799 for the rest. The transactions that created those
+outputs are in `fixtures/`.
+
+- `coins` are the outputs, with their script, value and what spending them
+  takes. A case groups them into key groups with a class, as the plan
+  vectors do.
+- `seen` is the rest of the chain the cases read: a script and the input
+  that spent from it. A case sees it if its block is at or before the
+  case's as-of block. Nothing else has appeared on that chain, so a
+  destination that has been used on mainnet but is not listed is fresh to
+  the builder.
+- `scan_set` and `keys_seen` add scripts of the scan set and keys the scan
+  saw. A coin whose `input` is null is one the scan cannot size.
+- The destinations are the BIP-84 test account and the master keys of
+  BIP-32 test vectors 1 and 2. Their private keys are public: never send
+  coins to them.
+- `expected` is the batch, with every PSBT in full.
+
+| Case | Shows |
+|---|---|
+| `bt01` | One P2WPKH output to the first index tried. |
+| `bt02` | Indexes skipped because a script was spent from, is in the scan set, or has a key the scan saw. |
+| `bt03` | A 2-of-3 group without a `wsh()` destination (`NO_DESTINATION`) next to one that is built. |
+| `bt04` | A single-key group sent to `p2wsh_fresh`, the only destination given. |
+| `bt05` | A cap of 1000 sat that stops one group (`ABOVE_FEE_CAP`). |
+| `bt06` | 48000 sat at 450 sat/vB: worth a sweep to P2WPKH, not to P2WSH (`BELOW_DUST`). |
+| `bt07` | Eight kinds of input, each its own group, to both destinations in rank order. |
+| `bt08` | The P2PK output of block 9, with lock time 169. |
+| `bt09` | A bare 1-of-2 multisig. |
+| `bt10` | A P2SH output whose redeem script is not known (`NO_SIZE`). |
+
+`tools/check_batch.py` checks them with the standard library only. It
+checks every coin and every seen script against its transaction, derives
+the destinations with its own BIP-32 and secp256k1 code, applies rules T1
+to T5 with the planner of `tools/check_plan.py`, and reads every PSBT byte
+by byte against rules T4 to T6. Splitting a group over two transactions
+needs more inputs than mainnet gives here; the reference implementation
+tests it in `tests/build.rs`.
+
+## 15. Open questions
 
 1. **Hash strength.** P2PKH, P2WPKH and P2SH commit with 160 bits, P2WSH with
    256. This version does not model the difference.
@@ -718,8 +897,18 @@ their scripts. The plan vectors it recomputes from the rules.
 8. **Dust inside a group.** Rule P1 puts every output of a group into the
    sweep, also outputs worth less than the fee for their own input. Whether a
    plan should leave those behind, exposed, is open.
+9. **Key origins of the inputs.** A PSBT of section 13 carries no BIP-32
+   derivation for its inputs. Where the scan read an account from a
+   descriptor with key origins, a planner could add them, so that a hardware
+   signer can be used without a wallet in front of it.
 
-## 15. Changes
+## 16. Changes
+
+**0.3.0.** Adds unsigned transactions (section 13): destinations from
+watch-only descriptors, rules T1 to T6, the build codes, the batch with its
+schema, and the batch vectors. Sections 3 to 12 did not change, so the
+exposure and plan vectors still apply; reports now carry `spec_version`
+0.3.0.
 
 **0.2.0.** Adds the cost model (section 10); the `keys`, `output_script_bytes`
 and `notes` fields of the registry and its publication as a file; the default

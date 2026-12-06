@@ -16,18 +16,16 @@ struct Batch {
     base_bytes: u64,
     witness_bytes: u64,
     with_witness: usize,
-    value_sat: u64,
 }
 
 impl Batch {
-    fn add(&mut self, input: InputWeight, value_sat: u64) {
+    fn add(&mut self, input: InputWeight) {
         self.inputs += 1;
         self.base_bytes += input.base_bytes;
         if let Some(w) = input.witness_bytes {
             self.witness_bytes += w;
             self.with_witness += 1;
         }
-        self.value_sat += value_sat;
     }
 
     fn weight(&self, output_script_bytes: usize) -> u64 {
@@ -48,7 +46,7 @@ impl Batch {
 pub fn transaction_weight(inputs: &[InputWeight], output_script_bytes: usize) -> u64 {
     let mut batch = Batch::default();
     for &input in inputs {
-        batch.add(input, 0);
+        batch.add(input);
     }
     batch.weight(output_script_bytes)
 }
@@ -74,21 +72,34 @@ pub struct SweepCost {
 }
 
 /// Rule P1: the inputs, in the order given, fill one transaction after the
-/// other up to [`MAX_STANDARD_TX_WEIGHT`]. Each transaction pays its own fee.
-pub fn sweep_cost(inputs: &[(InputWeight, u64)], output_script_bytes: usize, feerate: Feerate) -> SweepCost {
+/// other up to [`MAX_STANDARD_TX_WEIGHT`].
+fn fill(inputs: impl IntoIterator<Item = InputWeight>, output_script_bytes: usize) -> Vec<Batch> {
     let mut batches = vec![Batch::default()];
-    for &(input, value) in inputs {
+    for input in inputs {
         let current = batches.last_mut().expect("there is always one batch");
         let mut next = current.clone();
-        next.add(input, value);
+        next.add(input);
         if current.inputs > 0 && next.weight(output_script_bytes) > MAX_STANDARD_TX_WEIGHT {
             let mut fresh = Batch::default();
-            fresh.add(input, value);
+            fresh.add(input);
             batches.push(fresh);
         } else {
             *current = next;
         }
     }
+    batches
+}
+
+/// How many of the inputs, in the order given, go into each transaction of
+/// a sweep (rule P1). The first transaction takes the first inputs.
+pub fn batch_sizes(inputs: &[InputWeight], output_script_bytes: usize) -> Vec<usize> {
+    fill(inputs.iter().copied(), output_script_bytes).iter().map(|b| b.inputs).collect()
+}
+
+/// What a sweep of these inputs, in the order given, costs. Each transaction
+/// pays its own fee. The values do not change the cost.
+pub fn sweep_cost(inputs: &[(InputWeight, u64)], output_script_bytes: usize, feerate: Feerate) -> SweepCost {
+    let batches = fill(inputs.iter().map(|&(input, _)| input), output_script_bytes);
     let sizes: Vec<u64> = batches.iter().map(|b| vbytes(b.weight(output_script_bytes))).collect();
     SweepCost {
         transactions: batches.len(),
@@ -128,6 +139,8 @@ mod tests {
         let more = vec![(input, 1000); 676];
         let cost = sweep_cost(&more, 22, rate);
         assert_eq!(cost.transactions, 2);
+        let weights: Vec<InputWeight> = more.iter().map(|&(w, _)| w).collect();
+        assert_eq!(batch_sizes(&weights, 22), [675, 1]);
         assert_eq!(cost.vbytes, 99_943 + (10 + 148 + 31));
         assert_eq!(cost.fee_sat, cost.vbytes);
     }

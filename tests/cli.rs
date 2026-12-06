@@ -1,7 +1,11 @@
 //! The command-line tool, run against a small Esplora server on this machine.
 #![cfg(feature = "cli")]
 
-use bitcoin::base58;
+use base64::Engine;
+use bitcoin::absolute::LockTime;
+use bitcoin::hashes::Hash;
+use bitcoin::transaction::Version;
+use bitcoin::{base58, consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
 use pq_exposure::script::sha256;
 use pq_exposure::wallet::AccountSpec;
 use serde_json::{json, Value};
@@ -19,6 +23,31 @@ const XPUB: &str =
 const P2TR: &str = "5120a37c3903c8d0db6512e2b40b0dffa05e5a3ab73603ce8c9c4b7771e5412328f9";
 const TIP: u32 = 900_000;
 
+/// One output of `10_000 + n` sat to `script`, in a transaction of its own.
+fn funding(n: u8, script: &[u8]) -> Transaction {
+    Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::ZERO,
+        input: vec![TxIn {
+            previous_output: OutPoint { txid: Txid::from_byte_array([n + 1; 32]), vout: 0 },
+            script_sig: ScriptBuf::from_bytes(vec![0x51]),
+            sequence: Sequence::MAX,
+            witness: Witness::new(),
+        }],
+        output: vec![TxOut {
+            value: Amount::from_sat(10_000 + u64::from(n)),
+            script_pubkey: ScriptBuf::from_bytes(script.to_vec()),
+        }],
+    }
+}
+
+/// A funded script: the number that sets its value, and the transaction
+/// that pays to it.
+struct Funded {
+    n: u8,
+    tx: Transaction,
+}
+
 /// Answers the requests the tool makes, for a chain on which each funded
 /// script holds one confirmed unspent output and nothing was ever spent.
 /// Every request path is recorded.
@@ -31,8 +60,11 @@ impl Server {
     fn start(funded: &[Vec<u8>]) -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
-        let funded: BTreeMap<String, u8> =
-            funded.iter().enumerate().map(|(n, script)| (hex::encode(sha256(script)), n as u8)).collect();
+        let funded: BTreeMap<String, Funded> = funded
+            .iter()
+            .enumerate()
+            .map(|(n, script)| (hex::encode(sha256(script)), Funded { n: n as u8, tx: funding(n as u8, script) }))
+            .collect();
         let paths = Arc::new(Mutex::new(Vec::new()));
         let log = Arc::clone(&paths);
         std::thread::spawn(move || {
@@ -67,7 +99,7 @@ impl Server {
     }
 }
 
-fn respond(path: &str, funded: &BTreeMap<String, u8>) -> (&'static str, String) {
+fn respond(path: &str, funded: &BTreeMap<String, Funded>) -> (&'static str, String) {
     if path == "/blocks/tip/height" {
         return ("200 OK", TIP.to_string());
     }
@@ -81,15 +113,19 @@ fn respond(path: &str, funded: &BTreeMap<String, u8>) -> (&'static str, String) 
             ("200 OK", format!(r#"{{"chain_stats":{{"funded_txo_count":{count},"spent_txo_count":0}}}}"#))
         }
         ["scripthash", hash, "utxo"] => match funded.get(*hash) {
-            Some(&n) => (
+            Some(f) => (
                 "200 OK",
                 format!(
                     r#"[{{"txid":"{}","vout":0,"value":{},"status":{{"confirmed":true,"block_height":800000}}}}]"#,
-                    hex::encode([n + 1; 32]),
-                    10_000 + u64::from(n)
+                    f.tx.compute_txid(),
+                    10_000 + u64::from(f.n)
                 ),
             ),
             None => ("200 OK", "[]".to_string()),
+        },
+        ["tx", txid, "hex"] => match funded.values().find(|f| f.tx.compute_txid().to_string() == *txid) {
+            Some(f) => ("200 OK", hex::encode(consensus::serialize(&f.tx))),
+            None => ("404 Not Found", "Transaction not found".to_string()),
         },
         _ => ("404 Not Found", "unknown path".to_string()),
     }
@@ -284,4 +320,120 @@ fn bad_input_stops_the_tool_before_any_request() {
         assert!(stderr(&output).starts_with(expected), "{args:?}: {}", stderr(&output));
     }
     assert!(server.paths().is_empty());
+}
+
+fn empty_dir(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("pq-exposure-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    dir
+}
+
+#[test]
+fn the_plan_is_written_as_unsigned_transactions() {
+    let p2tr = hex::decode(P2TR).unwrap();
+    let server = Server::start(&[p2tr]);
+    let dir = empty_dir("batch");
+    let to = format!("wpkh([73c5da0a/84h/0h/0h]{XPUB}/0/*)");
+    let item = format!("script:{P2TR}");
+    let args = [
+        "scan",
+        "--esplora",
+        &server.url,
+        "--delay-ms",
+        "0",
+        "--feerate",
+        "2",
+        "--to",
+        &to,
+        "--to-start",
+        "5",
+        "--max-fee",
+        "1000",
+        "--psbt-dir",
+        dir.to_str().unwrap(),
+        &item,
+    ];
+    let output = run(&args, "");
+    assert!(output.status.success(), "{}", stderr(&output));
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let group = report["key_groups"][0]["id"].as_str().unwrap().to_string();
+    assert!(stderr(&output).contains("batch: 1 unsigned transaction(s) for 1 key group(s)"), "{}", stderr(&output));
+
+    let batch: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("batch.json")).unwrap()).unwrap();
+    let t = &batch["transactions"][0];
+    assert_eq!(batch["as_of"], report["as_of"]);
+    assert_eq!(batch["destinations"][0]["used"], json!([5]));
+    assert_eq!(t["key_group"], group.as_str());
+    assert_eq!(
+        (t["est_vbytes"].as_u64(), t["fee_sat"].as_u64(), t["value_sat"].as_u64()),
+        (Some(99), Some(198), Some(9_802))
+    );
+    let file = std::fs::read(dir.join(format!("001-{group}-1.psbt"))).unwrap();
+    let psbt = base64::engine::general_purpose::STANDARD.decode(t["psbt"].as_str().unwrap()).unwrap();
+    assert_eq!(file, psbt, "the file is the PSBT of batch.json");
+    let text = std::fs::read_to_string(dir.join("batch.json")).unwrap();
+    assert!(!text.contains("xpub") && !text.contains(XPUB), "a batch names the account id, not the key");
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    // the server was asked for scripts and transactions only
+    let tx_requests = server.paths().iter().filter(|p| p.starts_with("/tx/")).count();
+    assert_eq!(tx_requests, 1);
+    for path in server.paths() {
+        assert!(!path.contains("xpub") && !path.contains("wpkh"), "the server was asked {path}");
+    }
+}
+
+#[test]
+fn building_needs_its_options_before_any_request() {
+    let server = Server::start(&[]);
+    let script = format!("script:{P2TR}");
+    let to = format!("wpkh({XPUB}/0/*)");
+    let full = empty_dir("full");
+    std::fs::create_dir_all(&full).unwrap();
+    std::fs::write(full.join("old.psbt"), b"x").unwrap();
+    let full_dir = full.to_str().unwrap().to_string();
+    let fresh = empty_dir("unused");
+    let dir = fresh.to_str().unwrap();
+    let wallet = format!("{ZPUB}\ndeclare XPUB_SHARED\n");
+    let cases: Vec<(Vec<&str>, &str, String)> = vec![
+        (vec!["--max-fee", "1000", &script], "", "--max-fee needs --to".into()),
+        (vec!["--to", &to, "--max-fee", "1000", "--psbt-dir", dir, &script], "", "--to needs --feerate".into()),
+        (vec!["--to", &to, "--feerate", "1", "--psbt-dir", dir, &script], "", "--to needs --max-fee".into()),
+        (vec!["--to", &to, "--feerate", "1", "--max-fee", "1000", &script], "", "--to needs --psbt-dir".into()),
+        (
+            vec!["--to", &to, "--feerate", "1", "--max-fee", "1000", "--psbt-dir", &full_dir, &script],
+            "",
+            format!("--psbt-dir: {full_dir} is not empty"),
+        ),
+        (
+            vec![
+                "--to",
+                "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu",
+                "--feerate",
+                "1",
+                "--max-fee",
+                "1",
+                "--psbt-dir",
+                dir,
+                &script,
+            ],
+            "",
+            "--to: a destination is a descriptor".into(),
+        ),
+        (
+            vec!["--to", &to, "--feerate", "1", "--max-fee", "1000", "--psbt-dir", dir, "--input", "-"],
+            &wallet,
+            "--to: a destination uses an extended key of standard input line 1, which is declared XPUB_SHARED".into(),
+        ),
+    ];
+    for (extra, stdin, expected) in cases {
+        let mut args = vec!["scan", "--esplora", &server.url];
+        args.extend(extra);
+        let output = run(&args, stdin);
+        assert_eq!(output.status.code(), Some(2), "{args:?}: {}", stderr(&output));
+        assert!(stderr(&output).starts_with(&expected), "{args:?}: {}", stderr(&output));
+    }
+    assert!(server.paths().is_empty());
+    assert!(!fresh.exists());
+    std::fs::remove_dir_all(&full).unwrap();
 }

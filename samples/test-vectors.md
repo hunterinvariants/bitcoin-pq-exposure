@@ -1,6 +1,6 @@
 # Exposure report
 
-Chain state at block 978700 (`00000000000000000001d25d48bddbe862d92973336bfcbda402f3cec368a369`), read through the `memory` backend at detection level 1. Specification 0.2.0, scenario set 2026-12.
+Chain state at block 978700 (`00000000000000000001d25d48bddbe862d92973336bfcbda402f3cec368a369`), read through the `memory` backend at detection level 1. Specification 0.3.0, scenario set 2026-12.
 
 ## Summary
 

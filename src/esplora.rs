@@ -14,7 +14,7 @@ mod json;
 
 pub use http::{HttpGet, UreqClient};
 
-use crate::source::{AsOf, ChainSource, ScriptHistory, SourceError};
+use crate::source::{AsOf, ChainSource, ScriptHistory, SourceError, TransactionSource};
 use json::{normalize_hash, parse_height};
 
 const DEFAULT_MAX_PAGES: usize = 40;
@@ -83,5 +83,16 @@ impl<C: HttpGet> ChainSource for EsploraSource<C> {
             }
             other => other,
         })
+    }
+}
+
+impl<C: HttpGet> TransactionSource for EsploraSource<C> {
+    fn transaction(&self, txid: &str) -> Result<Vec<u8>, SourceError> {
+        if txid.len() != 64 || !txid.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(SourceError::Backend(format!("{txid:?} is not a txid")));
+        }
+        let path = format!("/tx/{txid}/hex");
+        let text = self.client.get(&path)?;
+        hex::decode(text.trim()).map_err(|_| SourceError::Backend(format!("{path}: not hex")))
     }
 }
