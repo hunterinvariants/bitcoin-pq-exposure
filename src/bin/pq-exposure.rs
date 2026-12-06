@@ -76,7 +76,7 @@ fn run() -> Result<(), Fail> {
     let report = scan(
         &ScanRequest {
             scripts,
-            declarations: vec![],
+            ..Default::default()
         },
         &source,
     )

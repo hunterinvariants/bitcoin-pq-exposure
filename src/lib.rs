@@ -13,7 +13,7 @@
 //! let source = MemorySource::new(AsOf { height: 978700, block_hash: String::new() });
 //! // a P2TR scriptPubKey: the output key is in the script, so it is exposed at rest
 //! let p2tr = hex::decode("5120a37c3903c8d0db6512e2b40b0dffa05e5a3ab73603ce8c9c4b7771e5412328f9").unwrap();
-//! let report = scan(&ScanRequest { scripts: vec![p2tr], declarations: vec![] }, &source).unwrap();
+//! let report = scan(&ScanRequest { scripts: vec![p2tr], ..Default::default() }, &source).unwrap();
 //! assert_eq!(report.key_groups[0].exposure.class.as_str(), "at_rest_by_type");
 //! ```
 //!
@@ -34,6 +34,7 @@ pub mod taxonomy;
 mod scan;
 
 pub use scan::{
-    scan, Attributes, Backend, ClassTotals, Declaration, DeclarationEcho, Evidence, EvidenceKind, Exposure,
-    KeyGroup, OutputEntry, Report, ScanError, ScanRequest, Summary, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
+    account_id, scan, Account, AccountEcho, AccountScript, Attributes, Backend, ClassTotals, Declaration,
+    DeclarationEcho, Evidence, EvidenceKind, Exposure, KeyGroup, OutputEntry, Report, ScanError, ScanRequest,
+    Summary, Target, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
 };

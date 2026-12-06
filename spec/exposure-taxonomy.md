@@ -97,6 +97,20 @@ that account is already exposed at rest. The fact that one recovered child
 private key then yields all the others lowers the attacker's cost. It does not
 change the class.
 
+The account id is `acct_` followed by the first 16 hex characters of the
+SHA-256 of the account's scriptPubKeys at index 0, one for each derivation
+path: distinct, sorted lexicographically, and each serialized as in a
+transaction output (CompactSize length, then the script). The id does not
+contain the xpub and does not depend on how the descriptor is written. Two
+accounts with different derivation paths get different ids.
+
+A descriptor tells the scanner what is behind a script: the public key, the
+redeem script, the witness script. The scanner uses this in two ways. The keys
+are learned keys for rule G3, and a P2SH or P2WSH script that a descriptor
+names is not `SCRIPT_UNKNOWN` (section 6). A key that is known only from the
+user's own descriptor has not been revealed. It is never a reason from section
+5.2.
+
 ## 4. Exposure classes
 
 | Class | Meaning | Seen by |
@@ -227,7 +241,8 @@ conforming.
 2. read the spend history of every script in the scan set up to the as-of
    block;
 3. read the spend history of the sibling scripts of every key hash in the scan
-   set (rule G2), whether or not those siblings are in the scan set;
+   set (rule G2), whether or not those siblings are in the scan set. This
+   includes the key hash of a P2SH-P2WPKH script that a descriptor names;
 4. apply rule G3 to every key it learns.
 
 **Level 2** (optional). Level 1 plus a chain-wide index of revealed public
@@ -405,6 +420,22 @@ whether it holds keys.
 
 A report that covers exposure only omits `registry_version`, `parameters`,
 `options` and `plan`.
+
+When scripts come from descriptors, the report lists the accounts, each key
+group names the accounts its scripts were derived from, and a declaration made
+for an account is echoed with the account id:
+
+```json
+{
+  "accounts": [{"id": "acct_…", "scripts": 6}],
+  "declarations": [{"code": "XPUB_SHARED", "account": "acct_…"}],
+  "key_groups": [{"id": "kg_…", "scripts": ["0014…"], "accounts": ["acct_…"]}]
+}
+```
+
+`scripts` is the number of the account's scripts in the scan set. A report
+MUST NOT contain the xpub or the descriptor: a report is made to be passed on,
+and passing on the xpub is what `XPUB_SHARED` describes.
 
 A formal JSON Schema for the report is not part of this version.
 

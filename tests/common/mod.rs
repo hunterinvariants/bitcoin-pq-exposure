@@ -1,8 +1,11 @@
 //! Loads `spec/test-vectors/v0.1.json` and its fixtures for the integration tests.
 #![allow(dead_code)]
 
+use bitcoin::absolute::LockTime;
+use bitcoin::transaction::Version;
+use bitcoin::{consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Witness};
 use pq_exposure::source::{AsOf, MemorySource, Utxo};
-use pq_exposure::{Declaration, ScanRequest};
+use pq_exposure::{Declaration, ScanRequest, Target};
 use serde_json::Value;
 use std::path::PathBuf;
 
@@ -94,10 +97,27 @@ pub fn declarations(v: &Value) -> Vec<Declaration> {
         .as_array()
         .into_iter()
         .flatten()
-        .map(|d| Declaration { code: d["code"].as_str().unwrap().parse().unwrap(), script: None, note: None })
+        .map(|d| Declaration { code: d["code"].as_str().unwrap().parse().unwrap(), target: Target::ScanSet, note: None })
         .collect()
 }
 
+/// A transaction whose only input carries this witness. The scan reads
+/// reveals from the bytes, so nothing else about it has to be real.
+pub fn spend_with_witness(items: &[Vec<u8>]) -> Vec<u8> {
+    let tx = Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::ZERO,
+        input: vec![TxIn {
+            previous_output: OutPoint::null(),
+            script_sig: ScriptBuf::new(),
+            sequence: Sequence::MAX,
+            witness: Witness::from_slice(items),
+        }],
+        output: vec![TxOut { value: Amount::from_sat(1_000), script_pubkey: ScriptBuf::new() }],
+    };
+    consensus::serialize(&tx)
+}
+
 pub fn request(scripts: &[Vec<u8>]) -> ScanRequest {
-    ScanRequest { scripts: scripts.to_vec(), declarations: vec![] }
+    ScanRequest { scripts: scripts.to_vec(), ..Default::default() }
 }

@@ -213,6 +213,7 @@ fn level_1_vectors_match_through_esplora() {
             &ScanRequest {
                 scripts: vec![spk(v)],
                 declarations: declarations(v),
+                ..Default::default()
             },
             &source,
         )

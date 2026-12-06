@@ -1,7 +1,7 @@
 //! The level 1 scan: scripts in, key groups with exposure out.
 
 use crate::reveal::{keys_shown, opening, Opening};
-use crate::script::{key_scripts, parse_script, sha256, sibling_scripts, ParsedScript};
+use crate::script::{hash160, has_key_form, key_scripts, parse_script, sha256, sibling_scripts, ParsedScript};
 use crate::source::{AsOf, ChainSource, OutputRef, ScriptHistory, SourceError, Spend};
 use crate::taxonomy::{class_of, scenarios, ExposureClass, Flag, Reason, Scenarios};
 use bitcoin::secp256k1::PublicKey;
@@ -14,28 +14,76 @@ pub const SCENARIO_SET: &str = "2026-12";
 /// This crate implements detection level 1 (spec section 7).
 pub const DETECTION_LEVEL: u8 = 1;
 
+/// What a declaration applies to.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Target {
+    /// Every script of the scan set.
+    ScanSet,
+    /// One scriptPubKey of the scan set.
+    Script(Vec<u8>),
+    /// Every script of one account, named by its id.
+    Account(String),
+}
+
 /// A user statement about exposure that cannot be seen on chain (section 5.3).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Declaration {
     /// One of the `at_rest_declared` codes.
     pub code: Reason,
-    /// The scriptPubKey it applies to. `None` applies it to the whole scan
-    /// set, as for an xpub that all scanned scripts derive from.
-    pub script: Option<Vec<u8>>,
+    pub target: Target,
     /// Required for `DECLARED_OTHER`.
     pub note: Option<String>,
+}
+
+/// One script of an account, with what the descriptor says is behind it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountScript {
+    pub script_pubkey: Vec<u8>,
+    /// The data behind the hashes of the script: the public key of a
+    /// single-key script, the redeem script, the witness script. A spend
+    /// would show the same bytes. Here they come from the user, so they join
+    /// scripts into key groups and count as no reveal.
+    pub preimages: Vec<Vec<u8>>,
+}
+
+/// The scripts derived from one descriptor or extended public key
+/// (section 3). They are part of the scan set.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Account {
+    /// See [`account_id`].
+    pub id: String,
+    pub scripts: Vec<AccountScript>,
+    /// The gap limit the scripts were found with, for the report.
+    pub gap_limit: Option<u32>,
+    /// How many derived scripts were looked up, for the report.
+    pub scripts_checked: Option<usize>,
+}
+
+/// The id of an account (spec section 3), from its scripts at index 0, one
+/// per derivation path: `acct_` and the first 16 hex characters of the
+/// SHA-256 of those scripts, distinct and sorted, each serialized as in a
+/// transaction output. The order they are given in does not matter.
+pub fn account_id(index_zero: &[Vec<u8>]) -> String {
+    let scripts: BTreeSet<&Vec<u8>> = index_zero.iter().collect();
+    let mut data = Vec::new();
+    for script in scripts {
+        data.extend(bitcoin::consensus::serialize(&bitcoin::ScriptBuf::from_bytes(script.clone())));
+    }
+    format!("acct_{}", &hex::encode(sha256(&data))[..16])
 }
 
 #[derive(Debug, Clone, Default)]
 pub struct ScanRequest {
     pub scripts: Vec<Vec<u8>>,
     pub declarations: Vec<Declaration>,
+    pub accounts: Vec<Account>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ScanError {
     Source(SourceError),
     Declaration(String),
+    Account(String),
 }
 
 impl fmt::Display for ScanError {
@@ -43,6 +91,7 @@ impl fmt::Display for ScanError {
         match self {
             Self::Source(e) => write!(f, "{e}"),
             Self::Declaration(e) => write!(f, "invalid declaration: {e}"),
+            Self::Account(e) => write!(f, "invalid account: {e}"),
         }
     }
 }
@@ -102,6 +151,9 @@ pub struct Attributes {
 pub struct KeyGroup {
     pub id: String,
     pub scripts: Vec<String>,
+    /// The accounts its scripts were derived from.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub accounts: Vec<String>,
     pub utxos: usize,
     pub value_sat: u64,
     pub exposure: Exposure,
@@ -132,7 +184,20 @@ pub struct DeclarationEcho {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub script: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub account: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AccountEcho {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub gap_limit: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scripts_checked: Option<usize>,
+    /// Scripts of the account that are in the scan set.
+    pub scripts: usize,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -155,6 +220,8 @@ pub struct Report {
     pub scenario_set: &'static str,
     pub as_of: AsOf,
     pub backend: Backend,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub accounts: Vec<AccountEcho>,
     pub declarations: Vec<DeclarationEcho>,
     pub outputs: Vec<OutputEntry>,
     pub key_groups: Vec<KeyGroup>,
@@ -166,12 +233,16 @@ struct Entry {
     spk: Vec<u8>,
     parsed: ParsedScript,
     history: ScriptHistory,
+    accounts: BTreeSet<String>,
     declared: BTreeSet<Reason>,
     /// History reasons, with one piece of evidence each: the earliest found.
     evidence: BTreeMap<Reason, Evidence>,
     /// For P2SH and P2WSH: the contents are known.
     script_known: bool,
     key_counts: Option<(u8, u8)>,
+    /// The key hash of a single-key script: read from P2PKH and P2WPKH, and
+    /// for P2SH-P2WPKH known once a descriptor names the redeem script.
+    key_hash: Option<[u8; 20]>,
 }
 
 impl Entry {
@@ -213,8 +284,9 @@ enum Seen<'a> {
     Input(&'a Spend),
     /// In the clear in an output with scriptPubKey `origin`.
     Output(&'a OutputRef),
-    /// Only in the scan set itself: `origin` has never appeared on chain.
-    /// This links scripts into a group and reveals nothing.
+    /// Only in the scan set itself: `origin` has never appeared on chain, or
+    /// the keys come from the user's descriptor. This links scripts into a
+    /// group and reveals nothing.
     ScanSetOnly,
 }
 
@@ -242,18 +314,91 @@ fn revealed_key_counts(script: &[u8], items: &[Vec<u8>]) -> Option<(u8, u8)> {
     }
 }
 
-fn validate(declarations: &[Declaration], index: &BTreeMap<Vec<u8>, usize>) -> Result<(), ScanError> {
-    for d in declarations {
+fn validate(request: &ScanRequest, index: &BTreeMap<Vec<u8>, usize>) -> Result<(), ScanError> {
+    let mut ids = BTreeSet::new();
+    for account in &request.accounts {
+        if account.id.is_empty() {
+            return Err(ScanError::Account("an account has no id".into()));
+        }
+        if !ids.insert(account.id.as_str()) {
+            return Err(ScanError::Account(format!("{} is given twice", account.id)));
+        }
+    }
+    for d in &request.declarations {
         if d.code.class() != ExposureClass::AtRestDeclared {
             return Err(ScanError::Declaration(format!("{} is not a declared code", d.code)));
         }
         if d.code == Reason::DeclaredOther && d.note.as_deref().is_none_or(|n| n.trim().is_empty()) {
             return Err(ScanError::Declaration("DECLARED_OTHER requires a note".into()));
         }
-        if let Some(script) = &d.script {
-            if !index.contains_key(script) {
-                return Err(ScanError::Declaration(format!("script {} is not in the scan set", hex::encode(script))));
+        match &d.target {
+            Target::ScanSet => {}
+            Target::Script(script) => {
+                if !index.contains_key(script) {
+                    return Err(ScanError::Declaration(format!("script {} is not in the scan set", hex::encode(script))));
+                }
             }
+            Target::Account(id) => {
+                if !ids.contains(id.as_str()) {
+                    return Err(ScanError::Declaration(format!("there is no account {id}")));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Reads the history of one script and cuts it at the as-of block. A source
+/// is never trusted to respect that block.
+pub(crate) fn history_as_of(source: &dyn ChainSource, spk: &[u8]) -> Result<ScriptHistory, SourceError> {
+    let as_of = source.as_of().height;
+    let mut h = source.history(spk)?;
+    h.spends.retain(|s| s.height <= as_of);
+    h.utxos.retain(|u| u.height <= as_of);
+    h.utxos.sort();
+    h.utxos.dedup();
+    if h.first_output.as_ref().is_some_and(|o| o.height > as_of) {
+        h.first_output = None;
+    }
+    if h.first_output.is_none() {
+        // an unspent output is an output, whatever the source left out
+        let earliest = h.utxos.iter().min_by_key(|u| (u.height, &u.txid, u.vout));
+        h.first_output = earliest.map(|u| OutputRef { txid: u.txid.clone(), vout: u.vout, height: u.height });
+    }
+    Ok(h)
+}
+
+/// Has the script appeared in an output at or before the as-of block?
+pub(crate) fn on_chain(history: &ScriptHistory) -> bool {
+    history.first_output.is_some() || !history.spends.is_empty()
+}
+
+/// Checks the preimages a descriptor gives for a script and notes what they
+/// say about its contents.
+fn apply_preimages(entry: &mut Entry, preimages: &[Vec<u8>]) -> Result<(), ScanError> {
+    if preimages.is_empty() || !entry.parsed.is_hashed() {
+        return Ok(());
+    }
+    let mismatch = || ScanError::Account(format!("the preimages given for script {} do not hash to it", hex::encode(&entry.spk)));
+    match opening(&entry.parsed, preimages).ok_or_else(mismatch)? {
+        Opening::Key(_) => {}
+        Opening::Script(script) => {
+            let inner = parse_script(&script);
+            if let ParsedScript::P2wsh { program } = &inner {
+                // P2SH-P2WSH: the witness script has to be given too
+                if !preimages.iter().any(|p| sha256(p) == *program) {
+                    return Err(mismatch());
+                }
+            }
+            if let ParsedScript::P2wpkh { key_hash } = &inner {
+                // P2SH-P2WPKH: the key has to be given too
+                if !preimages.iter().any(|p| has_key_form(p) && hash160(p) == *key_hash) {
+                    return Err(mismatch());
+                }
+                entry.key_hash = Some(*key_hash);
+            }
+            entry.script_known = true;
+            entry.key_counts = revealed_key_counts(&script, preimages);
         }
     }
     Ok(())
@@ -265,44 +410,38 @@ fn validate(declarations: &[Declaration], index: &BTreeMap<Vec<u8>, usize>) -> R
 /// request's scripts or declarations.
 pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, ScanError> {
     let as_of = source.as_of().clone();
-    let scripts: BTreeSet<Vec<u8>> = request.scripts.iter().cloned().collect();
+    let account_scripts = request.accounts.iter().flat_map(|a| a.scripts.iter().map(|s| &s.script_pubkey));
+    let scripts: BTreeSet<Vec<u8>> = request.scripts.iter().chain(account_scripts).cloned().collect();
     let index: BTreeMap<Vec<u8>, usize> = scripts.iter().cloned().enumerate().map(|(i, s)| (s, i)).collect();
-    validate(&request.declarations, &index)?;
+    validate(request, &index)?;
 
-    // Never trust a source to respect the as-of block.
-    let fetch = |spk: &[u8]| -> Result<ScriptHistory, ScanError> {
-        let mut h = source.history(spk)?;
-        h.spends.retain(|s| s.height <= as_of.height);
-        h.utxos.retain(|u| u.height <= as_of.height);
-        h.utxos.sort();
-        h.utxos.dedup();
-        if h.first_output.as_ref().is_some_and(|o| o.height > as_of.height) {
-            h.first_output = None;
-        }
-        if h.first_output.is_none() {
-            // an unspent output is an output, whatever the source left out
-            let earliest = h.utxos.iter().min_by_key(|u| (u.height, &u.txid, u.vout));
-            h.first_output = earliest.map(|u| OutputRef { txid: u.txid.clone(), vout: u.vout, height: u.height });
-        }
-        Ok(h)
-    };
-    // Has the script appeared in an output at or before the as-of block?
-    let on_chain = |h: &ScriptHistory| h.first_output.is_some() || !h.spends.is_empty();
+    let fetch = |spk: &[u8]| -> Result<ScriptHistory, ScanError> { Ok(history_as_of(source, spk)?) };
 
     let mut entries = Vec::with_capacity(scripts.len());
     for spk in &scripts {
         let parsed = parse_script(spk);
         entries.push(Entry {
             history: fetch(spk)?,
+            accounts: BTreeSet::new(),
             declared: BTreeSet::new(),
             evidence: BTreeMap::new(),
             script_known: false,
             key_counts: parsed.key_counts(),
+            key_hash: parsed.key_hash(),
             spk: spk.clone(),
             parsed,
         });
     }
     let mut groups = UnionFind((0..entries.len()).collect());
+
+    // What the user's descriptors say about their scripts.
+    for account in &request.accounts {
+        for script in &account.scripts {
+            let entry = &mut entries[index[&script.script_pubkey]];
+            entry.accounts.insert(account.id.clone());
+            apply_preimages(entry, &script.preimages)?;
+        }
+    }
 
     // Spends of the script itself (SPENT_SAME_SCRIPT).
     for entry in entries.iter_mut() {
@@ -320,7 +459,7 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
     // or not they are in the scan set.
     let mut sibling_histories: BTreeMap<Vec<u8>, ScriptHistory> = BTreeMap::new();
     for i in 0..entries.len() {
-        let Some(key_hash) = entries[i].parsed.key_hash() else { continue };
+        let Some(key_hash) = entries[i].key_hash else { continue };
         for sibling in sibling_scripts(&key_hash) {
             if sibling == entries[i].spk {
                 continue;
@@ -359,6 +498,12 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
         if !own_keys.is_empty() {
             let seen = history.first_output.as_ref().map_or(Seen::ScanSetOnly, Seen::Output);
             sightings.push((origin, seen, own_keys));
+        }
+    }
+    for script in request.accounts.iter().flat_map(|a| &a.scripts) {
+        let keys = keys_shown(&script.preimages);
+        if !keys.is_empty() {
+            sightings.push((&script.script_pubkey, Seen::ScanSetOnly, keys));
         }
     }
 
@@ -405,7 +550,12 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
 
     for d in &request.declarations {
         for entry in entries.iter_mut() {
-            if d.script.as_ref().is_none_or(|s| *s == entry.spk) && entry.takes_declarations() {
+            let targeted = match &d.target {
+                Target::ScanSet => true,
+                Target::Script(script) => *script == entry.spk,
+                Target::Account(id) => entry.accounts.contains(id),
+            };
+            if targeted && entry.takes_declarations() {
                 entry.declared.insert(d.code);
             }
         }
@@ -474,6 +624,7 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
         key_groups.push(KeyGroup {
             id,
             scripts: all.iter().map(|&i| hex::encode(&entries[i].spk)).collect(),
+            accounts: all.iter().flat_map(|&i| &entries[i].accounts).cloned().collect::<BTreeSet<_>>().into_iter().collect(),
             utxos,
             value_sat: all.iter().flat_map(|&i| &entries[i].history.utxos).map(|u| u.value_sat).sum(),
             exposure: Exposure {
@@ -501,16 +652,40 @@ pub fn scan(request: &ScanRequest, source: &dyn ChainSource) -> Result<Report, S
     let mut declarations: Vec<DeclarationEcho> = request
         .declarations
         .iter()
-        .map(|d| DeclarationEcho { code: d.code, script: d.script.as_deref().map(hex::encode), note: d.note.clone() })
+        .map(|d| DeclarationEcho {
+            code: d.code,
+            script: match &d.target {
+                Target::Script(script) => Some(hex::encode(script)),
+                _ => None,
+            },
+            account: match &d.target {
+                Target::Account(id) => Some(id.clone()),
+                _ => None,
+            },
+            note: d.note.clone(),
+        })
         .collect();
-    declarations.sort_by(|a, b| (a.code, &a.script, &a.note).cmp(&(b.code, &b.script, &b.note)));
+    declarations.sort_by(|a, b| (a.code, &a.script, &a.account, &a.note).cmp(&(b.code, &b.script, &b.account, &b.note)));
     declarations.dedup();
+
+    let mut accounts: Vec<AccountEcho> = request
+        .accounts
+        .iter()
+        .map(|a| AccountEcho {
+            id: a.id.clone(),
+            gap_limit: a.gap_limit,
+            scripts_checked: a.scripts_checked,
+            scripts: a.scripts.iter().map(|s| &s.script_pubkey).collect::<BTreeSet<_>>().len(),
+        })
+        .collect();
+    accounts.sort_by(|a, b| a.id.cmp(&b.id));
 
     Ok(Report {
         spec_version: SPEC_VERSION,
         scenario_set: SCENARIO_SET,
         as_of,
         backend: Backend { kind: source.kind(), detection_level: DETECTION_LEVEL },
+        accounts,
         declarations,
         outputs,
         key_groups,

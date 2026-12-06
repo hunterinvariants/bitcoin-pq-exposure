@@ -31,7 +31,7 @@ fn level_1_scan_reproduces_the_vectors() {
     for v in vectors.all() {
         let mut source = vectors.source();
         load_chain(&mut source, v);
-        let request = ScanRequest { scripts: vec![spk(v)], declarations: declarations(v) };
+        let request = ScanRequest { scripts: vec![spk(v)], declarations: declarations(v), ..Default::default() };
         let report = scan(&request, &source).unwrap_or_else(|e| panic!("{}: {e}", id(v)));
         assert_eq!(report.key_groups.len(), 1, "{}", id(v));
         let group = &report.key_groups[0];

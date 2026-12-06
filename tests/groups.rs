@@ -6,7 +6,7 @@ use common::{fixture, load_chain, request, spk, Vectors};
 use pq_exposure::script::{hash160, nested_p2wpkh_script, p2pkh_script, p2wpkh_script, parse_script};
 use pq_exposure::source::{spend_from_tx, AsOf, ChainSource, MemorySource, OutputRef, ScriptHistory, SourceError, Utxo};
 use pq_exposure::taxonomy::{ExposureClass, Flag, Reason};
-use pq_exposure::{scan, Declaration, EvidenceKind, ScanError, ScanRequest};
+use pq_exposure::{scan, Declaration, EvidenceKind, ScanError, ScanRequest, Target};
 use serde_json::to_value;
 
 fn loaded(vectors: &Vectors, ids: &[&str]) -> (MemorySource, Vec<Vec<u8>>) {
@@ -239,7 +239,12 @@ fn declarations_are_validated_and_only_apply_to_keys() {
     let (source, scripts) = loaded(&vectors, &["tv12", "tv16"]);
     let declare = |code, script: Option<Vec<u8>>, note: Option<&str>| ScanRequest {
         scripts: scripts.clone(),
-        declarations: vec![Declaration { code, script, note: note.map(String::from) }],
+        declarations: vec![Declaration {
+            code,
+            target: script.map_or(Target::ScanSet, Target::Script),
+            note: note.map(String::from),
+        }],
+        ..Default::default()
     };
 
     let report = scan(&declare(Reason::XpubShared, None, None), &source).unwrap();

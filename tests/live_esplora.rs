@@ -51,7 +51,7 @@ fn against_the_named_server() {
         let report = match scan(
             &ScanRequest {
                 scripts: vec![spk(v)],
-                declarations: vec![],
+                ..Default::default()
             },
             &source,
         ) {
