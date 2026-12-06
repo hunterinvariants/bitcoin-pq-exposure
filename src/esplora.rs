@@ -107,7 +107,7 @@ impl UreqClient {
                 Err(ureq::Error::Status(code, response)) => {
                     // The body says why, for example "Too many unspent outputs".
                     let detail = read_body(path, response, MAX_ERROR_BODY).unwrap_or_default();
-                    if matches!(code, 429 | 502 | 503) && attempt < RETRIES {
+                    if retry_status(path, code) && attempt < RETRIES {
                         attempt += 1;
                         continue;
                     }
@@ -128,6 +128,16 @@ impl UreqClient {
             }
         }
     }
+}
+
+/// Whether an error status is worth asking again.
+///
+/// A public server is often several servers behind one address. For some
+/// seconds after a new block, one of them reports the block as the tip while
+/// another does not know it yet, so a block height that is not found is asked
+/// again too. The scan asks only for heights a server has reported.
+fn retry_status(path: &str, code: u16) -> bool {
+    matches!(code, 429 | 502 | 503) || (code == 404 && path.starts_with("/block-height/"))
 }
 
 impl HttpGet for UreqClient {
@@ -505,7 +515,7 @@ fn trim_slash(mut base: String) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::status_message;
+    use super::{retry_status, status_message};
 
     #[test]
     fn status_message_shows_one_clean_line_of_the_server_text() {
@@ -518,6 +528,14 @@ mod tests {
         assert_eq!(status_message("/p", 400, "a\u{1b}[31mb"), "/p: HTTP 400: a[31mb");
         let long = status_message("/p", 400, &"x".repeat(500));
         assert_eq!(long.len(), "/p: HTTP 400: ".len() + 200);
+    }
+
+    #[test]
+    fn a_block_height_not_found_yet_is_asked_again() {
+        assert!(retry_status("/block-height/978963", 404));
+        assert!(retry_status("/blocks/tip/height", 503));
+        assert!(!retry_status("/tx/ab/hex", 404));
+        assert!(!retry_status("/scripthash/ab/utxo", 400));
     }
 }
 
