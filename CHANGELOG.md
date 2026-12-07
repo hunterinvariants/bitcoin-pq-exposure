@@ -3,7 +3,7 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
-## Unreleased
+## 0.5.0
 
 Spec 0.5.0 defines `BARE_OTHER_KEY`.
 
