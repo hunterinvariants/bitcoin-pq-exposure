@@ -1,0 +1,37 @@
+# Dependabot opens pull requests for dependency updates. Each one runs the
+# CI, the regtest and the dependency check; tools/check_msrv.py names any
+# crate in it that needs a newer Rust than the rust-version in Cargo.toml.
+version: 2
+updates:
+  # Cargo: security updates only. Dependabot does not take the rust-version
+  # into account, and most new releases of the dependencies need a newer
+  # Rust than 1.82, so version updates would mostly fail.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    # 0 turns version updates off. Security updates have a limit of their own.
+    open-pull-requests-limit: 0
+    groups:
+      cargo-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      # time 0.3.47 and later need Rust 1.88. Only rcgen, which makes the
+      # certificates of the TLS tests, uses time; deny.toml says why its
+      # advisory is accepted while the rust-version is below 1.88.
+      - dependency-name: time
+        versions: [">=0.3.47"]
+
+  # GitHub Actions: the workflows pin each action to a commit. Dependabot
+  # proposes new releases once a month, a week after they come out, in one
+  # pull request.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

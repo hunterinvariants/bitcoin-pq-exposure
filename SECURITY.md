@@ -20,7 +20,10 @@ ships before the problem is described in public.
 The tool takes its dependencies from crates.io only, pinned in `Cargo.lock`.
 `deny.toml` lists the licenses it accepts and every advisory it ignores,
 with the reason. CI checks the dependencies against the RustSec database
-when they change and every week.
+when they change and every week. When an advisory names a crate in
+`Cargo.lock` and a fixed version exists, Dependabot opens a pull request
+with the update, and CI checks it like any other change, including the
+Rust version every crate needs.
 
 Each release from 0.3.0 on has a CycloneDX bill of materials of every crate a
 build can contain, `pq-exposure-VERSION.cdx.json`, on its release page.
