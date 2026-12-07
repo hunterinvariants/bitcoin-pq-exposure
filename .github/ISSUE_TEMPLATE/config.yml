@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A report that understates exposure, or leaves out coins
+    url: https://github.com/hunterinvariants/bitcoin-pq-exposure/security/advisories/new
+    about: >-
+      A script reported as less exposed than it is, coins missing from a
+      report, or a request that tells a server more than the scan needs.
+      Please report these privately, as SECURITY.md describes.

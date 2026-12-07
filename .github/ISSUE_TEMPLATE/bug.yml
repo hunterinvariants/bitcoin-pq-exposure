@@ -1,0 +1,49 @@
+name: Bug
+description: The tool fails, or does something other than the docs say.
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        A script reported as less exposed than it is, or coins left out of a
+        report, belong in a private report
+        ([SECURITY.md](https://github.com/hunterinvariants/bitcoin-pq-exposure/blob/main/SECURITY.md)),
+        not here. Do not paste a descriptor, an extended public key or a
+        batch of a wallet that matters: the report names a wallet by its
+        account id and is enough.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `pq-exposure --version`, or the commit.
+      placeholder: pq-exposure 0.5.2
+    validations:
+      required: true
+  - type: dropdown
+    id: server
+    attributes:
+      label: Server
+      options:
+        - Esplora
+        - Electrum (electrs)
+        - Electrum (Fulcrum)
+        - Electrum (other)
+        - None, library only
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The command or code that shows the problem.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: >-
+        The error message, or the part of the report that is wrong, and the
+        part of the spec or the docs it goes against.
+    validations:
+      required: true
