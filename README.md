@@ -22,10 +22,13 @@ nested SegWit address (P2SH-P2WPKH) of the same key showed it.
 Needs Rust 1.82 or newer and Python 3. The first three steps need no
 network.
 
-**The tests.** 154 tests pass. Five more need a live server or a regtest node
-and run only with `--ignored`. CI runs the three regtest tests on every change,
-against Fulcrum in front of Bitcoin Core. Without `--all-features`, only the 82
-that need no optional feature run.
+**The tests.** Without `--all-features`, only the tests that need no optional
+feature run. Those that need a live server or a regtest node run only with
+`--ignored`. CI runs the regtest tests on every change, against Fulcrum in
+front of Bitcoin Core. One of them scans a wallet with exposed coins on a
+regtest node, writes the batch, checks the key origins of each input
+against the node's wallet, has that wallet sign it, and scans again to find
+nothing exposed.
 
 ```bash
 cargo test --all-features
@@ -63,75 +66,6 @@ python3 tools/check_vectors.py spec/test-vectors/v0.1.json
 cargo run --features cli -- scan --esplora https://blockstream.info/api --feerate 5 --format markdown \
   'wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)'
 ```
-
-## Current status
-
-- [`spec/exposure-taxonomy.md`](spec/exposure-taxonomy.md): exposure classes,
-  reason codes, scenarios, migration-target registry, cost model, planning
-  rules, unsigned transactions and report fields.
-- [`spec/registry/2026-12.json`](spec/registry/2026-12.json): the migration
-  targets, as data. [`spec/report.schema.json`](spec/report.schema.json) and
-  [`spec/batch.schema.json`](spec/batch.schema.json): JSON Schemas for the
-  report and the batch.
-- [`spec/test-vectors/v0.1.json`](spec/test-vectors/v0.1.json): 19 test
-  vectors built from public mainnet outputs, pinned to block 978700. The raw
-  transactions of the evidence and of the example UTXOs are in
-  `spec/test-vectors/fixtures/`. They range from
-  the coinbase of block 1 to an output of witness version 2, the P2MR example
-  address of BIP-360.
-- [`spec/test-vectors/plan-v0.2.json`](spec/test-vectors/plan-v0.2.json): the
-  cost model checked against 10 real mainnet inputs, from a P2PK spend in
-  block 170 to a Taproot key-path spend, and 9 sets of key groups with the
-  plan they get.
-- [`spec/test-vectors/batch-v0.3.json`](spec/test-vectors/batch-v0.3.json):
-  10 batches of unsigned transactions, built from real mainnet outputs, with
-  every build code and every input kind of the plan vectors.
-- [`src/`](src/): a Rust library that implements detection level 1 of the
-  spec: script parsing, reveal detection, key groups, classes, reasons, flags,
-  scenario outcomes, and the migration plan with its sizes and fees. The
-  `esplora` feature reads an Esplora server, the `electrum` feature reads an
-  Electrum server, the `descriptors` feature reads output descriptors and
-  extended public keys and builds unsigned transactions, and the `cli`
-  feature is the `pq-exposure scan` command.
-- [`docs/self-hosted.md`](docs/self-hosted.md): how to scan through your own
-  Electrum server.
-- [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
-  vectors, a public test wallet, and the rewards of blocks 1 to 100.
-- [`tools/check_vectors.py`](tools/check_vectors.py): checks that every claim
-  in the vector file is backed by chain data. Python 3, standard library only.
-- [`tools/check_plan.py`](tools/check_plan.py): checks the registry and the
-  plan vectors, with its own reading of the cost model. Standard library only.
-- [`tools/check_batch.py`](tools/check_batch.py): checks the batch vectors,
-  with its own reading of section 13 and its own PSBT parser. Standard
-  library only. [`tools/check_reports.py`](tools/check_reports.py) validates
-  reports and batches against the schemas.
-
-## Still missing
-
-- `MEMPOOL_REVEAL`. Only confirmed history is read.
-- `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
-  reported as `unknown`, never as safe.
-- The fee saved by moving several key groups in one transaction (rule P5).
-- Detection level 2 (a chain-wide index of revealed keys).
-
-## Run the tests
-
-Needs Rust 1.82 or newer.
-
-```bash
-cargo test --all-features
-```
-
-The tests run offline. `tests/vectors.rs` scans every vector on its own and
-compares the result with the vector file. `tests/groups.rs` covers what needs
-more than one script: sibling scripts, keys seen in other outputs and inputs,
-declarations, the as-of block and input order. `tests/plan.rs` checks the
-cost model against real inputs and the plan against the plan vectors.
-`tests/build.rs` builds the batch vectors and compares every byte of every
-PSBT.
-
-[`CONTRIBUTING.md`](CONTRIBUTING.md) describes how the code is laid out and
-the checks a change passes.
 
 ## Scan addresses
 
@@ -171,14 +105,6 @@ Limits of this backend:
   pay to the script and have the value listed. That is one request more for
   each such transaction.
 
-The Esplora client is behind the `esplora` feature. `cargo test` without
-features does not build it. `cargo test --all-features` does, still without
-contacting a server. To scan the vector scripts on a real server:
-
-```bash
-PQ_ESPLORA_URL=https://blockstream.info/api cargo test --all-features --test live_esplora -- --ignored --nocapture
-```
-
 ## Scan through your own server
 
 ```bash
@@ -207,19 +133,12 @@ created it.
 how to reach it from another machine, and its limits. In short: the node
 must not be pruned, and Fulcrum cuts its lists at `max_history` without
 saying so. The scanner reads around the cuts, or stops with an error that
-names `max_history`. `tests/electrum.rs` checks the client against a fake
-server, `tests/live_electrum.rs` scans the vector scripts on your own, and
-`tests/regtest_electrum.rs` checks a server in front of a regtest node.
+names `max_history`.
 
 ## Scan a wallet
 
-An item can also be an output descriptor or an extended public key. This is
-account 0 of the BIP-84 test wallet, whose seed is public:
-
-```bash
-cargo run --features cli -- scan --esplora https://blockstream.info/api \
-  'wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)'
-```
+An item can also be an output descriptor or an extended public key, such as
+account 0 of the BIP-84 test wallet in [Check it yourself](#check-it-yourself).
 
 - A descriptor is read as written. `<0;1>` stands for the receive and the
   change path.
@@ -367,15 +286,49 @@ tree, so that a hardware signer finds its keys. An input from an address or
 script given on its own carries none; the wallet that signs adds them from
 its own descriptors.
 
-`tests/regtest_migration.rs` goes all the way on a regtest node: it scans a
-wallet with exposed coins of four input types, writes the batch, checks the
-key origins of each input against the node's wallet, has that wallet sign
-it, and scans again to find nothing exposed. CI runs it on every change;
-[`docs/self-hosted.md`](docs/self-hosted.md) says how to run it yourself.
-
 The build asks the server for the history of every script it tries as a
 destination and for the transactions it spends. The server then knows your
 new addresses. Use your own server.
+
+## Still missing
+
+- `MEMPOOL_REVEAL`. Only confirmed history is read.
+- `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
+  reported as `unknown`, never as safe.
+- The fee saved by moving several key groups in one transaction (rule P5).
+- Detection level 2 (a chain-wide index of revealed keys).
+
+## Repository
+
+- [`spec/exposure-taxonomy.md`](spec/exposure-taxonomy.md): the
+  specification: exposure classes, reason codes, scenarios, migration
+  targets, cost model, planning rules, unsigned transactions and report
+  fields. [`spec/registry/`](spec/registry/) holds the migration targets as
+  data, and [`spec/report.schema.json`](spec/report.schema.json) and
+  [`spec/batch.schema.json`](spec/batch.schema.json) are the JSON Schemas
+  of the report and the batch.
+- [`spec/test-vectors/`](spec/test-vectors/): 19 exposure vectors from
+  public mainnet outputs, pinned to block 978700, from the coinbase of
+  block 1 to an output of witness version 2, the P2MR example address of
+  BIP-360. The plan vectors check the cost model against 10 real inputs,
+  from a P2PK spend in block 170 to a taproot key-path spend, and give 9
+  sets of key groups their plan. The batch vectors are 10 batches of
+  unsigned transactions with every build code and input kind. The raw
+  transactions are in `fixtures/`.
+- [`src/`](src/): the Rust library, which implements detection level 1 of
+  the spec, and the `pq-exposure` command. The `esplora` and `electrum`
+  features read a server, `descriptors` reads output descriptors and
+  extended public keys and builds unsigned transactions, and `cli` is the
+  command.
+- [`tools/`](tools/): the three checkers, in Python with the standard
+  library only, and `check_reports.py`, which validates reports and batches
+  against the schemas.
+- [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
+  vectors, a public test wallet, and the rewards of blocks 1 to 100.
+- [`docs/self-hosted.md`](docs/self-hosted.md): how to scan through your own
+  Electrum server, and how to check it on a regtest node.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how the code is laid out, what the
+  tests cover, and the checks a change passes.
 
 ## Use the library
 
@@ -401,42 +354,6 @@ cargo run --example scan_one
 a reveal only if the input carries bytes that hash to the commitment in the
 scriptPubKey, so a source cannot make it report a reveal that is not in the
 data.
-
-## Check the vector files
-
-```bash
-python3 tools/check_vectors.py spec/test-vectors/v0.1.json
-```
-
-```bash
-python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
-```
-
-The first form reads from an Esplora-compatible backend (default
-`https://blockstream.info/api`, change it with `--esplora`). The second runs
-only the checks that need no chain data. Every Monday, CI runs the first
-form and `check_plan.py --esplora` against mainnet.
-
-```bash
-python3 tools/check_plan.py
-```
-
-checks the registry and the plan vectors offline. With `--esplora URL` it
-also fetches the transactions the vector inputs spend.
-
-```bash
-python3 tools/check_batch.py
-```
-
-checks the batch vectors offline: the indexes, the fees and every field of
-every PSBT.
-
-```bash
-python3 tools/check_reports.py samples/*.json spec/test-vectors/batch-v0.3.json
-```
-
-validates the reports and the batches against the schemas. It needs
-`pip install jsonschema`.
 
 ## License
 

@@ -35,6 +35,50 @@ do; the parts are private and used through the root.
 A new rule of the spec goes into the module of its section, with a test. A
 module that grows past a few hundred lines is split the same way.
 
+## Tests
+
+The tests run offline, without contacting a server.
+
+- `tests/vectors.rs` scans every vector on its own and compares the result
+  with the vector file. `tests/groups.rs` covers what needs more than one
+  script: sibling scripts, keys seen in other outputs and inputs,
+  declarations, the as-of block, input order and the guarantees the scan
+  makes about its source.
+- `tests/plan.rs` checks the cost model against real inputs and the plan
+  against the plan vectors. `tests/build.rs` builds the batch vectors and
+  compares every byte of every PSBT, and `tests/origins.rs` checks the key
+  origins of inputs whose script comes from a descriptor.
+- `tests/render.rs` writes the report of the vectors again and fails if one
+  byte differs. `tests/schema.rs` checks that the JSON Schemas name the
+  codes the library uses.
+- `tests/wallet.rs` and `tests/accounts.rs` cover descriptors and extended
+  public keys, `tests/input.rs` the input lines, and `tests/cli.rs` the
+  command against a small Esplora server and a small Electrum server on
+  this machine.
+- `tests/esplora.rs` checks the Esplora client against canned answers, and
+  `tests/electrum.rs` the Electrum client against a fake server, over TCP
+  and TLS.
+
+The Esplora and Electrum clients are behind their features, so `cargo test`
+without features does not build them. `cargo test --all-features` does,
+still without contacting a server.
+
+The tests that need a server or a node run only with `--ignored`.
+`tests/live_esplora.rs` scans the vector scripts on a real Esplora server:
+
+```bash
+PQ_ESPLORA_URL=https://blockstream.info/api cargo test --all-features --test live_esplora -- --ignored --nocapture
+```
+
+`tests/live_electrum.rs` does the same on an Electrum server, such as your
+own. `tests/regtest_electrum.rs` checks a server in front of a regtest
+node, and `tests/regtest_migration.rs` runs a whole migration on it: it
+scans a wallet with exposed coins of four input types, writes the batch,
+checks the key origins of each input against the node's wallet, has that
+wallet sign it, and scans again to find nothing exposed. CI runs the
+regtest tests on every push to `main` and every pull request.
+[`docs/self-hosted.md`](docs/self-hosted.md) says how to run all of them.
+
 ## Checks
 
 A change passes all of these:
@@ -58,6 +102,15 @@ python3 tools/check_plan.py
 python3 tools/check_batch.py
 python3 tools/check_reports.py samples/*.json spec/test-vectors/batch-v0.3.json
 ```
+
+`check_vectors.py --offline` runs only the checks that need no chain data.
+Without `--offline` it checks every claim against an Esplora server,
+`https://blockstream.info/api` unless `--esplora` names another.
+`check_plan.py` checks the registry and the plan vectors, and with
+`--esplora URL` also fetches the transactions the vector inputs spend. CI
+runs both against mainnet every Monday. `check_batch.py` checks the
+indexes, the fees and every field of every PSBT of the batch vectors.
+`check_reports.py` needs `pip install jsonschema`.
 
 A change to `Cargo.toml` or `Cargo.lock` also passes `cargo deny check`
 (cargo-deny 0.22.3). `deny.toml` says which licenses and sources are
