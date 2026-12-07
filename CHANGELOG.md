@@ -3,6 +3,13 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
+## Unreleased
+
+Only Cargo.lock changes; reports still follow spec 0.5.0.
+
+- serde_json is at 1.0.157, which fixes RUSTSEC-2026-0649 and
+  RUSTSEC-2026-0650. Builds with `--locked` use it.
+
 ## 0.5.0
 
 Spec 0.5.0 defines `BARE_OTHER_KEY`.
