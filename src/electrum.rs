@@ -146,8 +146,9 @@ impl<C: Rpc> ElectrumSource<C> {
             let mut known = self.transactions.lock().unwrap_or_else(|e| e.into_inner());
             for (id, answer) in missing.iter().zip(answers) {
                 let text: String = read(method, answer)?;
-                let raw = hex::decode(text.trim()).map_err(|_| SourceError::Backend(format!("{method}: not hex")))?;
-                let tx = decode(&raw)?;
+                let raw =
+                    hex::decode(text.trim()).map_err(|_| SourceError::Backend(format!("{method} {id}: not hex")))?;
+                let tx = decode(method, id, &raw)?;
                 let computed = tx.compute_txid().to_string();
                 if computed != *id {
                     return Err(SourceError::Backend(format!("transaction {id} hashes to {computed}")));
@@ -159,7 +160,7 @@ impl<C: Rpc> ElectrumSource<C> {
         ids.iter()
             .map(|id| {
                 let raw = known[*id].clone();
-                let tx = decode(&raw)?;
+                let tx = decode(method, id, &raw)?;
                 Ok((raw, tx))
             })
             .collect()
@@ -210,8 +211,10 @@ fn header_hash(method: &str, text: &str) -> Result<String, SourceError> {
     Ok(header.block_hash().to_string())
 }
 
-fn decode(raw: &[u8]) -> Result<Transaction, SourceError> {
-    consensus::deserialize(raw).map_err(|e| SourceError::Decode(e.to_string()))
+/// The transaction `method` sent for the txid `id`.
+fn decode(method: &str, id: &str, raw: &[u8]) -> Result<Transaction, SourceError> {
+    consensus::deserialize(raw)
+        .map_err(|e| SourceError::Backend(format!("{method} {id}: the transaction does not decode: {e}")))
 }
 
 #[cfg(test)]

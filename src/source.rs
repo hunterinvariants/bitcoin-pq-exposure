@@ -59,6 +59,9 @@ pub struct ScriptHistory {
     pub first_output: Option<OutputRef>,
 }
 
+/// An error while reading chain data. `Decode` is for bytes given to this
+/// crate as a transaction; a transaction from a server that does not decode
+/// is a `Backend` error, which names it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SourceError {
     Decode(String),

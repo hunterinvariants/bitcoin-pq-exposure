@@ -176,7 +176,8 @@ impl<C: HttpGet> EsploraSource<C> {
         let path = format!("/tx/{id}/hex");
         let hex_text = self.client.get(&path)?;
         let raw = hex::decode(hex_text.trim()).map_err(|_| SourceError::Backend(format!("{path}: not hex")))?;
-        let tx: Transaction = consensus::deserialize(&raw).map_err(|e| SourceError::Decode(e.to_string()))?;
+        let tx: Transaction = consensus::deserialize(&raw)
+            .map_err(|e| SourceError::Backend(format!("{path}: the transaction does not decode: {e}")))?;
         let computed = tx.compute_txid().to_string();
         if computed != id {
             return Err(SourceError::Backend(format!("transaction {id} hashes to {computed}")));

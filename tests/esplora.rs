@@ -335,6 +335,32 @@ fn an_unconfirmed_utxo_does_not_count() {
     assert!(log.lock().unwrap().iter().all(|path| !path.contains("/txs/chain")));
 }
 
+/// A transaction the server sends that does not decode is named by its
+/// path, which holds the txid, and by the script whose history needed it.
+#[test]
+fn a_transaction_that_does_not_decode_is_named() {
+    let vectors = Vectors::load();
+    let v = vectors.get("tv03");
+    let script = spk(v);
+    let hash = script_hash(&script);
+    let example = &v["utxo_examples"][0];
+    let txid = example["txid"].as_str().unwrap();
+    let utxo = json!({
+        "txid": txid,
+        "vout": example["vout"],
+        "value": example["value_sat"],
+        "status": {"confirmed": true, "block_height": example["height"], "block_hash": "00".repeat(64), "block_time": 0}
+    });
+    let mut mock = with_tip(&vectors);
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 0));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), serde_json::to_string(&json!([utxo])).unwrap());
+    mock.bodies.insert(format!("/tx/{txid}/hex"), "0200000000".into());
+    let err = EsploraSource::connect(mock).unwrap().history(&script).unwrap_err().to_string();
+    let named =
+        format!("backend error: script {}: /tx/{txid}/hex: the transaction does not decode: ", hex::encode(&script));
+    assert!(err.starts_with(&named), "{err}");
+}
+
 #[test]
 fn a_utxo_request_error_aborts() {
     let vectors = Vectors::load();

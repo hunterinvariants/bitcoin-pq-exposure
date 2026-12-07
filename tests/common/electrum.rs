@@ -35,6 +35,8 @@ pub struct FakeChain {
     pub reorged: BTreeSet<u32>,
     /// A transaction id answered with another transaction.
     pub swap: Option<(String, Transaction)>,
+    /// A transaction id answered with this hex, which need not decode.
+    pub garbled: Option<(String, String)>,
     /// `get_history` in reverse order.
     pub reverse_history: bool,
     /// Methods answered with an error: method, message.
@@ -56,6 +58,7 @@ impl FakeChain {
             tip,
             reorged: BTreeSet::new(),
             swap: None,
+            garbled: None,
             reverse_history: false,
             fail: BTreeMap::new(),
             protocol: "1.4".into(),
@@ -226,6 +229,11 @@ impl FakeChain {
                 if let Some((swapped, tx)) = &self.swap {
                     if swapped == id {
                         return Ok(json!(hex::encode(consensus::serialize(tx))));
+                    }
+                }
+                if let Some((garbled, text)) = &self.garbled {
+                    if garbled == id {
+                        return Ok(json!(text));
                     }
                 }
                 let known = self.by_id();

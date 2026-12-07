@@ -3,6 +3,14 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
+## Unreleased
+
+Reports still follow spec 0.5.0.
+
+- A transaction from a server that does not decode is a backend error that
+  names its txid, the request and the script whose history needed it. It
+  was `cannot decode transaction` without them.
+
 ## 0.5.1
 
 Only Cargo.lock changes; reports still follow spec 0.5.0.

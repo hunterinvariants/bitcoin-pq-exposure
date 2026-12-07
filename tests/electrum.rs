@@ -391,6 +391,22 @@ fn text_from_the_server_is_shown_without_control_characters() {
     }
 }
 
+/// A transaction the server sends that does not decode is named by its
+/// txid and the method, and by the script whose history needed it.
+#[test]
+fn a_transaction_that_does_not_decode_is_named() {
+    let (_, script) = scripts().remove(0);
+    let mut chain = FakeChain::new(100);
+    let id = deposit(&mut chain, 1, 90, &script, 40_000);
+    chain.garbled = Some((id.clone(), "0200000000".into()));
+    let err = connect(chain).history(&script).unwrap_err().to_string();
+    let named = format!(
+        "backend error: script {}: blockchain.transaction.get {id}: the transaction does not decode: ",
+        hex::encode(&script)
+    );
+    assert!(err.starts_with(&named), "{err}");
+}
+
 #[test]
 fn a_server_error_names_the_script_and_the_method() {
     let (_, script) = scripts().remove(0);
