@@ -47,8 +47,9 @@ use std::sync::Mutex;
 /// another version is refused.
 pub const PROTOCOL_VERSION: &str = "1.4";
 /// Transactions of one script's history that are read, at most, to find its
-/// first spend. With Fulcrum, every transaction of the history up to the
-/// as-of block is read, so it may have no more.
+/// first spend and check the unspent outputs the server lists. With Fulcrum,
+/// every transaction of the history up to the as-of block is read, so it may
+/// have no more.
 pub const DEFAULT_MAX_TXS: usize = 1000;
 
 /// Confirmed history from an Electrum server, read at one block.
@@ -88,7 +89,8 @@ impl<C: Rpc> ElectrumSource<C> {
     }
 
     /// How many transactions of one script's history may be read to find
-    /// its first spend, or all of them with Fulcrum.
+    /// its first spend and check its unspent outputs, or all of them with
+    /// Fulcrum.
     pub fn with_max_txs(mut self, max_txs: usize) -> Self {
         self.max_txs = max_txs;
         self
@@ -117,6 +119,11 @@ impl<C: Rpc> ElectrumSource<C> {
     /// One call that takes a script hash.
     fn read<T: DeserializeOwned>(&self, method: &str, script_hash: &str) -> Result<T, SourceError> {
         read(method, self.client.call(method, vec![script_hash.into()])?)
+    }
+
+    /// Has the transaction with this id been read before?
+    fn has_read(&self, id: &str) -> bool {
+        self.transactions.lock().unwrap_or_else(|e| e.into_inner()).contains_key(id)
     }
 
     /// The transactions with these ids, in this order, each checked against

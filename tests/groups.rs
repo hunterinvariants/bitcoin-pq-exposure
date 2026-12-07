@@ -220,6 +220,46 @@ fn a_source_cannot_fake_a_reveal() {
     assert!(report.key_groups[0].exposure.evidence.is_empty());
 }
 
+/// An output pays one script, and no more than 21 million bitcoin can be
+/// unspent. A source that lists more is refused: no sum overflows.
+#[test]
+fn a_source_cannot_list_more_than_there_is() {
+    const MAX_MONEY: u64 = 21_000_000 * 100_000_000;
+    let scripts = [p2wpkh_script(&hash160(&[2; 33])), p2wpkh_script(&hash160(&[3; 33]))];
+    let utxo = |n: u8, vout: u32, value_sat: u64| Utxo { txid: hex::encode([n; 32]), vout, value_sat, height: 100 };
+    let cases = [
+        ("all there is, in one output", vec![(0, utxo(1, 0, MAX_MONEY))], None),
+        ("more than there is", vec![(0, utxo(1, 0, MAX_MONEY + 1))], Some("21 million")),
+        ("the largest number", vec![(0, utxo(1, 0, u64::MAX))], Some("21 million")),
+        ("a sum past the largest number", vec![(0, utxo(1, 0, 1 << 63)), (0, utxo(1, 1, 1 << 63))], Some("21 million")),
+        (
+            "more than there is, over two scripts",
+            vec![(0, utxo(1, 0, MAX_MONEY)), (1, utxo(2, 0, 1))],
+            Some("21 million"),
+        ),
+        (
+            "one output under two scripts",
+            vec![(0, utxo(1, 0, 1000)), (1, utxo(1, 0, 1000))],
+            Some("listed as unspent twice"),
+        ),
+    ];
+    for (case, listed, refusal) in cases {
+        let mut source = MemorySource::new(AsOf { height: 900_000, block_hash: String::new() });
+        for (script, utxo) in listed {
+            source.add_utxo(&scripts[script], utxo);
+        }
+        match (scan(&request(&scripts), &source), refusal) {
+            (Ok(report), None) => {
+                assert_eq!(report.summary.by_class.values().map(|t| t.value_sat).sum::<u64>(), MAX_MONEY)
+            }
+            (Err(ScanError::Source(SourceError::Backend(message))), Some(expected)) => {
+                assert!(message.contains(expected), "{case}: {message}")
+            }
+            (other, _) => panic!("{case}: {other:?}"),
+        }
+    }
+}
+
 #[test]
 fn result_does_not_depend_on_input_order() {
     let vectors = Vectors::load();

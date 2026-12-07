@@ -746,8 +746,9 @@ evidence for history reasons.
   level 1 scanner given only the script of `tv09` or `tv10` reports
   `spend_only`; it reaches the expected result once the script that shows the
   key is in the scan set too.
-- `fixtures/<txid>.hex` holds the raw transaction of every evidence object, so
-  that a scanner can be tested without a backend. Each file hashes to its name.
+- `fixtures/<txid>.hex` holds the raw transaction of every evidence object
+  and of every example UTXO, so that a scanner can be tested without a
+  backend. Each file hashes to its name.
 
 | Vector | Script | Class | Reasons | Tests |
 |---|---|---|---|---|
@@ -788,15 +789,18 @@ Proven locally, from bytes:
 - class, reasons, flags and scenario outcomes are consistent with sections 4
   to 8;
 - each evidence transaction hashes to its txid, and the cited input or output
-  really contains the key or script that opens the vector's hash commitment.
-  The transactions are read from `fixtures/` where present, so this also holds
-  with `--offline`.
+  really contains the key or script that opens the vector's hash commitment;
+- each example UTXO is an output of its transaction that pays the vector's
+  script the stated value.
+
+The transactions are read from `fixtures/` where present, so these also hold
+with `--offline`.
 
 Taken from the backend:
 
 - that an evidence transaction is confirmed at the stated height;
 - that a "never spent from" script has no spend, and that each example UTXO
-  exists with the stated value and height and is unspent.
+  exists at the stated height and is unspent.
 
 The backend is asked about its tip, not about the as-of block. For `at_rest_*`
 vectors this makes no difference (rule C3). A `spend_only` vector goes stale

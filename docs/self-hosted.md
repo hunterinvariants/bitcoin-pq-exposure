@@ -157,13 +157,17 @@ to the script, the history was cut, and the scan ends with an error.
 
 The server is trusted for what it says is confirmed and at which height.
 Every transaction it sends is checked against its txid, so it cannot change
-a transaction's content.
+a transaction's content. Every unspent output it lists is checked against
+the transaction that created it: the output must be there, pay to the
+script, have the value listed, and not be spent in a block the scanner
+read.
 
 Options:
 
 - `--max-txs` (1000 unless given) is how many transactions of one script's
-  history are read, at most, to find its first spend. With Fulcrum it
-  limits the whole history up to the as-of block. If the spend is not among
+  history are read, at most, to find its first spend and to check the
+  unspent outputs the server lists. With Fulcrum it limits the whole
+  history up to the as-of block. If the spend is not among
   them, or the history is longer, the scan ends with an error that names
   the script and the counts. Raise the limit and scan again. The scanner
   never reports a script as never spent because it stopped reading.

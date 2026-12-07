@@ -553,6 +553,15 @@ def check_vector(v, api, as_of, fixtures):
     examples = v.get("utxo_examples", [])
     if len(examples) >= 2:
         ok("MULTI_UTXO" in flags, "two example UTXOs imply MULTI_UTXO")
+    for u in examples:
+        raw = raw_tx(u["txid"])
+        if raw is None:
+            out.append(("note", "utxo example %s...: offline and no fixture, not checked" % u["txid"][:12]))
+            continue
+        tx = parse_tx(raw)
+        o = tx["vout"][u["vout"]] if u["vout"] < len(tx["vout"]) else None
+        ok(tx["txid"] == u["txid"] and o is not None and o["spk"] == spk and o["value"] == u["value_sat"],
+           "utxo example %s...:%d pays this script the stated value" % (u["txid"][:12], u["vout"]))
     if api is None:
         return out
 
@@ -574,10 +583,6 @@ def check_vector(v, api, as_of, fixtures):
         # the flag is defined at as_of_height; the tip can differ, so this is not a failure
         out.append(("warn", "MULTI_UTXO expectation differs from the tip (%d unspent outputs now)" % utxos))
     for u in examples:
-        tx = parse_tx(raw_tx(u["txid"]))
-        o = tx["vout"][u["vout"]]
-        ok(tx["txid"] == u["txid"] and o["spk"] == spk and o["value"] == u["value_sat"],
-           "utxo example %s...:%d pays this script the stated value" % (u["txid"][:12], u["vout"]))
         st = api.json("/tx/%s/status" % u["txid"])
         ok(st.get("confirmed") and st["block_height"] == u["height"] <= as_of,
            "utxo example existed at as_of_height (height %d)" % u["height"])

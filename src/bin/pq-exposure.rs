@@ -57,8 +57,8 @@ struct ScanArgs {
     #[arg(long = "max-pages")]
     max_pages: Option<usize>,
     /// Electrum: transactions of one script's history to read for its first
-    /// spend, or all of them up to the as-of block with Fulcrum, before
-    /// giving up (1000 unless given).
+    /// spend and to check its unspent outputs, or all of them up to the
+    /// as-of block with Fulcrum, before giving up (1000 unless given).
     #[arg(long = "max-txs")]
     max_txs: Option<usize>,
     /// Unused scripts in a row that end the search along one derivation path

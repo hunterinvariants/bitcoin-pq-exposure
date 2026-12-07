@@ -198,6 +198,8 @@ fn a_wallet_is_scanned_without_the_server_seeing_the_key() {
             ["blocks", "tip", "height"] => true,
             ["block-height", height] => height.parse::<u32>().is_ok(),
             ["scripthash", hash] | ["scripthash", hash, "utxo"] => hash.len() == 64 && hex::decode(hash).is_ok(),
+            // the transaction that created an unspent output the server listed
+            ["tx", txid, "hex"] => txid.len() == 64 && hex::decode(txid).is_ok(),
             _ => false,
         };
         assert!(allowed, "the server was asked {path}");

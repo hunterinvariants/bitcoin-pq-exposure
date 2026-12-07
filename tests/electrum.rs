@@ -11,7 +11,7 @@ use bitcoin::hashes::{hash160, sha256, Hash};
 use bitcoin::secp256k1::{PublicKey, Secp256k1, SecretKey};
 use bitcoin::transaction::Version;
 use bitcoin::{Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
-use common::electrum::{reference, serve, spawn_tcp, FakeChain, FakeClient, Quirks, Seen};
+use common::electrum::{reference, serve, spawn_tcp, ChangeList, FakeChain, FakeClient, Quirks, Seen};
 use pq_exposure::electrum::{script_hash, CertificatePin, Connection, ElectrumSource, Rpc, ServerAddress};
 use pq_exposure::source::{AsOf, ChainSource, MemorySource, OutputRef, ScriptHistory, TransactionSource};
 use pq_exposure::{scan, ScanRequest};
@@ -253,9 +253,60 @@ fn an_output_spent_after_the_as_of_block_is_still_unspent() {
     assert_eq!(history.first_output, Some(OutputRef { txid: a, vout: 0, height: 90 }));
 }
 
+/// Once the first spend is found, the unspent outputs come from
+/// `listunspent`. Each is checked against the transaction that created it:
+/// a changed value, an output that is not there or pays another script,
+/// and an output spent at or before the as-of block are refused.
+#[test]
+fn the_unspent_outputs_a_server_lists_are_checked() {
+    let (key, script) = scripts().remove(0);
+    let other = scripts().remove(1).1;
+    let mut chain = FakeChain::new(100);
+    let a = deposit(&mut chain, 1, 90, &script, 40_000);
+    let b = chain.add(
+        95,
+        Transaction {
+            version: Version::TWO,
+            lock_time: LockTime::from_consensus(2),
+            input: vec![TxIn {
+                previous_output: OutPoint { txid: Txid::all_zeros(), vout: 0 },
+                script_sig: ScriptBuf::new(),
+                sequence: Sequence::MAX,
+                witness: Witness::new(),
+            }],
+            output: vec![
+                TxOut { value: Amount::from_sat(25_000), script_pubkey: ScriptBuf::from_bytes(script.clone()) },
+                TxOut { value: Amount::from_sat(777), script_pubkey: ScriptBuf::from_bytes(other) },
+            ],
+        },
+    );
+    spend(&mut chain, 96, &a, &key);
+    let history = connect(chain.clone()).history(&script).unwrap();
+    let found: Vec<(&str, u32, u64)> = history.utxos.iter().map(|u| (u.txid.as_str(), u.vout, u.value_sat)).collect();
+    assert_eq!(found, [(b.as_str(), 0, 25_000)]);
+    assert_eq!(history.spends.len(), 1);
+
+    let spent_a = json!({"tx_hash": a, "tx_pos": 0, "value": 40_000, "height": 90});
+    let lies: [(ChangeList, &str); 5] = [
+        (Arc::new(|list| list[0]["value"] = json!(1)), "listed with 1 sat, and the transaction pays 25000 sat"),
+        (Arc::new(|list| list[0]["value"] = json!(u64::MAX)), "and the transaction pays 25000 sat"),
+        (Arc::new(|list| list[0]["tx_pos"] = json!(1)), "output 1 of"),
+        (Arc::new(|list| list[0]["tx_pos"] = json!(7)), "output 7 of"),
+        (Arc::new(move |list| list.push(spent_a.clone())), "is spent at or before the as-of block"),
+    ];
+    for (lie, expected) in lies {
+        let mut lying = chain.clone();
+        lying.change_unspent = Some(lie);
+        let err = connect(lying).history(&script).unwrap_err().to_string();
+        assert!(err.contains(expected), "{err}");
+    }
+}
+
 /// Without a spend, every transaction of the history is read; past the
-/// limit that is an error, and not a "never spent". A spend in the first
-/// block is found within the limit. Transactions are asked for in rounds.
+/// limit that is an error, and not a "never spent". With a spend in the
+/// first block, the unspent outputs the server lists are read to check
+/// them, and they count towards the limit too. Transactions are asked for
+/// in rounds.
 #[test]
 fn a_history_too_long_to_read_is_an_error() {
     let (key, script) = scripts().remove(0);
@@ -283,8 +334,10 @@ fn a_history_too_long_to_read_is_an_error() {
 
     let mut spent = chain;
     spend(&mut spent, 10, &first, &key);
-    let source = connect(spent).with_max_txs(100);
-    assert_eq!(source.history(&script).unwrap().spends.len(), 1);
+    let err = connect(spent.clone()).with_max_txs(100).history(&script).unwrap_err().to_string();
+    assert!(err.contains("checking the 119 unspent outputs takes 71 more transactions after the 50 read"), "{err}");
+    let history = connect(spent).with_max_txs(121).history(&script).unwrap();
+    assert_eq!((history.spends.len(), history.utxos.len()), (1, 119));
 }
 
 #[test]

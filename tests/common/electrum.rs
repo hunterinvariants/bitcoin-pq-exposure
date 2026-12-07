@@ -21,6 +21,9 @@ fn script_hash(script: &[u8]) -> String {
     hex::encode(hash)
 }
 
+/// A change to a list the fake server answers with.
+pub type ChangeList = Arc<dyn Fn(&mut Vec<Value>) + Send + Sync>;
+
 #[derive(Clone)]
 pub struct FakeChain {
     /// Transactions and their height: above 0 in a block, 0 or -1 in the
@@ -42,6 +45,8 @@ pub struct FakeChain {
     /// Fulcrum's `max_history`: lists longer than this are cut the way
     /// Fulcrum 2.1.4 cuts them.
     pub max_history: Option<usize>,
+    /// Changes the answer to `listunspent`, as a server that lies would.
+    pub change_unspent: Option<ChangeList>,
 }
 
 impl FakeChain {
@@ -56,6 +61,7 @@ impl FakeChain {
             protocol: "1.4".into(),
             name: "FakeElectrum 1.0".into(),
             max_history: None,
+            change_unspent: None,
         }
     }
 
@@ -189,12 +195,15 @@ impl FakeChain {
                     // confirmed part: only the mempool outputs are left.
                     unspent.retain(|(_, _, _, height)| *height <= 0);
                 }
-                let list: Vec<Value> = unspent
+                let mut list: Vec<Value> = unspent
                     .into_iter()
                     .map(|(id, vout, value, height)| {
                         json!({"tx_hash": id, "tx_pos": vout, "value": value, "height": height.max(0)})
                     })
                     .collect();
+                if let Some(change) = &self.change_unspent {
+                    change(&mut list);
+                }
                 Ok(Value::Array(list))
             }
             "blockchain.scripthash.get_first_use" => {

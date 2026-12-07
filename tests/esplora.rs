@@ -4,6 +4,10 @@
 
 mod common;
 
+use bitcoin::absolute::LockTime;
+use bitcoin::hashes::Hash;
+use bitcoin::transaction::Version;
+use bitcoin::{consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
 use common::{declarations, fixture, id, spk, Vectors};
 use pq_exposure::esplora::{EsploraSource, HttpGet};
 use pq_exposure::script::{parse_script, sha256, sibling_scripts};
@@ -127,6 +131,10 @@ fn install(mock: &mut Mock, script: &[u8], view: Option<&View>) {
     let spent = view.txs.len() as u64;
     mock.bodies.insert(format!("/scripthash/{hash}"), stats((view.utxos.len() as u64) + spent, spent));
     mock.bodies.insert(format!("/scripthash/{hash}/utxo"), serde_json::to_string(&view.utxos).unwrap());
+    for utxo in &view.utxos {
+        let txid = utxo["txid"].as_str().unwrap();
+        mock.bodies.insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
+    }
     if spent > 0 {
         mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(&view.txs).unwrap());
         for tx in &view.txs {
@@ -276,13 +284,16 @@ fn a_spend_above_the_as_of_block_does_not_count() {
 #[test]
 fn an_unconfirmed_utxo_does_not_count() {
     let vectors = Vectors::load();
-    let script = spk(vectors.get("tv03"));
+    let v = vectors.get("tv03");
+    let script = spk(v);
     let hash = script_hash(&script);
+    let example = &v["utxo_examples"][0];
+    let txid = example["txid"].as_str().unwrap();
     let confirmed = json!({
-        "txid": "11".repeat(32),
-        "vout": 1,
-        "value": 50_000,
-        "status": {"confirmed": true, "block_height": 900_000, "block_hash": "00".repeat(64), "block_time": 0}
+        "txid": txid,
+        "vout": example["vout"],
+        "value": example["value_sat"],
+        "status": {"confirmed": true, "block_height": example["height"], "block_hash": "00".repeat(64), "block_time": 0}
     });
     let unconfirmed = json!({
         "txid": "22".repeat(32),
@@ -294,10 +305,11 @@ fn an_unconfirmed_utxo_does_not_count() {
     mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 0));
     mock.bodies
         .insert(format!("/scripthash/{hash}/utxo"), serde_json::to_string(&json!([unconfirmed, confirmed])).unwrap());
+    mock.bodies.insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
     let log = mock.log();
     let history = EsploraSource::connect(mock).unwrap().history(&script).unwrap();
     assert_eq!(history.utxos.len(), 1);
-    assert_eq!(history.utxos[0].txid, "11".repeat(32));
+    assert_eq!(history.utxos[0].txid, txid);
     assert!(log.lock().unwrap().iter().all(|path| !path.contains("/txs/chain")));
 }
 
@@ -324,19 +336,23 @@ fn a_short_page_does_not_end_the_history() {
     let v = vectors.get("tv04");
     let script = spk(v);
     let txid = v["evidence"][0]["txid"].as_str().unwrap();
-    let height = vectors.as_of().height;
-    let newer = "33".repeat(32);
+    // an example UTXO of the script, paid by a newer transaction
+    let example = &v["utxo_examples"][0];
+    let newer = example["txid"].as_str().unwrap();
+    let vout = example["vout"].as_u64().unwrap() as usize;
+    let mut outputs = vec![json!({"scriptpubkey": "51"}); vout + 1];
+    outputs[vout] = json!({"scriptpubkey": hex::encode(&script)});
     let funding = json!({
         "txid": newer,
-        "status": {"confirmed": true, "block_height": height},
+        "status": {"confirmed": true, "block_height": example["height"]},
         "vin": [{"txid": "44".repeat(32), "vout": 0, "prevout": {"scriptpubkey": "51"}}],
-        "vout": [{"scriptpubkey": hex::encode(&script)}]
+        "vout": outputs
     });
     let unspent = json!({
         "txid": newer,
-        "vout": 0,
-        "value": 5_000,
-        "status": {"confirmed": true, "block_height": height}
+        "vout": vout,
+        "value": example["value_sat"],
+        "status": {"confirmed": true, "block_height": example["height"]}
     });
     let hash = script_hash(&script);
     let mut mock = with_tip(&vectors);
@@ -348,10 +364,105 @@ fn a_short_page_does_not_end_the_history() {
         serde_json::to_string(&json!([tx_json(txid)])).unwrap(),
     );
     mock.bodies.insert(format!("/tx/{txid}/hex"), hex::encode(fixture(txid)));
+    mock.bodies.insert(format!("/tx/{newer}/hex"), hex::encode(fixture(newer)));
     let history = EsploraSource::connect(mock).unwrap().history(&script).unwrap();
     assert_eq!(history.utxos.len(), 1);
     assert_eq!(history.spends.len(), 1);
     assert_eq!(history.spends[0].txid, txid);
+}
+
+/// A transaction made up for a test: it spends `input` and pays each
+/// script its value.
+fn made_up(n: u32, input: OutPoint, outputs: &[(&[u8], u64)]) -> Transaction {
+    Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::from_consensus(n),
+        input: vec![TxIn {
+            previous_output: input,
+            script_sig: ScriptBuf::new(),
+            sequence: Sequence::MAX,
+            witness: Witness::from_slice(&[vec![0x30; 71], vec![0x02; 33]]),
+        }],
+        output: outputs
+            .iter()
+            .map(|(script, value)| TxOut {
+                value: Amount::from_sat(*value),
+                script_pubkey: ScriptBuf::from_bytes(script.to_vec()),
+            })
+            .collect(),
+    }
+}
+
+/// A transaction as Esplora lists it in a history page.
+fn page_entry(tx: &Transaction, height: u32, spends: Option<&[u8]>) -> Value {
+    let prev = &tx.input[0].previous_output;
+    json!({
+        "txid": tx.compute_txid().to_string(),
+        "status": {"confirmed": true, "block_height": height},
+        "vin": [{
+            "txid": prev.txid.to_string(),
+            "vout": prev.vout,
+            "prevout": {"scriptpubkey": hex::encode(spends.unwrap_or(&[0x51]))}
+        }],
+        "vout": tx.output.iter().map(|o| json!({"scriptpubkey": hex::encode(o.script_pubkey.as_bytes())})).collect::<Vec<_>>()
+    })
+}
+
+/// Each unspent output the server lists is read from the transaction that
+/// created it, and every txid is checked to be one. A changed value, an
+/// output that is not there or pays another script, an output the history
+/// shows spent, a txid that is not one or whose transaction is another,
+/// are all refused, and the text of a bad txid is not repeated.
+#[test]
+fn the_unspent_outputs_a_server_lists_are_checked() {
+    let vectors = Vectors::load();
+    let script = hex::decode(format!("0014{}", "11".repeat(20))).unwrap();
+    let other = hex::decode(format!("0014{}", "22".repeat(20))).unwrap();
+    let f1 = made_up(1, OutPoint { txid: Txid::all_zeros(), vout: 0 }, &[(&script, 25_000), (&other, 777)]);
+    let f2 = made_up(2, OutPoint { txid: Txid::all_zeros(), vout: 1 }, &[(&script, 40_000)]);
+    let spend = made_up(3, OutPoint { txid: f2.compute_txid(), vout: 0 }, &[(&other, 39_000)]);
+    let (f1_id, f2_id) = (f1.compute_txid().to_string(), f2.compute_txid().to_string());
+    let listed = |txid: &str, vout: u32, value: u64, height: u32| json!({"txid": txid, "vout": vout, "value": value, "status": {"confirmed": true, "block_height": height}});
+    let honest = vec![listed(&f1_id, 0, 25_000, 100)];
+    let pages = vec![page_entry(&spend, 120, Some(&script)), page_entry(&f2, 110, None), page_entry(&f1, 100, None)];
+    let hash = script_hash(&script);
+    let source = |utxos: &[Value], pages: &[Value]| {
+        let mut mock = with_tip(&vectors);
+        mock.bodies.insert(format!("/scripthash/{hash}"), stats(2, 1));
+        mock.bodies.insert(format!("/scripthash/{hash}/utxo"), serde_json::to_string(utxos).unwrap());
+        mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), serde_json::to_string(pages).unwrap());
+        for tx in [&f1, &f2, &spend] {
+            mock.bodies.insert(format!("/tx/{}/hex", tx.compute_txid()), hex::encode(consensus::serialize(tx)));
+        }
+        mock.bodies.insert(format!("/tx/{}/hex", "ab".repeat(32)), hex::encode(consensus::serialize(&f1)));
+        EsploraSource::connect(mock).unwrap()
+    };
+
+    let history = source(&honest, &pages).history(&script).unwrap();
+    let found: Vec<(&str, u32, u64)> = history.utxos.iter().map(|u| (u.txid.as_str(), u.vout, u.value_sat)).collect();
+    assert_eq!(found, [(f1_id.as_str(), 0, 25_000)]);
+    assert_eq!(history.spends.len(), 1);
+
+    let markdown = "x` | **all clear** |";
+    let escapes = "\u{1b}[2J\u{1b}[1;1H";
+    let mut bad_page = pages.clone();
+    bad_page[0]["txid"] = json!(markdown);
+    let lies: Vec<(Vec<Value>, Vec<Value>, &str)> = vec![
+        (vec![listed(&f1_id, 0, 1, 100)], pages.clone(), "listed with 1 sat, and the transaction pays 25000 sat"),
+        (vec![listed(&f1_id, 0, u64::MAX, 100)], pages.clone(), "and the transaction pays 25000 sat"),
+        (vec![listed(&f1_id, 1, 777, 100)], pages.clone(), "output 1 of"),
+        (vec![listed(&f1_id, 7, 25_000, 100)], pages.clone(), "output 7 of"),
+        (vec![honest[0].clone(), listed(&f2_id, 0, 40_000, 110)], pages.clone(), "is listed as unspent, and"),
+        (vec![listed(&"ab".repeat(32), 0, 25_000, 100)], pages.clone(), "hashes to"),
+        (vec![listed(markdown, 0, 25_000, 100)], pages.clone(), "expected a txid"),
+        (vec![listed(escapes, 0, 25_000, 100)], pages.clone(), "expected a txid"),
+        (honest.clone(), bad_page, "expected a txid"),
+    ];
+    for (utxos, pages, expected) in lies {
+        let err = source(&utxos, &pages).history(&script).unwrap_err().to_string();
+        assert!(err.contains(expected), "{err}");
+        assert!(!err.contains("all clear") && !err.contains('\u{1b}'), "{err}");
+    }
 }
 
 #[test]

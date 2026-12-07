@@ -17,12 +17,19 @@ pub(super) fn as_u32(path: &str, value: u64) -> Result<u32, SourceError> {
 }
 
 pub(super) fn normalize_hash(path: &str, body: &str) -> Result<String, SourceError> {
-    let hash = body.trim().to_ascii_lowercase();
-    if hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()) {
-        Ok(hash)
-    } else {
-        Err(SourceError::Backend(format!("{path}: expected a block hash")))
-    }
+    hex64(body.trim()).ok_or_else(|| SourceError::Backend(format!("{path}: expected a block hash")))
+}
+
+/// A txid the server sent. It goes into later request paths and into the
+/// report, so anything but 64 hex digits is refused, and not repeated.
+pub(super) fn txid(path: &str, text: &str) -> Result<String, SourceError> {
+    hex64(text).ok_or_else(|| SourceError::Backend(format!("{path}: expected a txid")))
+}
+
+/// 64 hex digits, in lower case.
+fn hex64(text: &str) -> Option<String> {
+    let hash = text.to_ascii_lowercase();
+    (hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit())).then_some(hash)
 }
 
 /// `None` when the entry is unconfirmed and this assignment ignores it.

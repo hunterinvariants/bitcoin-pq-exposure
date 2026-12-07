@@ -73,7 +73,8 @@ cargo run --features cli -- scan --esplora https://blockstream.info/api --feerat
   report and the batch.
 - [`spec/test-vectors/v0.1.json`](spec/test-vectors/v0.1.json): 19 test
   vectors built from public mainnet outputs, pinned to block 978700. The raw
-  evidence transactions are in `spec/test-vectors/fixtures/`. They range from
+  transactions of the evidence and of the example UTXOs are in
+  `spec/test-vectors/fixtures/`. They range from
   the coinbase of block 1 to an output of witness version 2, the P2MR example
   address of BIP-360.
 - [`spec/test-vectors/plan-v0.2.json`](spec/test-vectors/plan-v0.2.json): the
@@ -160,6 +161,10 @@ Limits of this backend:
 - The evidence for a spent script is the earliest spend on the newest history
   page that has one. `exposed_since_height` can therefore be later than the
   first reveal. The class does not depend on it.
+- Each unspent output the server lists is read from the transaction that
+  created it, which is checked against its txid: the output must be there,
+  pay to the script and have the value listed. That is one request more for
+  each such transaction.
 
 The Esplora client is behind the `esplora` feature. `cargo test` without
 features does not build it. `cargo test --all-features` does, still without
@@ -181,16 +186,17 @@ certificate, `--electrum-cert-sha256` gives its fingerprint. Every other
 option works as with `--esplora`, with two differences:
 
 - `--max-txs` is how many transactions of one script's history are read to
-  find its first spend (1000 by default), or the whole history up to the
-  as-of block with Fulcrum. If the spend is not among them, the scan stops
-  and names the script. It does not guess.
+  find its first spend and check its unspent outputs (1000 by default), or
+  the whole history up to the as-of block with Fulcrum. If that is not
+  enough, the scan stops and names the script. It does not guess.
 - `--delay-ms` is the pause before each group of requests (0 by default).
 
 Each history is read as of the as-of block, also when blocks arrive during
 the scan, and the evidence for a spent script is its earliest spend. None
 of the limits of the Esplora backend above applies. The server is trusted
 for what is confirmed; every transaction it sends is checked against its
-txid.
+txid, and every unspent output it lists against the transaction that
+created it.
 
 [`docs/self-hosted.md`](docs/self-hosted.md) describes the server to run,
 how to reach it from another machine, and its limits. In short: the node

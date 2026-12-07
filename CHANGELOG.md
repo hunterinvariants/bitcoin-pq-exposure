@@ -13,6 +13,18 @@ of its own; a report names the one it follows in `spec_version`.
   key are decoded as base58, whose time grows with the square of the
   length, and a descriptor with a word longer than 130 characters, more
   than any key, is refused before it is parsed.
+- A source that lists more than 21 million bitcoin as unspent, or one
+  output twice, is refused. The amounts of the report are sums over these
+  outputs; a value near the largest number stopped the tool in a debug
+  build and could wrap in a release build.
+- Electrum: each unspent output that `listunspent` names is checked
+  against the transaction that created it. The output must be there, pay
+  to the script, have the value listed, and not be spent in a block the
+  scan read. These transactions count towards `--max-txs`.
+- Esplora: the same check, with one request for each transaction that
+  created a listed output. An output the history pages show spent is
+  refused. Every txid the server sends must be 64 hex digits before it is
+  used in a request or the report.
 
 ## 0.3.0
 

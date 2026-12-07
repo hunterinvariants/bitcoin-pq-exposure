@@ -1,7 +1,7 @@
 //! The scan set: one entry per script, the links between scripts that share
 //! a key, and the phases that read the chain for them.
 
-use super::chain::history_as_of;
+use super::chain::{check_unspent, history_as_of};
 use super::entry::Entry;
 use super::request::{Account, Declaration, ScanError, ScanRequest};
 use crate::script::sibling_scripts;
@@ -41,7 +41,8 @@ pub(super) struct ScanSet {
 
 impl ScanSet {
     /// Checks the request and reads the history of every script in it, its
-    /// own and its accounts', up to the as-of block.
+    /// own and its accounts', up to the as-of block. What is unspent in all
+    /// of them is checked together.
     pub(super) fn read(request: &ScanRequest, source: &dyn ChainSource) -> Result<Self, ScanError> {
         let scripts = request.scan_set();
         request.check(&scripts)?;
@@ -51,6 +52,7 @@ impl ScanSet {
             let history = history_as_of(source, &spk)?;
             entries.push(Entry::new(spk, history));
         }
+        check_unspent(entries.iter().map(|e| &e.history))?;
         Ok(Self { links: Links::new(entries.len()), entries, index })
     }
 

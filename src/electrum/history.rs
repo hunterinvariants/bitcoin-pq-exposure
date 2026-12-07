@@ -5,8 +5,9 @@
 //! by block until the first spend. If every transaction up to the as-of block
 //! was read, the unspent outputs follow from them. Otherwise they are taken
 //! from `listunspent` where they were confirmed at or before the as-of block,
-//! and an output that a later block or the mempool spends is found through
-//! the transaction that spends it. The history is read after the unspent
+//! each checked against the transaction that created it, and an output that
+//! a later block or the mempool spends is found through the transaction that
+//! spends it. The history is read after the unspent
 //! outputs, so an output spent between the two calls is in one of them.
 //!
 //! Fulcrum's lists are cut at its `max_history` (see the module above). With
@@ -56,7 +57,7 @@ impl<C: Rpc> ElectrumSource<C> {
         let utxos = match walk.unspent {
             Some(utxos) => utxos,
             None => {
-                let mut utxos = self.unspent_at_as_of(&unspent, &heights)?;
+                let mut utxos = self.unspent_at_as_of(script, &unspent, &heights, &walk.spent, walk.read)?;
                 self.add_spent_later(script, &later, &heights, &mut utxos)?;
                 utxos
             }
@@ -89,14 +90,21 @@ impl<C: Rpc> ElectrumSource<C> {
     }
 
     /// The outputs `listunspent` names that were confirmed at or before the
-    /// as-of block. Each must be in the history at the same height.
+    /// as-of block. Each must be in the history at the same height, and not
+    /// spent in the blocks the walk read. Each is checked against the
+    /// transaction that created it: the output is there, pays to the script
+    /// and has the value listed. Those transactions count towards the limit,
+    /// after the `read` ones of the walk.
     fn unspent_at_as_of(
         &self,
+        script: &[u8],
         unspent: &[UnspentEntry],
         heights: &HashMap<String, u32>,
+        spent: &BTreeSet<(String, u32)>,
+        read: usize,
     ) -> Result<BTreeMap<(String, u32), Utxo>, SourceError> {
         let method = "blockchain.scripthash.listunspent";
-        let mut utxos = BTreeMap::new();
+        let mut listed = Vec::new();
         for entry in unspent {
             let Some(height) = confirmed(method, entry.height)? else {
                 continue;
@@ -110,8 +118,49 @@ impl<C: Rpc> ElectrumSource<C> {
                     "{method}: {id} at height {height} is not in the history at that height"
                 )));
             }
-            let utxo = Utxo { txid: id.clone(), vout: entry.tx_pos, value_sat: entry.value, height };
-            utxos.insert((id, entry.tx_pos), utxo);
+            if spent.contains(&(id.clone(), entry.tx_pos)) {
+                return Err(SourceError::Backend(format!(
+                    "{method}: output {} of {id} is spent at or before the as-of block",
+                    entry.tx_pos
+                )));
+            }
+            listed.push(Utxo { txid: id, vout: entry.tx_pos, value_sat: entry.value, height });
+        }
+
+        let ids: Vec<&str> = listed.iter().map(|u| u.txid.as_str()).collect::<BTreeSet<_>>().into_iter().collect();
+        let unread = ids.iter().filter(|id| !self.has_read(id)).count();
+        if read + unread > self.max_txs {
+            return Err(SourceError::Backend(format!(
+                "checking the {} unspent outputs takes {unread} more transactions after the {read} read \
+                 for the first spend, and the limit is {}",
+                listed.len(),
+                self.max_txs
+            )));
+        }
+        let funding: HashMap<&str, Transaction> =
+            ids.iter().copied().zip(self.transactions(&ids)?.into_iter().map(|(_, tx)| tx)).collect();
+        let mut utxos = BTreeMap::new();
+        for utxo in &listed {
+            let output = funding
+                .get(utxo.txid.as_str())
+                .and_then(|tx| tx.output.get(utxo.vout as usize))
+                .filter(|output| output.script_pubkey.as_bytes() == script)
+                .ok_or_else(|| {
+                    SourceError::Backend(format!(
+                        "{method}: output {} of {} does not pay to the script",
+                        utxo.vout, utxo.txid
+                    ))
+                })?;
+            if output.value.to_sat() != utxo.value_sat {
+                return Err(SourceError::Backend(format!(
+                    "{method}: output {} of {} is listed with {} sat, and the transaction pays {} sat",
+                    utxo.vout,
+                    utxo.txid,
+                    utxo.value_sat,
+                    output.value.to_sat()
+                )));
+            }
+            utxos.insert((utxo.txid.clone(), utxo.vout), utxo.clone());
         }
         Ok(utxos)
     }
@@ -202,7 +251,7 @@ impl<C: Rpc> ElectrumSource<C> {
                 }
                 if spend.is_some() && !self.cuts_lists {
                     let first_output = first.ok_or_else(no_output)?;
-                    return Ok(Walk { spend, first_output, unspent: None });
+                    return Ok(Walk { spend, first_output, unspent: None, spent, read });
                 }
             }
             start = end;
@@ -212,7 +261,7 @@ impl<C: Rpc> ElectrumSource<C> {
             .filter(|(outpoint, _)| !spent.contains(outpoint))
             .map(|((txid, vout), (value_sat, height))| ((txid.clone(), vout), Utxo { txid, vout, value_sat, height }))
             .collect();
-        Ok(Walk { spend, first_output: first.ok_or_else(no_output)?, unspent: Some(unspent) })
+        Ok(Walk { spend, first_output: first.ok_or_else(no_output)?, unspent: Some(unspent), spent, read })
     }
 }
 
@@ -223,6 +272,10 @@ struct Walk {
     /// The outputs unspent at the as-of block, if every transaction up to it
     /// was read.
     unspent: Option<BTreeMap<(String, u32), Utxo>>,
+    /// The outputs of the script spent in the blocks read.
+    spent: BTreeSet<(String, u32)>,
+    /// The transactions read.
+    read: usize,
 }
 
 fn no_output() -> SourceError {
