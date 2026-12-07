@@ -17,6 +17,10 @@ Reports still follow spec 0.5.0.
   documentation, and a missing one fails the CI.
 - The README starts with what the tool does, a quick start and why it is
   needed. The steps that check the results are in `docs/verify.md`.
+- `tools/check_reports.py` checks a case of the batch vectors, made for
+  spec 0.3.0, as a batch of the current version, as the tests do. It
+  rejected all ten cases since spec 0.4.0. CI now runs it, `check_plan.py`
+  and `check_batch.py` on every change.
 
 ## 0.5.1
 

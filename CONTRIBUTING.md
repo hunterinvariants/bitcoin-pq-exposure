@@ -103,12 +103,12 @@ python3 tools/check_batch.py
 python3 tools/check_reports.py samples/*.json spec/test-vectors/batch-v0.3.json
 ```
 
-`check_vectors.py --offline` runs only the checks that need no chain data.
-Without `--offline` it checks every claim against an Esplora server,
-`https://blockstream.info/api` unless `--esplora` names another.
-`check_plan.py` checks the registry and the plan vectors, and with
-`--esplora URL` also fetches the transactions the vector inputs spend. CI
-runs both against mainnet every Monday. `check_batch.py` checks the
+CI runs these four on every change. `check_vectors.py --offline` runs only
+the checks that need no chain data. Without `--offline` it checks every claim
+against an Esplora server, `https://blockstream.info/api` unless `--esplora`
+names another. `check_plan.py` checks the registry and the plan vectors, and
+with `--esplora URL` also fetches the transactions the vector inputs spend.
+CI runs both against mainnet every Monday. `check_batch.py` checks the
 indexes, the fees and every field of every PSBT of the batch vectors.
 `check_reports.py` needs `pip install jsonschema`.
 

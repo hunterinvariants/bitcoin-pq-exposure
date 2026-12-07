@@ -50,8 +50,20 @@ jobs:
         run: cargo test --locked --all-features
       - name: Tests, no features
         run: cargo test --locked --no-default-features
+      # The three checkers use the standard library only.
       - name: Test vectors, offline checks
-        run: python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
+        run: |
+          python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
+          python3 tools/check_plan.py
+          python3 tools/check_batch.py
+      # The schema check needs jsonschema, taken from Ubuntu if missing.
+      - name: Reports and batches against the schemas
+        run: |
+          if ! /usr/bin/python3 -c 'import jsonschema' 2>/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q --no-install-recommends python3-jsonschema
+          fi
+          /usr/bin/python3 tools/check_reports.py samples/*.json spec/test-vectors/batch-v0.3.json
 
   msrv:
     name: Tests on Rust 1.82

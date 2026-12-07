@@ -21,11 +21,23 @@ except ImportError:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def documents(path):
-    """(name, schema, document) for each document in a file."""
+def documents(path, current):
+    """(name, schema, document) for each document in a file.
+
+    A case of the batch vector file expects a batch with the spec version
+    the file was made for. Section 13 has not changed since, so the vectors
+    still apply: as in tests/build.rs, a batch with the file's version is
+    checked as one of the current version.
+    """
     doc = json.load(open(path))
     if "cases" in doc and "destinations" in doc:
-        return [(f"{path} {case['id']}", "batch", case["expected"]) for case in doc["cases"]]
+        out = []
+        for case in doc["cases"]:
+            batch = dict(case["expected"])
+            if batch.get("spec_version") == doc["spec_version"]:
+                batch["spec_version"] = current
+            out.append((f"{path} {case['id']}", "batch", batch))
+        return out
     return [(path, "batch" if "transactions" in doc else "report", doc)]
 
 
@@ -37,9 +49,10 @@ def main():
         schema = json.load(open(os.path.join(ROOT, "spec", f"{name}.schema.json")))
         jsonschema.Draft202012Validator.check_schema(schema)
         validators[name] = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
+    current = validators["batch"].schema["properties"]["spec_version"]["const"]
     failed = 0
     for path in sys.argv[1:]:
-        for name, kind, doc in documents(path):
+        for name, kind, doc in documents(path, current):
             errors = sorted(validators[kind].iter_errors(doc), key=lambda e: list(e.absolute_path))
             if errors:
                 failed += 1
