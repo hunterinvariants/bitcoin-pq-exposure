@@ -34,7 +34,7 @@ pub use net::{CertificatePin, Connection, ServerAddress};
 pub use rpc::Rpc;
 
 use crate::script::sha256;
-use crate::source::{AsOf, ChainSource, ScriptHistory, SourceError, TransactionSource};
+use crate::source::{server_text, AsOf, ChainSource, ScriptHistory, SourceError, TransactionSource};
 use bitcoin::block::Header;
 use bitcoin::{consensus, Transaction};
 use rpc::{read, txid, Tip};
@@ -71,9 +71,12 @@ impl<C: Rpc> ElectrumSource<C> {
         let client_name = format!("pq-exposure/{}", env!("CARGO_PKG_VERSION"));
         let answer = client.call("server.version", vec![client_name.into(), PROTOCOL_VERSION.into()])?;
         let (server, protocol): (String, String) = read("server.version", answer)?;
+        // The name is shown and goes into errors: only its printable part is kept.
+        let server = server_text(&server, 100);
         if protocol != PROTOCOL_VERSION && !protocol.starts_with(&format!("{PROTOCOL_VERSION}.")) {
             return Err(SourceError::Backend(format!(
-                "{server} answers with protocol {protocol}; this client speaks {PROTOCOL_VERSION}"
+                "{server} answers with protocol {}; this client speaks {PROTOCOL_VERSION}",
+                server_text(&protocol, 20)
             )));
         }
         let tip: Tip = read("blockchain.headers.subscribe", client.call("blockchain.headers.subscribe", vec![])?)?;

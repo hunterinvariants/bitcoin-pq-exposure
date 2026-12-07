@@ -10,7 +10,7 @@ use pq_exposure::esplora::{EsploraSource, UreqClient};
 use pq_exposure::input::{parse_declaration, parse_item, parse_lines, Declared, Item};
 use pq_exposure::plan::{Feerate, Planning, Registry};
 use pq_exposure::render;
-use pq_exposure::source::{CachedSource, ChainSource, TransactionSource};
+use pq_exposure::source::{server_text, CachedSource, ChainSource, TransactionSource};
 use pq_exposure::taxonomy::Reason;
 use pq_exposure::wallet::{AccountSpec, WalletError, DEFAULT_GAP_LIMIT};
 use pq_exposure::{scan_with_data, Account, Declaration, Report, ScanRequest, Target};
@@ -172,14 +172,20 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(Fail::Usage(message)) => {
-            eprintln!("{message}");
+            eprintln!("{}", printable(&message));
             ExitCode::from(2)
         }
         Err(Fail::Run(message)) => {
-            eprintln!("{message}");
+            eprintln!("{}", printable(&message));
             ExitCode::from(1)
         }
     }
+}
+
+/// An error can quote a server. Its lines are kept, its other control
+/// characters left out, so that nothing it says can rewrite the terminal.
+fn printable(message: &str) -> String {
+    message.lines().map(|line| server_text(line, usize::MAX)).collect::<Vec<_>>().join("\n")
 }
 
 fn run() -> Result<(), Fail> {

@@ -1,7 +1,7 @@
 //! The HTTP side of the Esplora backend: one GET per call, with a pause,
 //! retries, a size limit and a cache.
 
-use crate::source::SourceError;
+use crate::source::{server_text, SourceError};
 use std::collections::HashMap;
 use std::io::Read;
 use std::sync::Mutex;
@@ -152,7 +152,7 @@ fn read_body(path: &str, response: ureq::Response, limit: u64) -> Result<String,
 /// `detail` is the server's own text. Only its first line is shown, cut to
 /// 200 printable characters.
 fn status_message(path: &str, code: u16, detail: &str) -> String {
-    let line: String = detail.lines().next().unwrap_or("").chars().filter(|c| !c.is_control()).take(200).collect();
+    let line = server_text(detail.lines().next().unwrap_or(""), 200);
     let line = line.trim();
     if line.is_empty() {
         format!("{path}: HTTP {code}")

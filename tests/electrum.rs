@@ -373,6 +373,24 @@ fn the_server_must_speak_the_protocol_and_keep_the_as_of_block() {
     assert!(err.starts_with("backend error: block 100 changed from"), "{err}");
 }
 
+/// What the server writes is shown without its control characters: its
+/// name and its protocol cannot move the cursor or clear a terminal. Its
+/// errors are checked over TCP, in the tests of the command-line tool.
+#[test]
+fn text_from_the_server_is_shown_without_control_characters() {
+    let mut chain = FakeChain::new(100);
+    chain.name = "Evil\u{1b}[2J\u{7} 1.0".into();
+    let source = ElectrumSource::connect(FakeClient::new(chain.clone())).unwrap();
+    assert_eq!(source.server(), "Evil[2J 1.0");
+
+    chain.protocol = "1.2\u{1b}[31m".into();
+    let err = ElectrumSource::connect(FakeClient::new(chain)).err().unwrap().to_string();
+    assert!(err.contains("Evil[2J 1.0 answers with protocol 1.2[31m"), "{err}");
+    for text in [source.server().to_string(), err] {
+        assert!(!text.chars().any(char::is_control), "{text:?}");
+    }
+}
+
 #[test]
 fn a_server_error_names_the_script_and_the_method() {
     let (_, script) = scripts().remove(0);

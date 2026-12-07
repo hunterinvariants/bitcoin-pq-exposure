@@ -535,6 +535,19 @@ fn a_scan_and_a_build_through_electrum() {
 }
 
 #[test]
+fn the_server_name_reaches_the_terminal_without_control_characters() {
+    let (mut chain, script) = spent_p2wpkh();
+    chain.name = "Evil\u{1b}]0;title\u{7}\u{1b}[2J 1.0".into();
+    chain.fail.insert("blockchain.scripthash.get_history".into(), "gone\u{1b}[1;1H\u{1b}[2K".into());
+    let (address, _) = spawn_tcp(Arc::new(Mutex::new(chain)), Quirks::default());
+    let output = run(&["scan", "--electrum", &address, &format!("script:{}", hex::encode(&script))], "");
+    assert_eq!(output.status.code(), Some(1), "{}", stderr(&output));
+    assert!(stderr(&output).contains("Evil]0;title[2J 1.0"), "{}", stderr(&output));
+    assert!(stderr(&output).contains("gone[1;1H[2K"), "{}", stderr(&output));
+    assert!(!stderr(&output).chars().any(|c| c.is_control() && c != '\n'), "{:?}", stderr(&output));
+}
+
+#[test]
 fn the_server_options_are_checked_before_any_request() {
     let (address, seen) = spawn_tcp(Arc::new(Mutex::new(FakeChain::new(TIP))), Quirks::default());
     let tls = address.replace("tcp://", "ssl://");

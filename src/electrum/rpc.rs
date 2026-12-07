@@ -1,7 +1,7 @@
 //! The messages of the Electrum protocol: JSON-RPC requests and responses,
 //! one per line, and the answers this backend reads.
 
-use crate::source::SourceError;
+use crate::source::{server_text, SourceError};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -39,14 +39,14 @@ pub(super) enum Message {
 
 /// Reads one line from the server.
 pub(super) fn parse_message(line: &[u8]) -> Result<Message, SourceError> {
-    let value: Value =
-        serde_json::from_slice(line).map_err(|e| SourceError::Backend(format!("the server sent no JSON: {e}")))?;
+    let value: Value = serde_json::from_slice(line)
+        .map_err(|e| SourceError::Backend(format!("the server sent no JSON: {}", text(&e))))?;
     let Value::Object(object) = value else {
         return Err(SourceError::Backend("the server sent a JSON value that is not an object".into()));
     };
     match object.get("id") {
         Some(Value::Number(n)) => {
-            let id = n.as_u64().ok_or_else(|| SourceError::Backend(format!("the server sent the id {n}")))?;
+            let id = n.as_u64().ok_or_else(|| SourceError::Backend(format!("the server sent the id {}", text(n))))?;
             let outcome = match object.get("error") {
                 Some(error) if !error.is_null() => Err(error_text(error)),
                 _ => Ok(object.get("result").cloned().unwrap_or(Value::Null)),
@@ -55,25 +55,31 @@ pub(super) fn parse_message(line: &[u8]) -> Result<Message, SourceError> {
         }
         None | Some(Value::Null) if object.contains_key("method") => Ok(Message::Notification),
         None | Some(Value::Null) => Err(SourceError::Backend("the server sent an answer without an id".into())),
-        Some(other) => Err(SourceError::Backend(format!("the server sent the id {other}"))),
+        Some(other) => Err(SourceError::Backend(format!("the server sent the id {}", text(other)))),
     }
 }
 
 /// The text of an error object, or of an error given as a plain value.
 fn error_text(error: &Value) -> String {
     match error {
-        Value::String(text) => text.clone(),
+        Value::String(message) => server_text(message, 200),
         Value::Object(object) => match object.get("message") {
-            Some(Value::String(text)) => text.clone(),
-            _ => error.to_string(),
+            Some(Value::String(message)) => server_text(message, 200),
+            _ => text(error),
         },
-        other => other.to_string(),
+        other => text(other),
     }
+}
+
+/// Something the server sent, written out to be shown in an error.
+fn text(value: &impl std::fmt::Display) -> String {
+    server_text(&value.to_string(), 200)
 }
 
 /// Reads a result as `T`, naming the method in the error.
 pub(super) fn read<T: DeserializeOwned>(method: &str, value: Value) -> Result<T, SourceError> {
-    serde_json::from_value(value).map_err(|e| SourceError::Backend(format!("{method}: unexpected answer: {e}")))
+    serde_json::from_value(value)
+        .map_err(|e| SourceError::Backend(format!("{method}: unexpected answer: {}", text(&e))))
 }
 
 /// `blockchain.headers.subscribe`: the server's tip.
@@ -123,7 +129,7 @@ pub(super) fn txid(method: &str, text: &str) -> Result<String, SourceError> {
     if text.len() == 64 && text.bytes().all(|b| b.is_ascii_hexdigit()) {
         Ok(text.to_ascii_lowercase())
     } else {
-        Err(SourceError::Backend(format!("{method}: {text:?} is not a transaction id")))
+        Err(SourceError::Backend(format!("{method}: expected a transaction id")))
     }
 }
 
@@ -151,6 +157,16 @@ mod tests {
         assert_eq!(null_result, Message::Response { id: 6, outcome: Ok(Value::Null) });
         let pushed = parse_message(br#"{"jsonrpc":"2.0","method":"blockchain.headers.subscribe","params":[{}]}"#);
         assert_eq!(pushed.unwrap(), Message::Notification);
+    }
+
+    #[test]
+    fn an_error_is_kept_without_control_characters() {
+        let error = parse_message(b"{\"id\":4,\"error\":{\"code\":1,\"message\":\"gone\\u001b[2J\\r\\n\"}}");
+        assert_eq!(error.unwrap(), Message::Response { id: 4, outcome: Err("gone[2J".into()) });
+        let error = parse_message(b"{\"id\":5,\"error\":\"x\\u0007y\"}").unwrap();
+        assert_eq!(error, Message::Response { id: 5, outcome: Err("xy".into()) });
+        let long = parse_message(format!("{{\"id\":6,\"error\":\"{}\"}}", "a".repeat(1000)).as_bytes()).unwrap();
+        assert_eq!(long, Message::Response { id: 6, outcome: Err("a".repeat(200)) });
     }
 
     #[test]

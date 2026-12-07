@@ -466,6 +466,32 @@ fn the_unspent_outputs_a_server_lists_are_checked() {
 }
 
 #[test]
+fn text_the_server_sends_is_not_repeated_with_control_characters() {
+    let vectors = Vectors::load();
+    let script = hex::decode("51").unwrap();
+    let hash = script_hash(&script);
+    let page = json!([{
+        "txid": "11".repeat(32),
+        "status": {"confirmed": true, "block_height": 100},
+        "vin": [{"txid": "22".repeat(32), "vout": 0, "prevout": {"scriptpubkey": "zz\u{1b}[2J"}}],
+        "vout": []
+    }]);
+    let mut mock = with_tip(&vectors);
+    mock.bodies.insert(format!("/scripthash/{hash}"), stats(1, 1));
+    mock.bodies.insert(format!("/scripthash/{hash}/utxo"), "[]".into());
+    mock.bodies.insert(format!("/scripthash/{hash}/txs/chain"), page.to_string());
+    let err = EsploraSource::connect(mock).unwrap().history(&script).unwrap_err().to_string();
+    assert!(err.ends_with("/txs/chain: a scriptpubkey is not hex"), "{err}");
+
+    let mut mock = with_tip(&vectors);
+    // the escape in JSON: the string read holds the control character
+    mock.bodies.insert(format!("/scripthash/{hash}"), r#"{"chain_stats": "\u001b[2J"}"#.into());
+    let err = EsploraSource::connect(mock).unwrap().history(&script).unwrap_err().to_string();
+    assert!(err.contains("invalid type"), "{err}");
+    assert!(!err.contains('\u{1b}'), "{err:?}");
+}
+
+#[test]
 fn max_pages_without_a_spend_is_an_error() {
     let vectors = Vectors::load();
     let script = hex::decode("51").unwrap();

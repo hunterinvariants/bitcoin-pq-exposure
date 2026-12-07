@@ -7,16 +7,18 @@ use crate::source::SourceError;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::fmt;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::str::FromStr;
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
-/// How long one answer may take. A server can take a while for a long
-/// history.
-const READ_TIMEOUT: Duration = Duration::from_secs(300);
+/// How long the answers to one group of requests may take, all of them. A
+/// server can take a while for a long history. The time counts from the
+/// send to the last byte, so a server that sends a few bytes at a time
+/// cannot hold the scan.
+const ANSWER_TIME: Duration = Duration::from_secs(300);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(60);
 /// The longest line that is read. The history of a script with many
 /// transactions can be several megabytes.
@@ -106,6 +108,15 @@ enum Stream {
     Tls(Box<rustls::StreamOwned<rustls::ClientConnection, TcpStream>>),
 }
 
+impl Stream {
+    fn socket(&self) -> &TcpStream {
+        match self {
+            Self::Plain(s) => s,
+            Self::Tls(s) => &s.sock,
+        }
+    }
+}
+
 impl Read for Stream {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         match self {
@@ -155,7 +166,7 @@ impl Connection {
         }
         let fail = |what: &str, e: &dyn fmt::Display| SourceError::Backend(format!("{address}: {what}: {e}"));
         let tcp = connect_tcp(address).map_err(|e| fail("cannot connect", &e))?;
-        tcp.set_read_timeout(Some(READ_TIMEOUT)).map_err(|e| fail("socket", &e))?;
+        tcp.set_read_timeout(Some(ANSWER_TIME)).map_err(|e| fail("socket", &e))?;
         tcp.set_write_timeout(Some(WRITE_TIMEOUT)).map_err(|e| fail("socket", &e))?;
         let stream = if address.tls {
             Stream::Tls(Box::new(tls::handshake(&address.host, tcp, pin).map_err(|e| fail("TLS", &e))?))
@@ -199,10 +210,11 @@ impl Connection {
             .and_then(|()| stream.flush())
             .map_err(|e| Failure::Broken(self.error(&format!("send: {e}"))))?;
 
+        let deadline = Instant::now() + ANSWER_TIME;
         let mut results: Vec<Value> = vec![Value::Null; requests.len()];
         let mut first_error: Option<SourceError> = None;
         while !ids.is_empty() {
-            let line = read_line(&mut inner.reader).map_err(|e| Failure::Broken(self.error(&e)))?;
+            let line = read_line(&mut inner.reader, deadline).map_err(|e| Failure::Broken(self.error(&e)))?;
             if line.iter().all(u8::is_ascii_whitespace) {
                 continue;
             }
@@ -277,23 +289,45 @@ fn connect_tcp(address: &ServerAddress) -> std::io::Result<TcpStream> {
     Err(last.unwrap_or_else(|| std::io::Error::other("the host has no address")))
 }
 
-/// One line, without its end. An error at the end of the stream or past
-/// [`MAX_LINE`].
-fn read_line(reader: &mut BufReader<Stream>) -> Result<Vec<u8>, String> {
+/// One line, without its end. An error at the end of the stream, past
+/// [`MAX_LINE`], or when the deadline has passed.
+fn read_line(reader: &mut BufReader<Stream>, deadline: Instant) -> Result<Vec<u8>, String> {
+    let late = || format!("no answer within {} seconds", ANSWER_TIME.as_secs());
     let mut line = Vec::new();
-    let read = reader.by_ref().take(MAX_LINE + 1).read_until(b'\n', &mut line).map_err(|e| e.to_string())?;
-    if read == 0 {
-        return Err("the server closed the connection".into());
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(late());
+        }
+        // Each read waits no longer than what is left.
+        reader.get_ref().socket().set_read_timeout(Some(left)).map_err(|e| e.to_string())?;
+        let buffer = match reader.fill_buf() {
+            Ok(buffer) => buffer,
+            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+            Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut) => return Err(late()),
+            Err(e) => return Err(e.to_string()),
+        };
+        if buffer.is_empty() {
+            return Err(if line.is_empty() {
+                "the server closed the connection".into()
+            } else {
+                "the server closed the connection in the middle of an answer".into()
+            });
+        }
+        let end = buffer.iter().position(|b| *b == b'\n');
+        let take = end.map_or(buffer.len(), |i| i + 1);
+        line.extend_from_slice(&buffer[..take]);
+        reader.consume(take);
+        if end.is_some() {
+            line.pop();
+        }
+        if line.len() as u64 > MAX_LINE {
+            return Err(format!("an answer longer than {MAX_LINE} bytes"));
+        }
+        if end.is_some() {
+            return Ok(line);
+        }
     }
-    if line.last() != Some(&b'\n') {
-        return Err(if line.len() as u64 > MAX_LINE {
-            format!("an answer longer than {MAX_LINE} bytes")
-        } else {
-            "the server closed the connection in the middle of an answer".into()
-        });
-    }
-    line.pop();
-    Ok(line)
 }
 
 #[cfg(test)]
@@ -337,5 +371,56 @@ mod tests {
         assert_eq!(("ab".repeat(31) + "cd").parse::<CertificatePin>().unwrap(), pin);
         assert!("ab".repeat(31).parse::<CertificatePin>().is_err());
         assert!("zz".repeat(32).parse::<CertificatePin>().is_err());
+    }
+
+    /// A reader on a local connection whose other end `serve` writes to.
+    fn served(serve: impl FnOnce(TcpStream) + Send + 'static) -> BufReader<Stream> {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        std::thread::spawn(move || serve(listener.accept().unwrap().0));
+        BufReader::new(Stream::Plain(TcpStream::connect(address).unwrap()))
+    }
+
+    #[test]
+    fn an_answer_sent_a_few_bytes_at_a_time_runs_out_of_time() {
+        let mut reader = served(|mut stream| {
+            for _ in 0..100 {
+                if stream.write_all(b"{").is_err() {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        });
+        let start = Instant::now();
+        let err = read_line(&mut reader, start + Duration::from_millis(300)).unwrap_err();
+        assert!(err.starts_with("no answer within"), "{err}");
+        assert!(start.elapsed() < Duration::from_secs(1), "{:?}", start.elapsed());
+    }
+
+    #[test]
+    fn a_silent_server_runs_out_of_time() {
+        let mut reader = served(|stream| {
+            std::thread::sleep(Duration::from_secs(2));
+            drop(stream);
+        });
+        let start = Instant::now();
+        let err = read_line(&mut reader, start + Duration::from_millis(200)).unwrap_err();
+        assert!(err.starts_with("no answer within"), "{err}");
+        assert!(start.elapsed() < Duration::from_secs(1), "{:?}", start.elapsed());
+    }
+
+    #[test]
+    fn lines_are_read_whole_within_the_time() {
+        let mut reader = served(|mut stream| {
+            for part in [&b"{\"id\":"[..], b"1}\n{\"id\"", b":2}\n", b"half"] {
+                stream.write_all(part).unwrap();
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        });
+        let deadline = Instant::now() + Duration::from_secs(5);
+        assert_eq!(read_line(&mut reader, deadline).unwrap(), br#"{"id":1}"#);
+        assert_eq!(read_line(&mut reader, deadline).unwrap(), br#"{"id":2}"#);
+        let err = read_line(&mut reader, deadline).unwrap_err();
+        assert_eq!(err, "the server closed the connection in the middle of an answer");
     }
 }

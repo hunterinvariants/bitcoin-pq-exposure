@@ -1,15 +1,17 @@
 //! The JSON an Esplora server answers with, and the checks on what is read
 //! from it.
 
-use crate::source::SourceError;
+use crate::source::{server_text, SourceError};
 use serde::Deserialize;
 
 pub(super) fn parse_json<T: for<'a> Deserialize<'a>>(path: &str, body: &str) -> Result<T, SourceError> {
-    serde_json::from_str(body).map_err(|e| SourceError::Backend(format!("{path}: {e}")))
+    serde_json::from_str(body)
+        .map_err(|e| SourceError::Backend(format!("{path}: {}", server_text(&e.to_string(), 200))))
 }
 
 pub(super) fn parse_height(path: &str, text: &str) -> Result<u32, SourceError> {
-    text.parse::<u32>().map_err(|_| SourceError::Backend(format!("{path}: expected a block height, got {text}")))
+    text.parse::<u32>()
+        .map_err(|_| SourceError::Backend(format!("{path}: expected a block height, got {}", server_text(text, 40))))
 }
 
 pub(super) fn as_u32(path: &str, value: u64) -> Result<u32, SourceError> {

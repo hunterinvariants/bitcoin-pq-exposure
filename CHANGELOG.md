@@ -25,6 +25,13 @@ of its own; a report names the one it follows in `spec_version`.
   created a listed output. An output the history pages show spent is
   refused. Every txid the server sends must be 64 hex digits before it is
   used in a request or the report.
+- Text a server sends, such as its name, its error messages or a value
+  that does not parse, is shown without control characters and cut to 200
+  characters, so that it cannot rewrite the terminal. The tool prints its
+  errors the same way. `source::server_text` is the filter.
+- Electrum: the answers to one group of requests must arrive within 300
+  seconds, all of them. Until now each read could take 300 seconds, so a
+  server sending a byte at a time could hold the scan for good.
 
 ## 0.3.0
 

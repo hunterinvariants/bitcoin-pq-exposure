@@ -141,7 +141,7 @@ impl<C: HttpGet> EsploraSource<C> {
             let Some(prevout) = &input.prevout else {
                 continue;
             };
-            if !script_is(&prevout.scriptpubkey, script)? {
+            if !script_is(path, &prevout.scriptpubkey, script)? {
                 continue;
             }
             let prev_txid = input
@@ -156,7 +156,7 @@ impl<C: HttpGet> EsploraSource<C> {
             });
         }
         for (index, output) in tx.vout.iter().enumerate() {
-            if script_is(&output.scriptpubkey, script)? {
+            if script_is(path, &output.scriptpubkey, script)? {
                 consider_output(
                     first_output,
                     OutputRef { txid: id.clone(), vout: as_u32(path, index as u64)?, height },
@@ -242,9 +242,9 @@ fn consider_output(slot: &mut Option<OutputRef>, output: OutputRef) {
     }
 }
 
-fn script_is(hex_text: &str, script: &[u8]) -> Result<bool, SourceError> {
+fn script_is(path: &str, hex_text: &str, script: &[u8]) -> Result<bool, SourceError> {
     match hex::decode(hex_text) {
         Ok(bytes) => Ok(bytes == script),
-        Err(_) => Err(SourceError::Backend(format!("scriptpubkey is not hex: {hex_text}"))),
+        Err(_) => Err(SourceError::Backend(format!("{path}: a scriptpubkey is not hex"))),
     }
 }

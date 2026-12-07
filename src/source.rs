@@ -78,6 +78,13 @@ impl fmt::Display for SourceError {
 
 impl std::error::Error for SourceError {}
 
+/// Text a server sent, fit to show: its control characters, which could
+/// move the cursor or rewrite what a terminal shows, are left out, and it
+/// is cut to `max` characters.
+pub fn server_text(text: &str, max: usize) -> String {
+    text.chars().filter(|c| !c.is_control()).take(max).collect()
+}
+
 pub trait ChainSource {
     /// Short name for the report, for example `memory` or `esplora`.
     fn kind(&self) -> &'static str;
