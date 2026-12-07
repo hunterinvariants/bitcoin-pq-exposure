@@ -75,7 +75,8 @@ struct ScanArgs {
     #[arg(long, value_name = "SAT_PER_VB")]
     feerate: Option<String>,
     /// Plan with this migration-target registry file instead of registry
-    /// 2026-12, which is built in. Needs --feerate.
+    /// 2026-12, which is built in. A file of an older version is refused.
+    /// Needs --feerate.
     #[arg(long, value_name = "FILE")]
     registry: Option<String>,
     /// json is the report as specified. markdown is the same report for
@@ -468,7 +469,7 @@ fn read_planning(args: &ScanArgs) -> Result<Option<Planning>, Fail> {
             let text = std::fs::read_to_string(path).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
             let registry: Registry =
                 serde_json::from_str(&text).map_err(|e| Fail::Usage(format!("{path}: not a registry: {e}")))?;
-            registry.check().map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
+            registry.check_replaces(&Registry::builtin()).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
             registry
         }
     };

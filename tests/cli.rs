@@ -281,6 +281,19 @@ fn a_feerate_adds_the_plan() {
     assert!(output.status.success(), "{}", stderr(&output));
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["registry_version"], "2027-01-test");
+
+    // an older registry, or one whose version has no year and month, is refused
+    let refused = [("2026-06", "registry 2026-06 is older than registry 2026-12"), ("next", "does not start with")];
+    for (version, expected) in refused {
+        registry["registry_version"] = json!(version);
+        std::fs::write(&file, registry.to_string()).unwrap();
+        let output = run(
+            &["scan", "--esplora", &server.url, "--delay-ms", "0", "--feerate", "1", "--registry", path, &item],
+            "",
+        );
+        assert_eq!(output.status.code(), Some(2), "{version}: {}", stderr(&output));
+        assert!(stderr(&output).contains(expected), "{version}: {}", stderr(&output));
+    }
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

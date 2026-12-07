@@ -37,7 +37,9 @@ type that protects against a faster attacker is active.
 The targets come from registry `2026-12`, which is built into the tool and
 published as [`spec/registry/2026-12.json`](../spec/registry/2026-12.json).
 Proposed output types such as BIP-360 are listed for information and never
-chosen. `--registry FILE` plans with a newer registry file instead.
+chosen. `--registry FILE` plans with a newer registry file instead. A
+registry version starts with its year and month, and a file of an earlier
+month than the built-in registry is refused.
 
 ## Unsigned transactions
 

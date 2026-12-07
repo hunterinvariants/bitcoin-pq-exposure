@@ -127,6 +127,29 @@ impl Registry {
         Ok(registry)
     }
 
+    /// Checks a registry read in place of `current`, such as the built-in
+    /// one: it meets the rules of section 9 and is not older. A registry
+    /// version starts with its year and month, such as `2026-12`, and a
+    /// registry of an earlier month is older.
+    pub fn check_replaces(&self, current: &Registry) -> Result<(), String> {
+        self.check()?;
+        let month = |r: &Registry| {
+            version_month(&r.registry_version).ok_or_else(|| {
+                format!(
+                    "registry version {:?} does not start with a year and month, such as 2026-12",
+                    r.registry_version
+                )
+            })
+        };
+        if month(self)? < month(current)? {
+            return Err(format!(
+                "registry {} is older than registry {}",
+                self.registry_version, current.registry_version
+            ));
+        }
+        Ok(())
+    }
+
     /// The rules a registry must meet before a plan uses it.
     pub fn check(&self) -> Result<(), String> {
         if self.registry_version.trim().is_empty() {
@@ -254,9 +277,50 @@ impl Registry {
     }
 }
 
+/// The year and month a registry version starts with: `(2026, 12)` for
+/// `2026-12` and for `2026-12-test`. `None` unless it starts with `YYYY-MM`
+/// and the next character, if any, is not a digit.
+fn version_month(version: &str) -> Option<(u16, u8)> {
+    let b = version.as_bytes();
+    let number = |from: usize, to: usize| {
+        b.get(from..to)?.iter().try_fold(0u16, |n, &c| c.is_ascii_digit().then(|| n * 10 + u16::from(c - b'0')))
+    };
+    let year = number(0, 4)?;
+    let month = u8::try_from(number(5, 7)?).ok()?;
+    let shape = b[4] == b'-' && !b.get(7).is_some_and(u8::is_ascii_digit) && (1..=12).contains(&month);
+    shape.then_some((year, month))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_version_starts_with_its_year_and_month() {
+        assert_eq!(version_month("2026-12"), Some((2026, 12)));
+        assert_eq!(version_month("2027-01-test"), Some((2027, 1)));
+        for bad in
+            ["", "2026", "2026-1", "2026-13", "2026-00", "2026_12", "2026-123", "+026-12", "next", "2026-1\u{e9}"]
+        {
+            assert_eq!(version_month(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_registry_may_replace_one_of_the_same_month_or_an_earlier_one() {
+        let builtin = Registry::builtin();
+        let with_version = |v: &str| Registry { registry_version: v.into(), ..builtin.clone() };
+        for newer in ["2026-12", "2026-12-fix", "2027-01-test", "2030-06"] {
+            assert_eq!(with_version(newer).check_replaces(&builtin), Ok(()), "{newer}");
+        }
+        let older = with_version("2026-06").check_replaces(&builtin).unwrap_err();
+        assert_eq!(older, "registry 2026-06 is older than registry 2026-12");
+        let unknown = with_version("next").check_replaces(&builtin).unwrap_err();
+        assert!(unknown.contains("\"next\" does not start with a year and month"), "{unknown}");
+        let mut broken = with_version("2027-01");
+        broken.entries.clear();
+        assert!(broken.check_replaces(&builtin).is_err());
+    }
 
     #[test]
     fn the_builtin_registry_follows_its_rules() {

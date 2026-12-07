@@ -3,6 +3,16 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
+## Unreleased
+
+Reports still follow spec 0.5.0.
+
+- `--registry FILE` refuses a registry older than the built-in registry
+  `2026-12`, as `docs/migration.md` says it takes a newer one. A registry
+  version starts with its year and month; a file whose version does not is
+  refused too. It took a file of any version.
+- `Registry::check_replaces` makes the same check for the library.
+
 ## 0.5.2
 
 Reports still follow spec 0.5.0.
