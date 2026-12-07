@@ -68,6 +68,9 @@ of its own; a report names the one it follows in `spec_version`.
 - CI runs the regtest tests on every push to `main` and every pull
   request: Fulcrum 2.1.4 with `max_history = 1000` in front of Bitcoin
   Core 32.1, on a new chain, both downloaded at a pinned SHA-256.
+- The README is shorter. `docs/scan.md` describes the items, options,
+  declarations and servers of a scan, and CONTRIBUTING.md what the tests
+  cover.
 
 ## 0.3.0
 
