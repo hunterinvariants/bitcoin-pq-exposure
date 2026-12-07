@@ -2,9 +2,12 @@
 name = "pq-exposure"
 version = "0.5.1"
 edition = "2021"
-description = "Classifies Bitcoin outputs by how far their public keys are exposed to a quantum attacker"
+description = "Classifies Bitcoin outputs by how exposed their public keys are to a quantum attacker"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/hunterinvariants/bitcoin-pq-exposure"
+readme = "README.md"
+keywords = ["bitcoin", "post-quantum", "psbt", "descriptors", "electrum"]
+categories = ["cryptography::cryptocurrencies", "command-line-utilities"]
 rust-version = "1.82"
 
 [dependencies]

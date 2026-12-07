@@ -8,64 +8,58 @@
 [![Unsafe code: forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen)](src/lib.rs)
 [![Private keys: never needed](https://img.shields.io/badge/private%20keys-never%20needed-brightgreen)](SECURITY.md)
 [![Spec: exposure taxonomy 0.5.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.5.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 
-This scanner finds Bitcoin outputs whose public keys are already exposed to
-an attacker with a quantum computer. It only reads public chain data, and for
-each key it tells you whether it is exposed and why.
+`pq-exposure` classifies Bitcoin outputs by how exposed their public keys
+are to an attacker with a quantum computer. It reads public chain data
+only, creates no keys and signs nothing. For each key it says whether the
+key is already public and which transaction made it so, and it can write
+the move of the exposed coins as unsigned transactions (PSBT) for the
+wallet that holds them to check and sign.
 
-It counts keys, not addresses. One of the test vectors is a P2WPKH address
-that was never spent from, and its key is public anyway: a spend from the
-nested SegWit address (P2SH-P2WPKH) of the same key showed it.
+[Quick start](#quick-start) · [Why](#why) · [Scan](#scan) ·
+[Plan a migration](#plan-a-migration) · [Check it yourself](#check-it-yourself) ·
+[Use the library](#use-the-library) · [Repository](#repository) ·
+[Known limits](#known-limits) · [License](#license)
 
-## Check it yourself
+## Quick start
 
-Needs Rust 1.82 or newer and Python 3. The first three steps need no
-network.
-
-**The tests.** Without `--all-features`, only the tests that need no optional
-feature run. Those that need a live server or a regtest node run only with
-`--ignored`. CI runs the regtest tests on every change, against Fulcrum in
-front of Bitcoin Core. One of them scans a wallet with exposed coins on a
-regtest node, writes the batch, checks the key origins of each input
-against the node's wallet, has that wallet sign it, and scans again to find
-nothing exposed.
+Needs Rust 1.82 or newer.
 
 ```bash
+git clone https://github.com/hunterinvariants/bitcoin-pq-exposure && cd bitcoin-pq-exposure
 cargo test --all-features
+cargo run --features cli -- scan --esplora https://blockstream.info/api --format markdown bc1qr3zln6475yp6lpcjtjs7y4r2td9mgs8jpc3u0m
 ```
 
-**Three checkers**, each written apart from the library, in Python with the
-standard library only. They report `19 vectors, 0 failed`, `27 of 27
-passed` and `22 of 22 passed`. The first checks what the exposure vectors
-claim, the second computes every size, fee and plan of the plan vectors again,
-and the third reads every PSBT of the batch vectors with its own parser and
-applies the rules of spec section 13.
+The tests need no network. The scan reads a public Esplora server and
+reports the address of test vector `tv07`: nothing was ever spent from it,
+yet its key is public, because a spend from the nested SegWit address
+(P2SH-P2WPKH) of the same key showed it. The report names that
+transaction.
 
-```bash
-python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
-python3 tools/check_plan.py
-python3 tools/check_batch.py
-```
+## Why
 
-**A report in, a plan out.** [`samples/`](samples/) holds three scans, each
-with its input, the report as JSON and as Markdown, and the plan. In
-[`samples/test-vectors.md`](samples/test-vectors.md) every key group shows its
-class, its reasons and the transaction that proves them, the plan action with
-its code, and every migration option with its size and fee. `tests/render.rs`
-writes that report again from the vector file and fails if one byte differs.
+Most outputs lock coins to a hash of a public key, and the key appears on
+chain only when the output is spent. An attacker who can compute a private
+key from its public key, as a large enough quantum computer could, can take
+every coin whose key is already public. Many are: the key is in the output
+itself for P2PK, bare multisig and taproot outputs, and once a key has
+signed, it is public for every coin still on it. By Glassnode's count,
+6.04M BTC, 30.2% of the issued supply, sat on public keys in May 2026:
+1.92M BTC in output types that show the key, and 4.12M BTC on keys that
+address reuse, partial spends or custody practice made public
+([Measuring Bitcoin's Quantum-Exposed Supply](https://research.glassnode.com/measuring-bitcoins-quantum-exposed-supply/),
+20 May 2026).
 
-**Against mainnet.** The first command checks the 19 vectors against the chain
-as of block 978700 and ends with `19 vectors, 0 failed`. The second scans
-account 0 of the BIP-84 test wallet, whose seed is public: its 40 used keys
-are all exposed, each with the transaction that showed it.
-[`samples/bip84-test-wallet.md`](samples/bip84-test-wallet.md) is the same
-scan at block 978844.
-
-```bash
-python3 tools/check_vectors.py spec/test-vectors/v0.1.json
-cargo run --features cli -- scan --esplora https://blockstream.info/api --feerate 5 --format markdown \
-  'wpkh([73c5da0a/84h/0h/0h]xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V/<0;1>/*)'
-```
+A holder needs to know which of their own coins those are, and the
+addresses alone do not tell. One key hash stands behind three scripts,
+P2PKH, P2WPKH and P2SH-P2WPKH, and a spend from any of them shows the key
+for all three. The scanner therefore counts keys, not addresses: it reads
+the history of the sibling scripts of every key, reads a whole wallet from
+its descriptor, names the transaction behind every verdict, and ranks what
+to move first. What it decides follows a written
+[specification](spec/exposure-taxonomy.md) with test vectors from mainnet.
 
 ## Scan
 
@@ -76,26 +70,15 @@ cargo run --features cli -- scan --electrum tcp://127.0.0.1:50001 \
 ```
 
 An item is a mainnet address, `script:` and the scriptPubKey in hex, an
-output descriptor or an extended public key, such as account 0 of the
-BIP-84 test wallet in [Check it yourself](#check-it-yourself).
-`--input FILE` reads one item per line. For a wallet, the tool derives the
-scripts on this machine and looks each one up until `--gap` scripts in a
-row have never received anything. The report names a wallet by an account
-id, never by its key. Private keys are refused. Exposure the chain cannot
-show, such as an extended public key given to a service, can be declared.
+output descriptor or an extended public key; `--input FILE` reads one per
+line. A wallet's scripts are derived on this machine, and the report names
+the wallet by an account id, never by its key. Private keys are refused.
+The report is JSON as the specification defines it, and `--format markdown`
+prints it for people to read (see [`samples/`](samples/)).
 
-`--esplora` reads an Esplora server, `--electrum` an Electrum server such
-as your own electrs or Fulcrum. There is no default server. The server sees
-which scripts are looked up together, and so which addresses belong to one
-wallet: use your own server for a wallet that matters.
-[`docs/self-hosted.md`](docs/self-hosted.md) says how to run one.
-
-The report is JSON, as the specification defines it. `--format markdown`
-prints it for people to read instead, and `--markdown FILE` writes that
-next to the JSON. The readable report starts with the totals per class,
-lists every key group with the transaction that proves its class, and ends
-with what the scan cannot see. See [`samples/`](samples/).
-
+There is no default server. The server sees which scripts are looked up
+together, so use your own Electrum server for a wallet that matters;
+[`docs/self-hosted.md`](docs/self-hosted.md) says how.
 [`docs/scan.md`](docs/scan.md) describes every item and option, the
 declarations, and the limits of each server.
 
@@ -108,69 +91,33 @@ cargo run --features cli -- scan --esplora https://blockstream.info/api \
   --max-fee 20000 --psbt-dir batch > report.json
 ```
 
-`--feerate` adds a migration plan to the report, at that feerate in sat/vB.
-A key group whose key is exposed at rest gets `sweep` and a rank, and goes
-to an output on keys that were never used. A group whose key is still
-hidden behind a hash gets `hold`, because moving it would show the key.
-Each group moves on its own, since a transaction that spends two groups
-links them on chain.
+`--feerate` adds a migration plan to the report. A key group whose key is
+exposed at rest gets `sweep` and a rank; one whose key is still behind a
+hash gets `hold`, because moving it would show the key. `--to` writes each
+sweep as an unsigned transaction (PSBT, BIP-174) to a watch-only
+descriptor of the new wallet, and the wallet that holds the old keys checks
+and signs it. The batch names your new addresses and key origins: keep it
+to yourself.
 
-`--to` writes the sweeps as unsigned transactions in the PSBT format
-(BIP-174), to a watch-only descriptor of the wallet the coins should go to.
-The wallet that holds the old keys checks and signs them; the tool never
-signs. Keep the batch to yourself: unlike the report, it names your new
-addresses and the fingerprints and derivation paths of your keys.
-
-These targets protect coins at rest against an attacker who needs longer
-than a block to find a key. A sweep still shows the old key while it waits
-for confirmation, and coins moved now will have to move again once an
-output type that protects against a faster attacker is active.
-
+The targets protect coins at rest against an attacker who needs longer
+than a block to find a key. Coins moved now will have to move again once
+an output type that protects against a faster attacker is active.
 [`docs/migration.md`](docs/migration.md) describes the plan, the targets
 and how each transaction is built.
 
-## Still missing
+## Check it yourself
 
-- `MEMPOOL_REVEAL`. Only confirmed history is read.
-- The fee saved by moving several key groups in one transaction (rule P5).
-- Detection level 2 (a chain-wide index of revealed keys).
+The results can be checked without trusting the scanner.
+[`docs/verify.md`](docs/verify.md) has the commands and what each prints:
 
-## Repository
-
-- [`spec/exposure-taxonomy.md`](spec/exposure-taxonomy.md): the
-  specification: exposure classes, reason codes, scenarios, migration
-  targets, cost model, planning rules, unsigned transactions and report
-  fields. [`spec/registry/`](spec/registry/) holds the migration targets as
-  data, and [`spec/report.schema.json`](spec/report.schema.json) and
-  [`spec/batch.schema.json`](spec/batch.schema.json) are the JSON Schemas
-  of the report and the batch.
-- [`spec/test-vectors/`](spec/test-vectors/): 19 exposure vectors from
-  public mainnet outputs, pinned to block 978700, from the coinbase of
-  block 1 to an output of witness version 2, the P2MR example address of
-  BIP-360. The plan vectors check the cost model against 10 real inputs,
-  from a P2PK spend in block 170 to a taproot key-path spend, and give 9
-  sets of key groups their plan. The batch vectors are 10 batches of
-  unsigned transactions with every build code and input kind. The raw
-  transactions are in `fixtures/`.
-- [`src/`](src/): the Rust library, which implements detection level 1 of
-  the spec, and the `pq-exposure` command. The `esplora` and `electrum`
-  features read a server, `descriptors` reads output descriptors and
-  extended public keys and builds unsigned transactions, and `cli` is the
-  command.
-- [`tools/`](tools/): the three checkers, in Python with the standard
-  library only, `check_reports.py`, which validates reports and batches
-  against the schemas, and `check_msrv.py`, which checks the Rust version
-  every crate in `Cargo.lock` needs.
-- [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
-  vectors, a public test wallet, and the rewards of blocks 1 to 100.
-- [`docs/scan.md`](docs/scan.md): the items, options, declarations and
-  servers of a scan.
-- [`docs/migration.md`](docs/migration.md): the plan, its targets and the
-  unsigned transactions.
-- [`docs/self-hosted.md`](docs/self-hosted.md): how to scan through your own
-  Electrum server, and how to check it on a regtest node.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): how the code is laid out, what the
-  tests cover, and the checks a change passes.
+- the tests, among them a regtest run in CI that scans a wallet with
+  exposed coins, has Bitcoin Core sign the batch, and scans again to find
+  nothing exposed;
+- three checkers written apart from the library, in Python with the
+  standard library only, for the exposure, plan and batch vectors;
+- sample reports in [`samples/`](samples/) that the tests write again byte
+  for byte;
+- a check of the 19 exposure vectors against mainnet as of block 978700.
 
 ## Use the library
 
@@ -186,16 +133,50 @@ let report = scan(&ScanRequest { scripts: vec![script], ..Default::default() }, 
 println!("{}", serde_json::to_string_pretty(&report).unwrap());
 ```
 
-The same program is in `examples/scan_one.rs`:
+The same program is `examples/scan_one.rs`: `cargo run --example scan_one`.
 
-```bash
-cargo run --example scan_one
-```
+A source cannot make the scan report a reveal that is not in its data:
+`MemorySource::add_spend` takes the raw spending transaction, and a reveal
+counts only if the input carries bytes that hash to the commitment in the
+scriptPubKey.
 
-`MemorySource::add_spend` takes the raw spending transaction. The scan accepts
-a reveal only if the input carries bytes that hash to the commitment in the
-scriptPubKey, so a source cannot make it report a reveal that is not in the
-data.
+## Repository
+
+- [`spec/`](spec/): the [specification](spec/exposure-taxonomy.md), the
+  migration targets as data in [`spec/registry/`](spec/registry/), the JSON
+  Schemas of the report and the batch, and the
+  [test vectors](spec/test-vectors/): 19 exposure vectors from mainnet
+  outputs pinned to block 978700, from the coinbase of block 1 to the P2MR
+  example address of BIP-360, plan vectors on 10 real inputs, and 10
+  batches of unsigned transactions.
+- [`src/`](src/): the library, which implements detection level 1 of the
+  spec, and the `pq-exposure` command. Features: `esplora` and `electrum`
+  read a server, `descriptors` reads wallets and builds unsigned
+  transactions, `cli` is the command.
+- [`tools/`](tools/): the three checkers, `check_reports.py` for the
+  schemas, and `check_msrv.py` for the Rust version of every locked crate.
+- [`samples/`](samples/): reports of the test vectors, a public test wallet
+  and the rewards of blocks 1 to 100.
+- [`docs/`](docs/): [the scan](docs/scan.md),
+  [the migration plan](docs/migration.md),
+  [your own server](docs/self-hosted.md) and
+  [checking the results](docs/verify.md).
+- [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) and
+  [`CHANGELOG.md`](CHANGELOG.md).
+
+## Known limits
+
+- Only confirmed history is read. A key shown only by a transaction that
+  has not confirmed (`MEMPOOL_REVEAL`) is not seen.
+- Detection level 1: keys are followed through the scripts of the scan and
+  their sibling scripts. A key shown by an unrelated transaction elsewhere
+  on chain (`KEY_SEEN_ELSEWHERE`) needs a chain-wide index of revealed keys,
+  level 2, which the scanner does not build.
+- Exposure off chain, such as an extended public key given to a service, is
+  invisible unless declared.
+- Each key group moves on its own. The fee saved by moving several in one
+  transaction (rule P5) is not computed.
+- A result is only as complete as the server's history.
 
 ## License
 

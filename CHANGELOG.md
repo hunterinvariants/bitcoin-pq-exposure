@@ -15,6 +15,8 @@ Reports still follow spec 0.5.0.
   whole script, 134 characters for an uncompressed P2PK script.
 - Every public type, field, variant and function of the library has
   documentation, and a missing one fails the CI.
+- The README starts with what the tool does, a quick start and why it is
+  needed. The steps that check the results are in `docs/verify.md`.
 
 ## 0.5.1
 
