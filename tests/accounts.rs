@@ -42,7 +42,7 @@ fn account(scripts: Vec<AccountScript>) -> Account {
 }
 
 fn wpkh(i: usize) -> AccountScript {
-    AccountScript { script_pubkey: p2wpkh_script(&hash160(&key(i))), preimages: vec![key(i)] }
+    AccountScript { script_pubkey: p2wpkh_script(&hash160(&key(i))), preimages: vec![key(i)], descriptor: None }
 }
 
 /// 2-of-3 over the three keys, as a witness script.
@@ -144,8 +144,11 @@ fn a_declaration_for_an_account_reaches_its_groups_and_no_other() {
 fn a_nested_script_named_by_a_descriptor_is_known() {
     let key_hash = hash160(&key(0));
     let redeem = p2wpkh_script(&key_hash);
-    let nested =
-        AccountScript { script_pubkey: nested_p2wpkh_script(&key_hash), preimages: vec![redeem.clone(), key(0)] };
+    let nested = AccountScript {
+        script_pubkey: nested_p2wpkh_script(&key_hash),
+        preimages: vec![redeem.clone(), key(0)],
+        descriptor: None,
+    };
     let mut source = source();
     fund(&mut source, &nested.script_pubkey, 1);
 
@@ -183,7 +186,11 @@ fn a_nested_script_named_by_a_descriptor_is_known() {
 #[test]
 fn a_multisig_named_by_a_descriptor_is_known_and_stays_its_own_group() {
     let witness_script = multisig();
-    let shared = AccountScript { script_pubkey: p2wsh(&witness_script), preimages: vec![witness_script.clone()] };
+    let shared = AccountScript {
+        script_pubkey: p2wsh(&witness_script),
+        preimages: vec![witness_script.clone()],
+        descriptor: None,
+    };
     let single = p2wpkh_script(&hash160(&key(0)));
     let mut source = source();
     fund(&mut source, &shared.script_pubkey, 1);
@@ -222,7 +229,7 @@ fn a_nested_multisig_named_by_a_descriptor_is_known() {
     let witness_script = multisig();
     let redeem = p2wsh(&witness_script);
     let script_pubkey = [&[0xa9, 0x14][..], &hash160(&redeem), &[0x87]].concat();
-    let nested = AccountScript { script_pubkey, preimages: vec![redeem.clone(), witness_script] };
+    let nested = AccountScript { script_pubkey, preimages: vec![redeem.clone(), witness_script], descriptor: None };
     let report =
         scan(&ScanRequest { accounts: vec![account(vec![nested.clone()])], ..Default::default() }, &source()).unwrap();
     assert!(report.key_groups[0].flags.is_empty());
@@ -239,7 +246,8 @@ fn a_descriptor_key_links_the_scripts_of_both_encodings() {
     // P2PKH over the compressed key comes from the account. The P2PKH over
     // the uncompressed key commits to another hash; only the key links them.
     let uncompressed = p2pkh_script(&hash160(&hex::decode(G_UNCOMPRESSED).unwrap()));
-    let compressed = AccountScript { script_pubkey: p2pkh_script(&hash160(&key(0))), preimages: vec![key(0)] };
+    let compressed =
+        AccountScript { script_pubkey: p2pkh_script(&hash160(&key(0))), preimages: vec![key(0)], descriptor: None };
     let request = |accounts| ScanRequest {
         scripts: vec![uncompressed.clone(), compressed.script_pubkey.clone()],
         accounts,
@@ -262,12 +270,19 @@ fn preimages_that_do_not_match_are_refused() {
     let key_hash = hash160(&key(0));
     let nested = nested_p2wpkh_script(&key_hash);
     assert!(
-        refused(AccountScript { script_pubkey: nested.clone(), preimages: vec![p2wpkh_script(&key_hash)] }),
+        refused(AccountScript {
+            script_pubkey: nested.clone(),
+            preimages: vec![p2wpkh_script(&key_hash)],
+            descriptor: None
+        }),
         "redeem script without its key"
     );
-    assert!(refused(AccountScript { script_pubkey: nested, preimages: vec![key(0)] }), "key without the redeem script");
     assert!(
-        refused(AccountScript { script_pubkey: p2wsh(&multisig()), preimages: vec![vec![0x51]] }),
+        refused(AccountScript { script_pubkey: nested, preimages: vec![key(0)], descriptor: None }),
+        "key without the redeem script"
+    );
+    assert!(
+        refused(AccountScript { script_pubkey: p2wsh(&multisig()), preimages: vec![vec![0x51]], descriptor: None }),
         "another witness script"
     );
     assert!(!refused(AccountScript { preimages: vec![], ..wpkh(0) }), "no preimages is allowed: nothing is claimed");

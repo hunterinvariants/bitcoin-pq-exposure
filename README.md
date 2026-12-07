@@ -109,8 +109,6 @@ cargo run --features cli -- scan --esplora https://blockstream.info/api --feerat
 - `MEMPOOL_REVEAL`. Only confirmed history is read.
 - `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
   reported as `unknown`, never as safe.
-- Key origins on the inputs of a PSBT (open question 9 of the spec). A
-  hardware signer needs them; the wallet in front of it adds them.
 - The fee saved by moving several key groups in one transaction (rule P5).
 - Detection level 2 (a chain-wide index of revealed keys).
 
@@ -354,13 +352,18 @@ cargo run --features cli -- scan --esplora https://blockstream.info/api \
 by rank, key group and number, such as `001-kg_57e04062e0c58da8-1.psbt`, and
 `batch.json` with the as-of block, the indexes, and for each transaction
 its inputs, fee, unsigned txid and the PSBT in Base64. Keep the batch to
-yourself: unlike the report, it names your new addresses. It holds no
+yourself: unlike the report, it names your new addresses, and its PSBTs
+name the fingerprints and derivation paths of your keys. It holds no
 descriptor and no extended key.
 
 Each PSBT carries the whole previous transaction of every input, checked
 against its txid and the output the scan reported, and the scripts a signer
-needs. The output carries its key origins. The inputs carry none: the wallet
-that signs adds them from its own descriptors.
+needs. The output carries its key origins, and so does every input whose
+script comes from a descriptor or extended key of the scan: the fingerprint
+and path of each key, and for P2TR also the internal key and the script
+tree, so that a hardware signer finds its keys. An input from an address or
+script given on its own carries none; the wallet that signs adds them from
+its own descriptors.
 
 `tests/regtest_migration.rs` goes all the way on a regtest node: it scans a
 wallet with exposed coins of four input types, writes the batch, has the

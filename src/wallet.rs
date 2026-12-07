@@ -271,7 +271,11 @@ fn derive(
         preimages.push(key.to_bytes());
         true
     });
-    Ok(AccountScript { script_pubkey: derived.script_pubkey().to_bytes(), preimages })
+    Ok(AccountScript {
+        script_pubkey: derived.script_pubkey().to_bytes(),
+        preimages,
+        descriptor: Some(definite.to_string()),
+    })
 }
 
 /// The descriptors an extended public key on its own stands for.

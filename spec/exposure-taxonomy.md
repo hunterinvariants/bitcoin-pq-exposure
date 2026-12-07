@@ -703,13 +703,19 @@ signer can also show that the destination is its own.
   input also carries the output it spends (`witness_utxo`), a P2SH input its
   redeem script, and a P2WSH or P2SH-P2WSH input its witness script. The
   output carries the witness script of a `wsh()` destination and the key
-  origins (BIP-32 derivation) that the descriptor gives. No sighash type is
-  set, so signers use `SIGHASH_ALL`. The inputs carry no key origins: the
-  wallet that signs, or the coordinator in front of a hardware signer, adds
-  them from its own descriptors (open question 9). Before writing a PSBT, a
+  origins (BIP-32 derivation) that the descriptor gives. An input whose
+  script comes from an account carries what the account's descriptor gives
+  for that script: the key origins of its keys, and for P2TR the internal
+  key, the merkle root, the leaf scripts and the key origins with their
+  leaf hashes (BIP-371). A signer finds its keys by them, a hardware signer
+  without a wallet in front of it too. An input whose script was given on
+  its own carries none: nothing tells the planner where its key comes from,
+  so the wallet that signs adds them from its own descriptors. No sighash
+  type is set, so signers use `SIGHASH_ALL`. Before writing a PSBT, a
   planner MUST check that every previous transaction hashes to the txid of
   the outpoint and that the output it spends has the scriptPubKey and value
-  the scan reported.
+  the scan reported, and that the descriptor of an input's account gives
+  the scriptPubKey the input spends.
 
 A sweep group that is not built gets the first of these codes that applies:
 
@@ -954,10 +960,6 @@ tests it in `tests/build.rs`.
 8. **Dust inside a group.** Rule P1 puts every output of a group into the
    sweep, also outputs worth less than the fee for their own input. Whether a
    plan should leave those behind, exposed, is open.
-9. **Key origins of the inputs.** A PSBT of section 13 carries no BIP-32
-   derivation for its inputs. Where the scan read an account from a
-   descriptor with key origins, a planner could add them, so that a hardware
-   signer can be used without a wallet in front of it.
 
 ## 16. Changes
 
@@ -968,8 +970,10 @@ hash a spend from a P2SH-P2WPKH script shows, and of the hash of the key of a
 P2PK script (section 7). A group that holds coins outside the scan set
 carries the plan code `OUTSIDE_SCAN_SET` (section 11). Sections 4 to 6 did
 not change, so the exposure vectors still apply; four of them gain
-`outside_examples` (section 14). Section 13 did not change either, so the
-batch vectors apply too: a batch built now differs from theirs only in
+`outside_examples` (section 14). In section 13, an input whose script comes
+from an account now carries the key origins of its keys (rule T6), which
+closes open question 9. No input of the batch vectors comes from an
+account, so they still apply: a batch built now differs from theirs only in
 `spec_version`. Reports and batches now carry `spec_version` 0.4.0.
 
 **0.3.0.** Adds unsigned transactions (section 13): destinations from

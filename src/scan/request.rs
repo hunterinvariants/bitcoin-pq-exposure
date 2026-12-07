@@ -38,6 +38,11 @@ pub struct AccountScript {
     /// would show the same bytes. Here they come from the user, so they join
     /// scripts into key groups and count as no reveal.
     pub preimages: Vec<Vec<u8>>,
+    /// The account's descriptor at this script, without a wildcard: where
+    /// its keys come from. A build gives the inputs that spend from the
+    /// script the origins of these keys (section 13, rule T6). It holds the
+    /// extended keys and is never part of the report.
+    pub descriptor: Option<String>,
 }
 
 /// The scripts derived from one descriptor or extended public key

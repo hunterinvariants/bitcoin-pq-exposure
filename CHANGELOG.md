@@ -53,6 +53,14 @@ of its own; a report names the one it follows in `spec_version`.
   scan of the vector alone reports outside the scan set. The vector checker
   proves from the transactions that each pays such a script, and the vector
   sample shows those that are not vectors themselves.
+- Each input of a PSBT whose script comes from a descriptor or extended
+  key of the scan carries the origins of its keys: the fingerprint and
+  derivation path of each key, and for P2TR also the internal key, the
+  merkle root and the leaf scripts. A hardware signer finds its keys by
+  them without a wallet in front of it. An input from an address or script
+  given on its own carries none, nor does one with an uncompressed key,
+  which a PSBT cannot name. Library: `AccountScript` and `Coin` have a new
+  field, `descriptor`.
 
 ## 0.3.0
 

@@ -11,7 +11,9 @@ use bitcoin::absolute::LockTime;
 use bitcoin::psbt::{Input, Psbt};
 use bitcoin::transaction::Version;
 use bitcoin::{consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
+use miniscript::descriptor::{DefiniteDescriptorKey, Descriptor};
 use miniscript::psbt::PsbtExt;
+use miniscript::{ForEachKey, MiniscriptKey};
 use std::str::FromStr;
 
 /// `0xfffffffd`: the transaction can be replaced by one that pays more
@@ -52,6 +54,11 @@ pub(super) fn unsigned(
         let spent = previous.output[coin.vout as usize].clone();
         describe_input(input, coin, spent)?;
         input.non_witness_utxo = Some(previous);
+    }
+    for (index, coin) in coins.iter().enumerate() {
+        if let Some(descriptor) = &coin.descriptor {
+            add_key_origins(&mut psbt, index, coin, descriptor)?;
+        }
     }
     psbt.update_output_with_descriptor(0, &destination.descriptor)
         .map_err(|e| BuildError::Request(format!("destination index {}: {e:?}", destination.index)))?;
@@ -96,6 +103,23 @@ fn previous_transaction(coin: &Coin, transactions: &dyn TransactionSource) -> Re
         return Err(mismatch(coin, "the output is not the one the scan reported"));
     }
     Ok(tx)
+}
+
+/// The origins of the keys behind an input whose script comes from an
+/// account, from the account's descriptor at that script: the BIP-32
+/// derivation of each key, and for P2TR the internal key, the merkle root,
+/// the leaf scripts and the origins of their keys (BIP-371). A signer finds
+/// its keys by them. The descriptor must give the script the input spends.
+fn add_key_origins(psbt: &mut Psbt, index: usize, coin: &Coin, descriptor: &str) -> Result<(), BuildError> {
+    let descriptor = Descriptor::<DefiniteDescriptorKey>::from_str(descriptor)
+        .map_err(|_| mismatch(coin, "the descriptor of its account cannot be read"))?;
+    // A PSBT names each key in its compressed form, which is not the key a
+    // script with an uncompressed key shows: such a descriptor gives none.
+    if descriptor.for_any_key(|key| key.is_uncompressed()) {
+        return Ok(());
+    }
+    psbt.update_input_with_descriptor(index, &descriptor)
+        .map_err(|_| mismatch(coin, "the descriptor of its account does not give its script"))
 }
 
 /// What a signer needs besides the previous transaction: the output spent,

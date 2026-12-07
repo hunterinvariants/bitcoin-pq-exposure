@@ -29,6 +29,9 @@ pub(super) struct Entry {
     /// for P2SH-P2WPKH known once a descriptor names the redeem script or a
     /// spend shows it.
     pub(super) key_hash: Option<[u8; 20]>,
+    /// The descriptor of the first account that derives the script, at its
+    /// index, for a build.
+    pub(super) descriptor: Option<String>,
 }
 
 impl Entry {
@@ -44,6 +47,7 @@ impl Entry {
             witness_script: None,
             key_counts: parsed.key_counts(),
             key_hash: parsed.key_hash(),
+            descriptor: None,
             spk,
             parsed,
         }

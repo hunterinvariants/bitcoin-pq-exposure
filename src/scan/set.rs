@@ -80,6 +80,9 @@ impl ScanSet {
                 let entry = &mut self.entries[self.index[&script.script_pubkey]];
                 entry.accounts.insert(account.id.clone());
                 entry.apply_preimages(&script.preimages)?;
+                if entry.descriptor.is_none() {
+                    entry.descriptor.clone_from(&script.descriptor);
+                }
             }
         }
         Ok(())

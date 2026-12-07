@@ -392,6 +392,7 @@ def check_psbt(got, want, case, vectors, fixtures):
         coin = coins[coin_id]
         kind = coin["input"]["kind"]
         allowed = {b"\x00", b"\x01", b"\x04", b"\x05"}
+        # no coin of the vectors comes from an account, so no input carries key origins (rule T6)
         require(set(fields) <= allowed, f"input fields {[k.hex() for k in fields]}: only the UTXOs and scripts are set")
         prev = cp.parse_tx(fields[b"\x00"])
         require(prev["txid"] == txid, "the previous transaction is not the one the input spends")

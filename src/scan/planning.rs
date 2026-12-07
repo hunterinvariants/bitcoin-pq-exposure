@@ -21,6 +21,10 @@ pub struct Coin {
     pub kind: Option<InputKind>,
     /// The redeem script of a P2SH output, where the scan knows it.
     pub redeem_script: Option<Vec<u8>>,
+    /// The descriptor of the account the script comes from, at its index,
+    /// where it comes from one: what a signer needs to find its keys
+    /// (section 13, rule T6).
+    pub descriptor: Option<String>,
 }
 
 /// What the scan knows beyond its report. A build of unsigned transactions
@@ -54,6 +58,7 @@ pub(super) fn coins(members: &[&Entry], key_bytes: &KeyLengths) -> Vec<Coin> {
                 script_pubkey: entry.spk.clone(),
                 kind: kind.clone(),
                 redeem_script: redeem_script.clone().flatten(),
+                descriptor: entry.descriptor.clone(),
             });
         }
     }

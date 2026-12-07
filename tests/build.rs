@@ -8,11 +8,9 @@
 mod common;
 
 use bitcoin::absolute::LockTime;
-use bitcoin::hashes::Hash;
 use bitcoin::psbt::Psbt;
-use bitcoin::transaction::Version;
-use bitcoin::{consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Witness};
-use common::{fixture, spend_with_witness};
+use bitcoin::{consensus, Transaction};
+use common::{fixture, funding, spend_with_witness};
 use pq_exposure::build::{self, BuildCode, BuildError, BuildRequest, Destination, SweepGroup};
 use pq_exposure::plan::{self, Feerate, InputKind, PlanGroup, PlanUtxo, Planning, Registry};
 use pq_exposure::source::{AsOf, MemorySource, SourceError, TransactionSource, Utxo};
@@ -54,6 +52,7 @@ fn coin(v: &Value) -> Coin {
         script_pubkey: bytes(&v["script_pubkey"]),
         kind: serde_json::from_value::<Option<InputKind>>(v["input"].clone()).unwrap(),
         redeem_script: v.get("redeem_script").map(bytes),
+        descriptor: None,
     }
 }
 
@@ -188,25 +187,6 @@ fn the_vectors_cover_every_code_and_kind() {
     assert_eq!(kinds.len(), 9, "{kinds:?}");
 }
 
-/// A transaction with one output of `value_sat` to `script`. Its txid
-/// depends on `n`.
-fn funding(n: u32, script: &[u8], value_sat: u64) -> Transaction {
-    Transaction {
-        version: Version::TWO,
-        lock_time: LockTime::ZERO,
-        input: vec![TxIn {
-            previous_output: OutPoint { txid: bitcoin::Txid::from_byte_array([7; 32]), vout: n },
-            script_sig: ScriptBuf::from_bytes(vec![0x51]),
-            sequence: Sequence::MAX,
-            witness: Witness::new(),
-        }],
-        output: vec![TxOut {
-            value: Amount::from_sat(value_sat),
-            script_pubkey: ScriptBuf::from_bytes(script.to_vec()),
-        }],
-    }
-}
-
 fn p2pkh_of_key() -> Vec<u8> {
     let key = hex::decode(KEY).unwrap();
     [&[0x76, 0xa9, 0x14][..], &pq_exposure::script::hash160(&key), &[0x88, 0xac]].concat()
@@ -227,6 +207,7 @@ fn p2pkh_coins(chain: &mut MemorySource, count: u32, value_sat: u64) -> Vec<Coin
                 script_pubkey: script.clone(),
                 kind: Some(InputKind::P2pkh { key_bytes: 33 }),
                 redeem_script: None,
+                descriptor: None,
             }
         })
         .collect()

@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 use bitcoin::absolute::LockTime;
+use bitcoin::hashes::Hash;
 use bitcoin::transaction::Version;
 use bitcoin::{consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Witness};
 use pq_exposure::source::{AsOf, MemorySource, Utxo};
@@ -148,6 +149,25 @@ pub fn spend_with_witness(items: &[Vec<u8>]) -> Vec<u8> {
         output: vec![TxOut { value: Amount::from_sat(1_000), script_pubkey: ScriptBuf::new() }],
     };
     consensus::serialize(&tx)
+}
+
+/// A transaction with one output of `value_sat` to `script`. Its txid
+/// depends on `n`.
+pub fn funding(n: u32, script: &[u8], value_sat: u64) -> Transaction {
+    Transaction {
+        version: Version::TWO,
+        lock_time: LockTime::ZERO,
+        input: vec![TxIn {
+            previous_output: OutPoint { txid: bitcoin::Txid::from_byte_array([7; 32]), vout: n },
+            script_sig: ScriptBuf::from_bytes(vec![0x51]),
+            sequence: Sequence::MAX,
+            witness: Witness::new(),
+        }],
+        output: vec![TxOut {
+            value: Amount::from_sat(value_sat),
+            script_pubkey: ScriptBuf::from_bytes(script.to_vec()),
+        }],
+    }
 }
 
 pub fn request(scripts: &[Vec<u8>]) -> ScanRequest {
