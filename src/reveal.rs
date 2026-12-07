@@ -20,7 +20,10 @@ pub fn input_items(script_sig: &[u8], witness: &[Vec<u8>]) -> Vec<Vec<u8>> {
 /// The preimage that opens a hashed script.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Opening {
+    /// The public key of a P2PKH or P2WPKH output.
     Key(Vec<u8>),
+    /// The redeem script of a P2SH output or the witness script of a P2WSH
+    /// output.
     Script(Vec<u8>),
 }
 

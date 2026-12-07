@@ -46,10 +46,12 @@ const SH_WPKH: (&str, &str) = ("sh(wpkh(", "))");
 const WPKH: (&str, &str) = ("wpkh(", ")");
 const TR: (&str, &str) = ("tr(", ")");
 
+/// Why the scripts of a descriptor or key were not read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WalletError {
     /// The descriptor or key cannot be used.
     Descriptor(String),
+    /// The chain source failed.
     Source(SourceError),
 }
 

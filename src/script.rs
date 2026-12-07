@@ -9,10 +9,12 @@ use crate::taxonomy::Reason;
 use bitcoin::hashes::{hash160 as h160, sha256 as s256, Hash};
 use bitcoin::secp256k1::{PublicKey, XOnlyPublicKey};
 
+/// RIPEMD-160 of SHA-256, the hash of P2PKH, P2WPKH and P2SH.
 pub fn hash160(data: &[u8]) -> [u8; 20] {
     h160::Hash::hash(data).to_byte_array()
 }
 
+/// SHA-256, the hash of P2WSH.
 pub fn sha256(data: &[u8]) -> [u8; 32] {
     s256::Hash::hash(data).to_byte_array()
 }
@@ -22,41 +24,60 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
 pub enum ParsedScript {
     /// `<key> OP_CHECKSIG`. The key has the form of a key; it may still be invalid.
     P2pk {
+        /// The key, 33 or 65 bytes.
         key: Vec<u8>,
     },
+    /// `OP_DUP OP_HASH160 <key_hash> OP_EQUALVERIFY OP_CHECKSIG`.
     P2pkh {
+        /// The hash160 of the key.
         key_hash: [u8; 20],
     },
+    /// `OP_HASH160 <script_hash> OP_EQUAL`.
     P2sh {
+        /// The hash160 of the redeem script.
         script_hash: [u8; 20],
     },
+    /// Witness version 0 with a 20-byte program.
     P2wpkh {
+        /// The hash160 of the key.
         key_hash: [u8; 20],
     },
+    /// Witness version 0 with a 32-byte program.
     P2wsh {
+        /// The SHA-256 of the witness script.
         program: [u8; 32],
     },
+    /// Witness version 1 with a 32-byte program (BIP-341).
     P2tr {
+        /// The x-only output key, valid or not.
         output_key: [u8; 32],
     },
     /// `m <push>… n OP_CHECKMULTISIG` with 33- or 65-byte pushes, valid or not.
     BareMultisig {
+        /// The number of signatures a spend needs.
         m: u8,
+        /// The pushes, in script order.
         keys: Vec<Vec<u8>>,
     },
     /// Any other script with a valid key under a signature check: the keys
     /// that `checked_keys` finds, each byte string once, in script order.
     BareOtherKey {
+        /// The keys, in script order.
         keys: Vec<Vec<u8>>,
     },
+    /// `OP_RETURN` and anything after it: unspendable.
     OpReturn,
     /// Pay-to-anchor.
     P2a,
     /// Witness version 0 with a program that is neither 20 nor 32 bytes (BIP-141: always fails).
     WitnessInvalid,
+    /// A witness program this crate does not know: version 2 and up, or
+    /// version 1 with a program that is neither 32 bytes nor pay-to-anchor.
     WitnessUnknown {
+        /// The witness version.
         version: u8,
     },
+    /// Anything else.
     Nonstandard,
 }
 
@@ -152,6 +173,7 @@ fn multisig_pushes<'s, 'a>(ops: &'s [Op<'a>]) -> Option<&'s [Op<'a>]> {
     (m <= n && pushes.iter().all(|(_, data)| data.is_some())).then_some(pushes)
 }
 
+/// The type of a scriptPubKey and the data the classifier needs from it.
 pub fn parse_script(spk: &[u8]) -> ParsedScript {
     use ParsedScript::*;
     let n = spk.len();
@@ -204,6 +226,7 @@ pub fn parse_script(spk: &[u8]) -> ParsedScript {
 }
 
 impl ParsedScript {
+    /// The type as the report writes it in `script_type`, such as `p2wpkh`.
     pub fn type_name(&self) -> &'static str {
         match self {
             Self::P2pk { .. } => "p2pk",
@@ -277,14 +300,17 @@ impl ParsedScript {
     }
 }
 
+/// The P2PKH script of a key hash.
 pub fn p2pkh_script(key_hash: &[u8; 20]) -> Vec<u8> {
     [&[0x76, 0xa9, 0x14][..], key_hash, &[0x88, 0xac]].concat()
 }
 
+/// The P2WPKH script of a key hash.
 pub fn p2wpkh_script(key_hash: &[u8; 20]) -> Vec<u8> {
     [&[0x00, 0x14][..], key_hash].concat()
 }
 
+/// The P2SH script of a script hash.
 pub fn p2sh_script(script_hash: &[u8; 20]) -> Vec<u8> {
     [&[0xa9, 0x14][..], script_hash, &[0x87]].concat()
 }
@@ -294,6 +320,7 @@ pub fn nested_p2wpkh_script(key_hash: &[u8; 20]) -> Vec<u8> {
     p2sh_script(&hash160(&p2wpkh_script(key_hash)))
 }
 
+/// The P2PK script of a key of 33 or 65 bytes.
 pub fn p2pk_script(key: &[u8]) -> Vec<u8> {
     [&[key.len() as u8][..], key, &[0xac]].concat()
 }
@@ -315,6 +342,7 @@ pub struct KeyScripts {
 }
 
 impl KeyScripts {
+    /// All eight scripts: both families, then the two P2PK forms.
     pub fn all(&self) -> impl Iterator<Item = &Vec<u8>> {
         self.compressed_family.iter().chain(&self.uncompressed_family).chain(&self.p2pk)
     }

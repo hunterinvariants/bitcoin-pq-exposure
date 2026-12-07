@@ -37,6 +37,8 @@ impl<C: HttpGet> EsploraSource<C> {
         Ok(Self { client, as_of: AsOf { height, block_hash }, max_pages: DEFAULT_MAX_PAGES })
     }
 
+    /// The history pages read for one script before giving up, 40 by
+    /// default. Reaching the limit is a backend error.
     pub fn with_max_pages(mut self, max_pages: usize) -> Self {
         self.max_pages = max_pages;
         self

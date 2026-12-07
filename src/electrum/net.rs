@@ -30,8 +30,11 @@ const BURST: usize = 50;
 /// Where an Electrum server listens: `tcp://host:port` or `ssl://host:port`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ServerAddress {
+    /// The host name or IP address.
     pub host: String,
+    /// The port.
     pub port: u16,
+    /// `true` for `ssl://`: the connection uses TLS.
     pub tls: bool,
 }
 
@@ -186,6 +189,7 @@ impl Connection {
         self
     }
 
+    /// The server this client talks to.
     pub fn address(&self) -> &ServerAddress {
         &self.address
     }

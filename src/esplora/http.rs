@@ -16,6 +16,7 @@ const MAX_ERROR_BODY: u64 = 2048;
 
 /// One GET of a path under the server root, for example `/blocks/tip/height`.
 pub trait HttpGet {
+    /// The body of the response, or a backend error that names the path.
     fn get(&self, path: &str) -> Result<String, SourceError>;
 
     /// The same request, ignoring a cached response.
@@ -47,6 +48,7 @@ impl UreqClient {
         Self::with_delay(base, Duration::from_millis(500))
     }
 
+    /// The same with another pause before each request.
     pub fn with_delay(base: impl Into<String>, delay: Duration) -> Result<Self, SourceError> {
         let base = trim_slash(base.into());
         if base.is_empty() {

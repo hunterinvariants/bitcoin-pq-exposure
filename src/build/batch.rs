@@ -27,6 +27,7 @@ impl BuildCode {
     /// Every code, in the order of section 13.
     pub const ALL: [BuildCode; 4] = [Self::NoSize, Self::NoDestination, Self::AboveFeeCap, Self::BelowDust];
 
+    /// The code as the spec and the batch write it.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::NoSize => "NO_SIZE",
@@ -37,46 +38,70 @@ impl BuildCode {
     }
 }
 
+/// The unsigned transactions of a plan (section 13), as `batch.json`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Batch {
+    /// The version of the spec the batch follows.
     pub spec_version: &'static str,
+    /// The version of the registry the plan was made with.
     pub registry_version: String,
+    /// The block the chain was read at.
     pub as_of: AsOf,
+    /// The feerate and the fee cap.
     pub parameters: BatchParameters,
     /// One for each destination given, in that order.
     pub destinations: Vec<DestinationUse>,
     /// In rank order, then by number.
     pub transactions: Vec<BuiltTransaction>,
+    /// The sweeps that were not built, and why.
     pub not_built: Vec<NotBuilt>,
 }
 
+/// What a batch was built with.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct BatchParameters {
+    /// The feerate of the plan, in sat/vB.
     pub feerate_sat_vb: Feerate,
+    /// The most one transaction may pay in fees, in satoshis (rule T5).
     pub max_fee_sat: u64,
 }
 
 /// The indexes a batch took from one destination, and those it skipped.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct DestinationUse {
+    /// The account id of the destination descriptor.
     pub account: String,
+    /// The registry target it pays to.
     pub target: String,
+    /// The first index tried.
     pub first_index: u32,
+    /// The indexes paid to, in order.
     pub used: Vec<u32>,
+    /// The indexes passed over because a script or key of theirs was seen
+    /// (rule T3).
     pub skipped: Vec<u32>,
 }
 
+/// One unsigned transaction of the batch.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct BuiltTransaction {
+    /// The key group it sweeps.
     pub key_group: String,
+    /// The group's rank in the plan.
     pub rank: usize,
     /// 1 to `of`, in batch order.
     pub number: usize,
+    /// The transactions of the group.
     pub of: usize,
+    /// The registry target it pays to.
     pub target: String,
+    /// The outputs it spends.
     pub inputs: Vec<BuiltInput>,
+    /// Where it pays to.
     pub destination: Paid,
+    /// Its estimated size in vbytes.
     pub est_vbytes: u64,
+    /// Its fee in satoshis.
     pub fee_sat: u64,
     /// The value of the output.
     pub value_sat: u64,
@@ -88,10 +113,14 @@ pub struct BuiltTransaction {
     pub psbt: Vec<u8>,
 }
 
+/// One input of a built transaction.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct BuiltInput {
+    /// `txid:vout` of the output it spends.
     pub outpoint: String,
+    /// The value of that output, in satoshis.
     pub value_sat: u64,
+    /// What spending it takes.
     pub input: InputKind,
 }
 
@@ -108,15 +137,22 @@ impl BuiltInput {
 /// Where a transaction pays to.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Paid {
+    /// The account id of the destination descriptor.
     pub account: String,
+    /// The derivation index.
     pub index: u32,
+    /// The script paid to, in hex.
     pub script_pubkey: String,
 }
 
+/// A sweep of the plan that the batch does not hold.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct NotBuilt {
+    /// The key group.
     pub key_group: String,
+    /// Its rank in the plan.
     pub rank: usize,
+    /// Why it was not built.
     pub code: BuildCode,
 }
 

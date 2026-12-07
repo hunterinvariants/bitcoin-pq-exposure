@@ -13,9 +13,13 @@ use std::collections::{BTreeMap, BTreeSet};
 /// One unspent output of a key group, with what spending it takes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Coin {
+    /// The transaction that created it.
     pub txid: String,
+    /// Its index in that transaction.
     pub vout: u32,
+    /// Its value in satoshis.
     pub value_sat: u64,
+    /// Its script.
     pub script_pubkey: Vec<u8>,
     /// `None` where the scan does not know what spending it takes.
     pub kind: Option<InputKind>,

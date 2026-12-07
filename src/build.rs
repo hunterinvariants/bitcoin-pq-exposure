@@ -51,19 +51,24 @@ pub struct BuildRequest {
 /// A key group whose plan action is `sweep`, with its unspent outputs.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SweepGroup {
+    /// The key group's id.
     pub id: String,
+    /// Its rank in the plan (rule P3).
     pub rank: usize,
     /// The default target the plan chose.
     pub target: String,
     /// From the group's attributes. `Some(1)` lets single-key targets in.
     pub keys_total: Option<u8>,
+    /// Its unspent outputs.
     pub coins: Vec<Coin>,
 }
 
+/// Why no batch was written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BuildError {
     /// A destination, or the request, cannot be used.
     Request(String),
+    /// The chain source failed.
     Source(SourceError),
     /// What the backend returned does not match the scan, or a PSBT does
     /// not pay the fee it was built with.

@@ -17,7 +17,9 @@ pub const COMPRESSED_KEY_BYTES: usize = 33;
 /// the witness.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Item {
+    /// An ECDSA signature: [`ECDSA_SIGNATURE_BYTES`].
     EcdsaSignature,
+    /// A Schnorr signature: [`SCHNORR_SIGNATURE_BYTES`].
     SchnorrSignature,
     /// Bytes whose length is known: a key, a script, or the empty item that
     /// OP_CHECKMULTISIG takes.
@@ -27,7 +29,9 @@ pub enum Item {
 /// The items of one input (section 10, table of inputs).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Template {
+    /// The pushes of the scriptSig, in order.
     pub script_sig: Vec<Item>,
+    /// The elements of the witness, in order.
     pub witness: Vec<Item>,
 }
 
@@ -105,32 +109,47 @@ pub fn compact_size(n: usize) -> usize {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum InputKind {
+    /// P2PK: one signature, no key.
     P2pk,
+    /// P2PKH: a signature and the key.
     P2pkh {
+        /// The size of the key, 33 or 65.
         key_bytes: usize,
     },
+    /// P2WPKH: a signature and the key, in the witness.
     P2wpkh {
+        /// The size of the key, 33 under standard policy.
         key_bytes: usize,
     },
+    /// P2SH-P2WPKH: the redeem script in the scriptSig, a signature and the
+    /// key in the witness.
     P2shP2wpkh {
+        /// The size of the key, 33 under standard policy.
         key_bytes: usize,
     },
     /// Legacy P2SH with this redeem script.
     P2sh {
+        /// The redeem script.
         #[serde(with = "hex_bytes")]
         redeem_script: Vec<u8>,
     },
+    /// P2SH-P2WSH with this witness script.
     P2shP2wsh {
+        /// The witness script.
         #[serde(with = "hex_bytes")]
         witness_script: Vec<u8>,
     },
+    /// P2WSH with this witness script.
     P2wsh {
+        /// The witness script.
         #[serde(with = "hex_bytes")]
         witness_script: Vec<u8>,
     },
     /// P2TR spent by its key path.
     P2trKeyPath,
+    /// Bare multisig: the empty item and this many signatures.
     BareMultisig {
+        /// The number of signatures a spend needs.
         required: u8,
     },
 }

@@ -13,6 +13,8 @@ Reports still follow spec 0.5.0.
 - A backend error names a script longer than 34 bytes, such as a P2PK or a
   bare multisig script, by its first 16 and last 4 bytes. It repeated the
   whole script, 134 characters for an uncompressed P2PK script.
+- Every public type, field, variant and function of the library has
+  documentation, and a missing one fails the CI.
 
 ## 0.5.1
 

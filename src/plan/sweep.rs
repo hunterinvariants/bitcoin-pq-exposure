@@ -66,8 +66,11 @@ pub fn dust_threshold(output_script_bytes: usize) -> u64 {
 /// What a sweep of some inputs to one target costs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SweepCost {
+    /// The transactions the inputs fill.
     pub transactions: usize,
+    /// Their size in vbytes, summed.
     pub vbytes: u64,
+    /// Their fees in satoshis, summed.
     pub fee_sat: u64,
 }
 

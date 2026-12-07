@@ -15,6 +15,8 @@ impl Feerate {
     /// One million sat/vB, far above any feerate ever paid.
     pub const MAX_SAT_PER_KVB: u64 = 1_000_000_000;
 
+    /// A feerate in sat per 1000 vbytes, above 0 and at most
+    /// [`Self::MAX_SAT_PER_KVB`].
     pub fn from_sat_per_kvb(sat_per_kvb: u64) -> Result<Self, String> {
         if sat_per_kvb == 0 || sat_per_kvb > Self::MAX_SAT_PER_KVB {
             return Err("a feerate is above 0 and at most 1000000 sat/vB".into());
@@ -22,6 +24,7 @@ impl Feerate {
         Ok(Self { sat_per_kvb })
     }
 
+    /// The feerate in sat per 1000 vbytes.
     pub fn sat_per_kvb(self) -> u64 {
         self.sat_per_kvb
     }

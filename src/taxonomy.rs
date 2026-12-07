@@ -10,15 +10,22 @@ use std::str::FromStr;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ExposureClass {
+    /// The key is in the scriptPubKey itself.
     AtRestByType,
+    /// The key, or the script containing it, has appeared on chain.
     AtRestByHistory,
+    /// The key is known off chain, according to the user.
     AtRestDeclared,
+    /// A hash hides the key. No reveal was found and none was declared.
     SpendOnly,
+    /// No elliptic-curve key controls the output.
     NotApplicable,
+    /// The scanner cannot analyse the script. Never to be read as safe.
     Unknown,
 }
 
 impl ExposureClass {
+    /// The class as the report writes it, such as `at_rest_by_type`.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::AtRestByType => "at_rest_by_type",
@@ -30,6 +37,8 @@ impl ExposureClass {
         }
     }
 
+    /// Whether the key is exposed while the coins sit: one of the three
+    /// `at_rest_*` classes.
     pub fn is_at_rest(self) -> bool {
         matches!(self, Self::AtRestByType | Self::AtRestByHistory | Self::AtRestDeclared)
     }
@@ -41,11 +50,13 @@ macro_rules! code_enum {
     ($(#[$meta:meta])* $name:ident { $( $variant:ident => $wire:literal $(, $class:ident)? ; )* }) => {
         $(#[$meta])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-        pub enum $name { $( $variant, )* }
+        pub enum $name { $( #[doc = concat!("`", $wire, "`")] $variant, )* }
 
         impl $name {
+            /// Every code, in spec order.
             pub const ALL: &'static [$name] = &[ $( $name::$variant, )* ];
 
+            /// The code as the spec and the report write it.
             pub fn as_str(self) -> &'static str {
                 match self { $( $name::$variant => $wire, )* }
             }
@@ -99,6 +110,7 @@ code_enum! {
 }
 
 impl Reason {
+    /// The class this reason belongs to (section 5).
     pub fn class(self) -> ExposureClass {
         use Reason::*;
         match self {
@@ -146,22 +158,31 @@ pub fn class_of(reasons: &BTreeSet<Reason>) -> Option<ExposureClass> {
     reasons.iter().map(|r| r.class()).min()
 }
 
+/// What a scenario means for a key group (section 8).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Outcome {
+    /// The attacker of the scenario can take the coins while they sit.
     Affected,
+    /// Safe while the coins sit; every spend that needs an elliptic-curve
+    /// signature can be raced.
     AffectedOnSpend,
+    /// The attacker of the scenario cannot take the coins.
     NotAffected,
+    /// The class is `unknown`, and so is the outcome.
     Unknown,
 }
 
 /// Scenario set `2026-12` (section 8). Outcomes follow from the class alone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct Scenarios {
+    /// An attacker who needs longer than a transaction takes to confirm.
     pub long_exposure: Outcome,
+    /// An attacker who is done before a transaction confirms.
     pub short_exposure: Outcome,
 }
 
+/// The outcomes of scenario set `2026-12` for a class.
 pub fn scenarios(class: ExposureClass) -> Scenarios {
     use Outcome::*;
     let (long_exposure, short_exposure) = match class {

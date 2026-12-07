@@ -25,15 +25,20 @@ pub enum Item {
 /// A declaration without its target.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Declared {
+    /// The reason code.
     pub code: Reason,
+    /// The rest of the line, if any.
     pub note: Option<String>,
 }
 
 /// An item from a file, with its line number and the declarations made for it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
+    /// The line number, counted from 1.
     pub line: usize,
+    /// The item.
     pub item: Item,
+    /// The declarations on the lines below it.
     pub declarations: Vec<Declared>,
 }
 

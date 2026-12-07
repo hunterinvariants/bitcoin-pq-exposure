@@ -28,6 +28,7 @@
 //! saving of batching several key groups (rule P5).
 
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
 #[cfg(feature = "descriptors")]
 pub mod build;

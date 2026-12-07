@@ -11,15 +11,20 @@ use serde::Serialize;
 /// Everything a plan needs besides the key groups.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Planning {
+    /// The migration targets.
     pub registry: Registry,
+    /// The feerate the sweeps are priced at.
     pub feerate: Feerate,
 }
 
 /// One unspent output of a key group, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlanUtxo {
+    /// The transaction that created it.
     pub txid: String,
+    /// Its index in that transaction.
     pub vout: u32,
+    /// Its value in satoshis.
     pub value_sat: u64,
     /// `None` where the scanner does not know what spending it takes.
     pub kind: Option<InputKind>,
@@ -28,24 +33,33 @@ pub struct PlanUtxo {
 /// One key group, as the planner sees it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlanGroup {
+    /// The key group's id.
     pub id: String,
+    /// Its exposure class.
     pub class: ExposureClass,
     /// From the group's attributes. `Some(1)` lets single-key targets in.
     pub keys_total: Option<u8>,
+    /// Its unspent outputs in the scan set.
     pub utxos: Vec<PlanUtxo>,
 }
 
+/// What the plan does with a key group (rule P2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Action {
+    /// Move every output of the group to a target in one go.
     Sweep,
+    /// Leave it: a hash hides the key, no key controls the outputs, or a
+    /// sweep would leave less than dust.
     Hold,
+    /// The scanner cannot analyse the script: a person looks at it.
     Review,
     /// The group holds nothing.
     None,
 }
 
 impl Action {
+    /// The action as the report writes it.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Sweep => "sweep",
@@ -59,20 +73,29 @@ impl Action {
 /// One target for one key group, with its cost where the cost can be given.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct MigrationOption {
+    /// The registry id of the target.
     pub target: String,
+    /// The target's status in the registry.
     pub status: TargetStatus,
+    /// How far its size can be trusted.
     pub cost_basis: CostBasis,
+    /// The transactions a sweep of the whole group to it takes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transactions: Option<usize>,
+    /// Their estimated size in vbytes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub est_vbytes: Option<u64>,
+    /// Their fees in satoshis, at the plan's feerate.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fee_sat: Option<u64>,
 }
 
+/// The plan for one key group (section 11).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct PlanEntry {
+    /// What to do with it.
     pub action: Action,
+    /// Why, and what qualifies it, in spec order.
     pub codes: Vec<PlanCode>,
     /// Rule P3, for `sweep` only.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -85,9 +108,13 @@ pub struct PlanEntry {
 /// The planner's answer for one key group.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GroupPlan {
+    /// The key group's id.
     pub id: String,
+    /// Every target that takes it, in registry order.
     pub options: Vec<MigrationOption>,
+    /// Its plan entry.
     pub plan: PlanEntry,
+    /// Rule P4: a sweep to its default target would leave less than dust.
     pub uneconomic: bool,
 }
 

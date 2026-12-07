@@ -4,25 +4,34 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
-/// Section 9.
+/// How far a target is from use today (section 9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TargetStatus {
+    /// Valid and relayed today.
     Standard,
+    /// Valid under current consensus, not relayed by default.
     Nonstandard,
+    /// Needs a consensus change, has a numbered BIP draft.
     Draft,
+    /// Needs a consensus change, no complete numbered proposal.
     Research,
 }
 
+/// Where a target's size comes from (section 9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CostBasis {
+    /// Computed from serialized sizes.
     Exact,
+    /// Derived from a draft that may change.
     Estimate,
+    /// Taken from the publisher, not reproduced.
     Vendor,
 }
 
 impl TargetStatus {
+    /// The status as the registry and the report write it.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Standard => "standard",
@@ -34,6 +43,7 @@ impl TargetStatus {
 }
 
 impl CostBasis {
+    /// The basis as the registry and the report write it.
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Exact => "exact",
@@ -53,10 +63,13 @@ pub enum Keys {
     Any,
 }
 
+/// A scenario a target protects against (section 8).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Scenario {
+    /// An attacker who needs longer than a transaction takes to confirm.
     LongExposure,
+    /// An attacker who is done before a transaction confirms.
     ShortExposure,
 }
 
@@ -64,16 +77,24 @@ pub enum Scenario {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RegistryEntry {
+    /// Lower case letters, digits and `_`, unique in the registry.
     pub id: String,
+    /// What the output is.
     pub construction: String,
+    /// How far it is from use today.
     pub status: TargetStatus,
+    /// Reference and version, for example `bip360@0.12.1`.
     pub spec: String,
+    /// Where its size comes from.
     pub cost_basis: CostBasis,
+    /// The scenarios it protects against once funds are there.
     pub protects: Vec<Scenario>,
+    /// Which key groups it can take.
     pub keys: Keys,
     /// Length of the scriptPubKey a sweep pays to. `None` where the registry
     /// gives no size.
     pub output_script_bytes: Option<usize>,
+    /// Remarks.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub notes: Vec<String>,
 }
@@ -92,7 +113,9 @@ impl RegistryEntry {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Registry {
+    /// The version, such as `2026-12`.
     pub registry_version: String,
+    /// The targets, in registry order.
     pub entries: Vec<RegistryEntry>,
 }
 

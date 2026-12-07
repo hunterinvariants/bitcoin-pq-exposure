@@ -24,6 +24,7 @@ pub enum Target {
 pub struct Declaration {
     /// One of the `at_rest_declared` codes.
     pub code: Reason,
+    /// What it is about.
     pub target: Target,
     /// Required for `DECLARED_OTHER`.
     pub note: Option<String>,
@@ -32,6 +33,7 @@ pub struct Declaration {
 /// One script of an account, with what the descriptor says is behind it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AccountScript {
+    /// The script.
     pub script_pubkey: Vec<u8>,
     /// The data behind the hashes of the script: the public key of a
     /// single-key script, the redeem script, the witness script. A spend
@@ -51,6 +53,7 @@ pub struct AccountScript {
 pub struct Account {
     /// See [`account_id`].
     pub id: String,
+    /// The scripts found, in derivation order.
     pub scripts: Vec<AccountScript>,
     /// The gap limit the scripts were found with, for the report.
     pub gap_limit: Option<u32>,
@@ -71,10 +74,14 @@ pub fn account_id(index_zero: &[Vec<u8>]) -> String {
     format!("acct_{}", &hex::encode(sha256(&data))[..16])
 }
 
+/// What to scan: the scan set and what the user declares about it.
 #[derive(Debug, Clone, Default)]
 pub struct ScanRequest {
+    /// Single scripts of the scan set.
     pub scripts: Vec<Vec<u8>>,
+    /// Exposure the chain cannot show.
     pub declarations: Vec<Declaration>,
+    /// Scripts derived from descriptors or extended public keys.
     pub accounts: Vec<Account>,
     /// With a registry and a feerate the report also carries migration
     /// options and the plan (sections 9 to 11). Without, it covers exposure
@@ -82,10 +89,14 @@ pub struct ScanRequest {
     pub plan: Option<Planning>,
 }
 
+/// Why a scan stopped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ScanError {
+    /// The chain source failed.
     Source(SourceError),
+    /// A declaration breaks a rule of section 5.3.
     Declaration(String),
+    /// An account is not what the request needs.
     Account(String),
 }
 

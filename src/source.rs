@@ -17,32 +17,46 @@ use std::fmt;
 /// The block at which the chain state is read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AsOf {
+    /// The height of the block.
     pub height: u32,
+    /// The hash of the block, in hex as block explorers show it.
     pub block_hash: String,
 }
 
 /// An input that spent an output of some script.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Spend {
+    /// The spending transaction.
     pub txid: String,
+    /// The index of the input in it.
     pub vin: u32,
+    /// The height of the block it confirmed in.
     pub height: u32,
     /// scriptSig pushes and witness elements of the input.
     pub items: Vec<Vec<u8>>,
 }
 
+/// An output that is unspent at the as-of block.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Utxo {
+    /// The transaction that created it.
     pub txid: String,
+    /// Its index in that transaction.
     pub vout: u32,
+    /// Its value in satoshis.
     pub value_sat: u64,
+    /// The height of the block it confirmed in.
     pub height: u32,
 }
 
+/// An output of some script, spent or not.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OutputRef {
+    /// The transaction that created it.
     pub txid: String,
+    /// Its index in that transaction.
     pub vout: u32,
+    /// The height of the block it confirmed in.
     pub height: u32,
 }
 
@@ -64,8 +78,16 @@ pub struct ScriptHistory {
 /// is a `Backend` error, which names it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SourceError {
+    /// The decoder's message.
     Decode(String),
-    NoSuchInput { txid: String, vin: u32 },
+    /// A spend names an input the transaction does not have.
+    NoSuchInput {
+        /// The transaction.
+        txid: String,
+        /// The input it does not have.
+        vin: u32,
+    },
+    /// What went wrong with the server or its answer.
     Backend(String),
 }
 
@@ -105,9 +127,12 @@ pub(crate) fn script_in_error(script: &[u8]) -> String {
     short_hex(&hex::encode(script), 68)
 }
 
+/// The history of scripts as of one block: what the scan reads the chain
+/// through.
 pub trait ChainSource {
     /// Short name for the report, for example `memory` or `esplora`.
     fn kind(&self) -> &'static str;
+    /// The block the answers hold at.
     fn as_of(&self) -> &AsOf;
     /// Must not return anything confirmed above the as-of height.
     fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError>;
@@ -131,6 +156,7 @@ pub struct CachedSource<'a> {
 }
 
 impl<'a> CachedSource<'a> {
+    /// Remembers the answers of `inner`.
     pub fn new(inner: &'a dyn ChainSource) -> Self {
         Self { inner, histories: RefCell::new(BTreeMap::new()) }
     }
@@ -174,6 +200,7 @@ pub struct MemorySource {
 }
 
 impl MemorySource {
+    /// An empty chain as of this block.
     pub fn new(as_of: AsOf) -> Self {
         Self { as_of, scripts: BTreeMap::new(), transactions: BTreeMap::new() }
     }
