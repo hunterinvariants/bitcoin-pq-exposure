@@ -3,7 +3,11 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
-## Unreleased
+## 0.4.0
+
+Spec 0.4.0 reports what the scripts outside the scan set hold, and gives
+the inputs of a PSBT the key origins of their account. Input, errors and
+server answers are checked more strictly.
 
 - An error about an item no longer repeats it. Text that cannot be read
   may still be secret, such as seed words or a key with a typo; the error
