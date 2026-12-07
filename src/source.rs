@@ -88,6 +88,23 @@ pub fn server_text(text: &str, max: usize) -> String {
     text.chars().filter(|c| !c.is_control()).take(max).collect()
 }
 
+/// Hex longer than `max` characters, and than 40, as its first 32 and last
+/// 8 characters; shorter hex as it is.
+pub(crate) fn short_hex(hex: &str, max: usize) -> String {
+    if hex.len() <= max.max(40) {
+        return hex.to_string();
+    }
+    format!("{}…{}", &hex[..32], &hex[hex.len() - 8..])
+}
+
+/// A script as an error names it: whole up to 34 bytes, which covers every
+/// script with an address, and longer ones, such as a P2PK or a bare
+/// multisig script, cut short.
+#[cfg(any(feature = "esplora", feature = "electrum"))]
+pub(crate) fn script_in_error(script: &[u8]) -> String {
+    short_hex(&hex::encode(script), 68)
+}
+
 pub trait ChainSource {
     /// Short name for the report, for example `memory` or `esplora`.
     fn kind(&self) -> &'static str;
@@ -233,5 +250,37 @@ impl ChainSource for MemorySource {
 impl TransactionSource for MemorySource {
     fn transaction(&self, txid: &str) -> Result<Vec<u8>, SourceError> {
         self.transactions.get(txid).cloned().ok_or_else(|| SourceError::Backend(format!("no transaction {txid}")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[cfg(any(feature = "esplora", feature = "electrum"))]
+    #[test]
+    fn a_script_with_an_address_is_named_whole() {
+        for len in [22, 23, 25, 34] {
+            let script = vec![0xab; len];
+            assert_eq!(script_in_error(&script), hex::encode(&script));
+        }
+    }
+
+    #[cfg(any(feature = "esplora", feature = "electrum"))]
+    #[test]
+    fn a_longer_script_is_named_by_its_ends() {
+        let mut script = vec![0x41];
+        script.extend((0u8..65).map(|i| i.wrapping_mul(7)));
+        script.push(0xac);
+        let full = hex::encode(&script);
+        assert_eq!(script_in_error(&script), format!("{}…{}", &full[..32], &full[full.len() - 8..]));
+        assert_eq!(script_in_error(&[0x51; 35]).chars().count(), 41);
+    }
+
+    #[test]
+    fn short_hex_keeps_at_least_40_characters() {
+        let hex = "ab".repeat(20);
+        assert_eq!(short_hex(&hex, 10), hex);
+        assert_eq!(short_hex(&"ab".repeat(21), 10).chars().count(), 41);
     }
 }

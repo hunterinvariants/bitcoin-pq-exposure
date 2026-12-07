@@ -1,6 +1,7 @@
 //! How numbers, scripts and free text are written.
 
 use crate::script::parse_script;
+use crate::source::short_hex;
 use bitcoin::{Address, Network, Script};
 
 /// An address where the script has one, otherwise the script type and its bytes.
@@ -11,12 +12,7 @@ pub(super) fn script_label(script_hex: &str) -> String {
     if let Ok(address) = Address::from_script(Script::from_bytes(&bytes), Network::Bitcoin) {
         return format!("`{address}`");
     }
-    let shown = if script_hex.len() > 48 {
-        format!("{}…{}", &script_hex[..32], &script_hex[script_hex.len() - 8..])
-    } else {
-        script_hex.to_string()
-    };
-    format!("{} script `{shown}`", parse_script(&bytes).type_name())
+    format!("{} script `{}`", parse_script(&bytes).type_name(), short_hex(script_hex, 48))
 }
 
 /// A value in BTC with eight decimals and grouped thousands.

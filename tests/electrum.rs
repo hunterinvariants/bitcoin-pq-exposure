@@ -419,6 +419,28 @@ fn a_server_error_names_the_script_and_the_method() {
     );
 }
 
+/// A script longer than any with an address, such as a P2PK script, is
+/// named by its first 16 and last 4 bytes.
+#[test]
+fn a_server_error_names_a_long_script_by_its_ends() {
+    let (key, _) = scripts().remove(0);
+    let mut script = vec![0x21];
+    script.extend_from_slice(&key);
+    script.push(0xac);
+    let mut chain = FakeChain::new(100);
+    chain.fail.insert("blockchain.scripthash.get_history".into(), "history too large".into());
+    let err = connect(chain).history(&script).unwrap_err().to_string();
+    let full = hex::encode(&script);
+    assert_eq!(
+        err,
+        format!(
+            "backend error: script {}…{}: blockchain.scripthash.get_history: history too large",
+            &full[..32],
+            &full[full.len() - 8..]
+        )
+    );
+}
+
 /// One transaction at `height` that pays `count` outputs to `script`.
 fn deposit_many(chain: &mut FakeChain, n: u32, height: i64, script: &[u8], count: usize) -> String {
     let txid = Txid::from_byte_array(sha256::Hash::hash(&n.to_le_bytes()).to_byte_array());

@@ -376,6 +376,22 @@ fn a_utxo_request_error_aborts() {
     assert!(err.to_string().contains(&named), "{err}");
 }
 
+/// A script longer than any with an address, such as the P2PK script of
+/// tv01, is named by its first 16 and last 4 bytes.
+#[test]
+fn an_error_names_a_long_script_by_its_ends() {
+    let vectors = Vectors::load();
+    let script = spk(vectors.get("tv01"));
+    let hash = script_hash(&script);
+    let mut mock = with_tip(&vectors);
+    mock.fail.insert(format!("/scripthash/{hash}"));
+    let err = EsploraSource::connect(mock).unwrap().history(&script).unwrap_err().to_string();
+    let full = hex::encode(&script);
+    let named = format!("backend error: script {}…{}: /scripthash/{hash}", &full[..32], &full[full.len() - 8..]);
+    assert!(err.starts_with(&named), "{err}");
+    assert!(!err.contains(&full), "{err}");
+}
+
 #[test]
 fn a_short_page_does_not_end_the_history() {
     // The page length is a server setting. A server with pages of one entry

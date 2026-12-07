@@ -10,6 +10,9 @@ Reports still follow spec 0.5.0.
 - A transaction from a server that does not decode is a backend error that
   names its txid, the request and the script whose history needed it. It
   was `cannot decode transaction` without them.
+- A backend error names a script longer than 34 bytes, such as a P2PK or a
+  bare multisig script, by its first 16 and last 4 bytes. It repeated the
+  whole script, 134 characters for an uncompressed P2PK script.
 
 ## 0.5.1
 

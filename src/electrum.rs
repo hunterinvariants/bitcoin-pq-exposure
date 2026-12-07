@@ -34,7 +34,7 @@ pub use net::{CertificatePin, Connection, ServerAddress};
 pub use rpc::Rpc;
 
 use crate::script::sha256;
-use crate::source::{server_text, AsOf, ChainSource, ScriptHistory, SourceError, TransactionSource};
+use crate::source::{script_in_error, server_text, AsOf, ChainSource, ScriptHistory, SourceError, TransactionSource};
 use bitcoin::block::Header;
 use bitcoin::{consensus, Transaction};
 use rpc::{read, txid, Tip};
@@ -179,7 +179,7 @@ impl<C: Rpc> ChainSource for ElectrumSource<C> {
     fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError> {
         self.history_of(script_pubkey).map_err(|err| match err {
             SourceError::Backend(message) => {
-                SourceError::Backend(format!("script {}: {message}", hex::encode(script_pubkey)))
+                SourceError::Backend(format!("script {}: {message}", script_in_error(script_pubkey)))
             }
             other => other,
         })

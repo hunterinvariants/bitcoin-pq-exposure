@@ -14,7 +14,7 @@ mod json;
 
 pub use http::{HttpGet, UreqClient};
 
-use crate::source::{AsOf, ChainSource, ScriptHistory, SourceError, TransactionSource};
+use crate::source::{script_in_error, AsOf, ChainSource, ScriptHistory, SourceError, TransactionSource};
 use json::{normalize_hash, parse_height};
 
 const DEFAULT_MAX_PAGES: usize = 40;
@@ -79,7 +79,7 @@ impl<C: HttpGet> ChainSource for EsploraSource<C> {
     fn history(&self, script_pubkey: &[u8]) -> Result<ScriptHistory, SourceError> {
         self.history_of(script_pubkey).map_err(|err| match err {
             SourceError::Backend(message) => {
-                SourceError::Backend(format!("script {}: {message}", hex::encode(script_pubkey)))
+                SourceError::Backend(format!("script {}: {message}", script_in_error(script_pubkey)))
             }
             other => other,
         })
