@@ -39,7 +39,7 @@ STATUSES = ["standard", "nonstandard", "draft", "research"]
 BASES = ["exact", "estimate", "vendor"]
 SCENARIOS = ["long_exposure", "short_exposure"]
 PLAN_CODES = ["EXPOSED_AT_REST", "HOLD_NOT_EXPOSED", "HOLD_UNECONOMIC", "HOLD_NO_KEY",
-              "REVIEW_UNKNOWN", "NO_UTXO", "SPLIT", "SIZE_UNKNOWN"]
+              "REVIEW_UNKNOWN", "NO_UTXO", "SPLIT", "SIZE_UNKNOWN", "OUTSIDE_SCAN_SET"]
 
 
 class Failure(Exception):

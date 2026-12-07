@@ -44,6 +44,29 @@ pub(super) fn write_summary(out: &mut String, report: &Report) -> std::fmt::Resu
         out,
         ". The keys of these outputs are already known, so an attacker who can derive a private \
          key from its public key does not have to wait for a spend.\n"
+    )?;
+    write_outside(out, report)
+}
+
+/// What the keys hold on scripts outside the scan set.
+fn write_outside(out: &mut String, report: &Report) -> std::fmt::Result {
+    let outside = &report.summary.outside_scan_set;
+    if outside.is_empty() {
+        return Ok(());
+    }
+    let groups: usize = outside.values().map(|t| t.key_groups).sum();
+    let utxos: usize = outside.values().map(|t| t.utxos).sum();
+    let value: u64 = outside.values().map(|t| t.value_sat).sum();
+    let at_rest: u64 = outside.iter().filter(|(class, _)| class.is_at_rest()).map(|(_, t)| t.value_sat).sum();
+    writeln!(
+        out,
+        "**Outside the scan set:** the keys of {} also hold {} in {} on other scripts, {} of it \
+         exposed at rest. These scripts are not in the scan set, so their coins are in none of the totals \
+         above and in no plan. The key groups below list them.\n",
+        count(groups, "key group"),
+        btc(value),
+        count(utxos, "unspent output"),
+        btc(at_rest)
     )
 }
 

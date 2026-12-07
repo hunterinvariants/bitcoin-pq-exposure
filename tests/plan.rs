@@ -7,9 +7,10 @@ use bitcoin::consensus;
 use bitcoin::Transaction;
 use common::{declarations, fixture, load_chain, spk, Vectors};
 use pq_exposure::plan::{
-    self, transaction_weight, vbytes, Feerate, InputKind, Item, PlanGroup, PlanUtxo, Planning, Registry,
+    self, transaction_weight, vbytes, Action, Feerate, InputKind, Item, PlanGroup, PlanUtxo, Planning, Registry,
 };
-use pq_exposure::taxonomy::ExposureClass;
+use pq_exposure::source::MemorySource;
+use pq_exposure::taxonomy::{ExposureClass, PlanCode};
 use pq_exposure::{scan, Declaration, KeyGroup, Report, ScanRequest, Target};
 use serde_json::{json, to_value, Value};
 use std::path::PathBuf;
@@ -205,6 +206,51 @@ fn the_example_of_the_spec_is_held_as_uneconomic() {
     assert_eq!(report["registry_version"], "2026-12");
     assert_eq!(report["parameters"], json!({"feerate_sat_vb": 6}));
     assert_eq!(report["summary"]["by_action"], json!({"hold": {"key_groups": 1, "utxos": 1, "value_sat": 560}}));
+}
+
+/// The plan is made for the scan set. Coins of the group's keys outside it
+/// are named by a code, whatever the action, and stay out of the options
+/// and the totals per action.
+#[test]
+fn coins_outside_the_scan_set_are_named_and_not_planned() {
+    let vectors = Vectors::load();
+    let mut source = vectors.source();
+    for id in ["tv06", "tv07"] {
+        load_chain(&mut source, vectors.get(id));
+    }
+    let (tv06, tv07) = (spk(vectors.get("tv06")), spk(vectors.get("tv07")));
+    let plan_of = |script: &[u8], source: &MemorySource, feerate: &str| {
+        let request =
+            ScanRequest { scripts: vec![script.to_vec()], plan: Some(planning(feerate)), ..Default::default() };
+        scan(&request, source).unwrap()
+    };
+
+    // tv07 holds 560 sat, tv06 outside it 1092
+    let report = plan_of(&tv07, &source, "6");
+    let g = only_group(&report);
+    assert_eq!(to_value(&g.plan).unwrap(), json!({"action": "hold", "codes": ["HOLD_UNECONOMIC", "OUTSIDE_SCAN_SET"]}));
+    assert_eq!(g.options[0].fee_sat, Some(660), "the sweep of the scan set's one output");
+    let json = to_value(&report).unwrap();
+    assert_eq!(json["summary"]["by_action"], json!({"hold": {"key_groups": 1, "utxos": 1, "value_sat": 560}}));
+
+    // tv06 is swept, and tv07's output is left to a scan that includes it
+    let report = plan_of(&tv06, &source, "1");
+    let plan = only_group(&report).plan.clone().unwrap();
+    assert_eq!((plan.action, plan.codes), (Action::Sweep, vec![PlanCode::ExposedAtRest, PlanCode::OutsideScanSet]));
+
+    // tv07 without its own output holds nothing in the scan set
+    let mut without = vectors.source();
+    load_chain(&mut without, vectors.get("tv06"));
+    let report = plan_of(&tv07, &without, "6");
+    assert_eq!(
+        to_value(&only_group(&report).plan).unwrap(),
+        json!({"action": "none", "codes": ["NO_UTXO", "OUTSIDE_SCAN_SET"]})
+    );
+
+    // scanned together, there is nothing outside
+    let request = ScanRequest { scripts: vec![tv06, tv07], plan: Some(planning("1")), ..Default::default() };
+    let codes = &only_group(&scan(&request, &source).unwrap()).plan.clone().unwrap().codes;
+    assert!(!codes.contains(&PlanCode::OutsideScanSet));
 }
 
 #[test]

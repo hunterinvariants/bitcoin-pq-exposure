@@ -3,8 +3,10 @@
 //! The JSON report is the result. [`markdown`] writes the same content as
 //! Markdown: the totals first, the plan where there is one, then every key
 //! group by class with the transactions that prove each finding, the meaning
-//! of each code, and what the scan cannot see. It leaves out only outpoints
-//! beyond the first [`OUTPOINTS_SHOWN`] of a key group.
+//! of each code, and what the scan cannot see. Coins of a group's keys
+//! outside the scan set are shown apart from the group's own. It leaves out
+//! only outpoints beyond the first [`OUTPOINTS_SHOWN`] of a key group, in
+//! the scan set and outside it.
 //!
 //! Each section is written by its own module; `format` and `meaning` hold
 //! the wording they share.

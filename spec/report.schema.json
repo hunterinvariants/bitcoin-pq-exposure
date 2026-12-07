@@ -170,7 +170,7 @@
     "history_reason": {"enum": ["SPENT_SAME_SCRIPT", "SPENT_SIBLING_SCRIPT", "KEY_SEEN_ELSEWHERE", "MEMPOOL_REVEAL"]},
     "declared_code": {"enum": ["XPUB_SHARED", "SIGNED_MESSAGE", "LN_CHANNEL_ANNOUNCED", "FORK_CHAIN_SPEND", "BROADCAST_UNCONFIRMED", "DECLARED_OTHER"]},
     "flag": {"enum": ["MULTI_UTXO", "SCRIPT_UNKNOWN", "UNECONOMIC"]},
-    "plan_code": {"enum": ["EXPOSED_AT_REST", "HOLD_NOT_EXPOSED", "HOLD_UNECONOMIC", "HOLD_NO_KEY", "REVIEW_UNKNOWN", "NO_UTXO", "SPLIT", "SIZE_UNKNOWN"]},
+    "plan_code": {"enum": ["EXPOSED_AT_REST", "HOLD_NOT_EXPOSED", "HOLD_UNECONOMIC", "HOLD_NO_KEY", "REVIEW_UNKNOWN", "NO_UTXO", "SPLIT", "SIZE_UNKNOWN", "OUTSIDE_SCAN_SET"]},
     "action": {"enum": ["sweep", "hold", "review", "none"]},
     "outcome": {"enum": ["affected", "affected_on_spend", "not_affected", "unknown"]},
     "script_type": {

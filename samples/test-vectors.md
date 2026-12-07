@@ -16,6 +16,8 @@ Chain state at block 978700 (`00000000000000000001d25d48bddbe862d92973336bfcbda4
 
 **Exposed at rest:** 199,435.40896478 BTC in 17 unspent outputs, 62.9 % of the value scanned. The keys of these outputs are already known, so an attacker who can derive a private key from its public key does not have to wait for a spend.
 
+**Outside the scan set:** the keys of 2 key groups also hold 0.00002293 BTC in 4 unspent outputs on other scripts, 0.00002293 BTC of it exposed at rest. These scripts are not in the scan set, so their coins are in none of the totals above and in no plan. The key groups below list them.
+
 ## Declarations
 
 - `XPUB_SHARED` for `bc1qa5wkgaew2dkv56kfvj49j0av5nml45x9ek9hz6`: "invented for test vector tv13-p2wpkh-declared-xpub, says nothing about the owner"
@@ -44,6 +46,7 @@ Registry `2026-12`, feerate 6 sat/vB. Sizes and fees are upper bounds: every sig
 - Each key group moves in its own transactions, to keys that were never used. Moving several groups in one transaction would save fees and link them on chain; this plan does not do it.
 - The standard targets protect coins at rest against `long_exposure` only. A sweep shows the old key while it waits for confirmation, and coins moved now have to move again once a target that protects against `short_exposure` is active.
 - 1 key group exposed at rest holds nothing now. Coins sent to its scripts later are exposed as soon as they arrive.
+- The keys of 2 key groups also hold 0.00002293 BTC on scripts outside the scan set (`OUTSIDE_SCAN_SET`). This plan leaves those coins out. Scan their scripts too to move them with the rest of their groups.
 
 ## Key groups
 
@@ -77,7 +80,7 @@ All scripts of one key are one key group: a reveal of the key exposes every outp
 
 ### `at_rest_by_history`: the key has appeared on chain
 
-4 key groups, 130,015.22193298 BTC. Long-exposure attack: affected. Short-exposure attack: affected.
+4 key groups, 130,015.22193298 BTC, and 0.00002293 BTC outside the scan set. Long-exposure attack: affected. Short-exposure attack: affected.
 
 1. `bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97`: **130,010.07837046 BTC** in 2 unspent outputs
    - Key group `kg_57e04062e0c58da8`
@@ -91,13 +94,15 @@ All scripts of one key are one key group: a reveal of the key exposes every outp
    - Unspent outputs: `0c3a384d2d9f2dbd668b572e43eadca18b37228d1b8a498e424bd3e75bb3c715:0` (0.00000546 BTC), `7910fdb3063ddd617eee659bfba1852f2e68be80e4e772590be3bcfe2ac944a4:1` (130,010.07836500 BTC)
 2. `bc1qm34lsc65zpw79lxes69zkqmk6ee3ewf0j77s3h`: **5.12207649 BTC** in 2 unspent outputs
    - Key group `kg_b8796a6b43d67b71`
+   - Outside the scan set: `1M6V17HCv255sevEvB4P9fjZYoJC6z9NBJ`, `3M1yMSrjGZRVwz78a65cx6d5vkkGkx5sZN`: **0.00001200 BTC** in 2 unspent outputs
    - Reasons: `SPENT_SAME_SCRIPT`
    - Evidence for `SPENT_SAME_SCRIPT`: input 0 of transaction `395d4958df7928c485416b597dd4f8007395e3f983163d7794cd63c59cdbed55` in block 973754
    - Exposed since block 973754
    - Flags: `MULTI_UTXO`
-   - Plan: `sweep`, rank 3, to `p2wpkh_fresh` (`EXPOSED_AT_REST`)
+   - Plan: `sweep`, rank 3, to `p2wpkh_fresh` (`EXPOSED_AT_REST`, `OUTSIDE_SCAN_SET`)
    - Options: `p2wpkh_fresh` (standard, exact): 1 transaction, 178 vB, 1,068 sat; `p2wsh_fresh` (standard, exact): 1 transaction, 190 vB, 1,140 sat; `pqb` (nonstandard, vendor): no size; `p2mr` (draft, estimate): 1 transaction, 190 vB, 1,140 sat; `p2mr_shrincs` (research, estimate): 1 transaction, 190 vB, 1,140 sat
    - Unspent outputs: `38f55a62881b9613c9a0421bd4a67d57c826dcd11d04c9ed55235acaf828cd73:0` (5.12143810 BTC), `54d6a058c30a631fc2de95c91ffa48c531ae5ac160bd02c846195b3ece705022:1` (0.00063839 BTC)
+   - Unspent outputs outside the scan set: `9fe2f315866a8d740011c1195ecd6ca8cfc473e6450c1afc42525fc9d38cf1bd:1` (0.00000600 BTC), `9fe2f315866a8d740011c1195ecd6ca8cfc473e6450c1afc42525fc9d38cf1bd:2` (0.00000600 BTC)
 3. `1dice8EMZmqKvrGE4Qc9bUFf9PX3xaYDp`: **0.02146951 BTC** in 2 unspent outputs
    - Key group `kg_3ed3266ccf48228b`
    - Reasons: `SPENT_SAME_SCRIPT`
@@ -109,14 +114,16 @@ All scripts of one key are one key group: a reveal of the key exposes every outp
    - Unspent outputs: `9c87b4ba69db08978257ec8268d1c24fd138836443a5dc390188b0a70eec21bd:6` (0.00000001 BTC), `aed8102c032873feef81866fa20dc11486047981d87d053585c28668c6f12a88:1` (0.02146950 BTC)
 4. `bc1qr3zln6475yp6lpcjtjs7y4r2td9mgs8jpc3u0m`, `3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6`: **0.00001652 BTC** in 3 unspent outputs
    - Key group `kg_ddacc51308c8629e`
+   - Outside the scan set: `13aVkQXADbRQFE8BCziV4a3Hn1nzprSxAD`: **0.00001093 BTC** in 2 unspent outputs
    - Reasons: `SPENT_SAME_SCRIPT`, `SPENT_SIBLING_SCRIPT`
    - Evidence for `SPENT_SAME_SCRIPT`: input 0 of transaction `a28bc0a68ca5350a2ef39960094548f72783754e892982563d98aeed0a5c9664` in block 978609
    - Evidence for `SPENT_SIBLING_SCRIPT`: input 0 of transaction `a28bc0a68ca5350a2ef39960094548f72783754e892982563d98aeed0a5c9664` in block 978609, which spent `3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6`
    - Exposed since block 978609
    - Flags: `MULTI_UTXO`, `UNECONOMIC`
-   - Plan: `hold` (`HOLD_UNECONOMIC`)
+   - Plan: `hold` (`HOLD_UNECONOMIC`, `OUTSIDE_SCAN_SET`)
    - Options: `p2wpkh_fresh` (standard, exact): 1 transaction, 292 vB, 1,752 sat; `p2wsh_fresh` (standard, exact): 1 transaction, 304 vB, 1,824 sat; `pqb` (nonstandard, vendor): no size; `p2mr` (draft, estimate): 1 transaction, 304 vB, 1,824 sat; `p2mr_shrincs` (research, estimate): 1 transaction, 304 vB, 1,824 sat
    - Unspent outputs: `6b1d3aaff63b9c3d7eea91fd2a5b81827077bc96151b3e4fc692c5a6fee3b262:0` (0.00000546 BTC), `ea05ae48db1f0186dbb722063cecbcaea3f23ce4c785f3a7b112aa794c1e0d40:0` (0.00000560 BTC), `fbbf922a77d64ec425cd98138ffa387da771ce71a2f310bb4b9bec8a8c884e77:0` (0.00000546 BTC)
+   - Unspent outputs outside the scan set: `25a70b037a76051161dd621bd20539a63b50db49cd6d7fc9c8dcd9d7f36700e8:2` (0.00000546 BTC), `25a70b037a76051161dd621bd20539a63b50db49cd6d7fc9c8dcd9d7f36700e8:3` (0.00000547 BTC)
 
 ### `at_rest_declared`: the key is known off chain, as declared
 
@@ -208,11 +215,13 @@ All scripts of one key are one key group: a reveal of the key exposes every outp
 - `HOLD_UNECONOMIC`: the key is exposed, but a sweep would cost more than it saves.
 - `HOLD_NO_KEY`: no elliptic-curve key controls the output, so there is no key to move away from.
 - `NO_UTXO`: the group holds nothing at this block, so there is nothing to move.
+- `OUTSIDE_SCAN_SET`: the keys of the group also hold coins on scripts outside the scan set, which this plan leaves out. Scan those scripts too, for example with the descriptor of their type, to plan them with the rest of the group.
 
 ## What this scan cannot see
 
 - `spend_only` means that no reveal was found at this detection level. It is not proof that nobody knows the key.
 - At detection level 1 a key is found on chain only where it was shown by a script of the scan set or its sibling scripts.
+- Coins of a key outside the scan set are found only on the P2PKH, P2WPKH and P2SH-P2WPKH scripts of its key hash, or of the key of a P2PK script.
 - Unconfirmed transactions were not read. A key shown by one is not reported, and an output it spends is missing.
 - Keys given away off chain are known only if they were declared.
 - `unknown` is never a sign that an output is safe.

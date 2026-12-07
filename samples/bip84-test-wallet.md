@@ -1,6 +1,6 @@
 # Exposure report
 
-Chain state at block 978844 (`00000000000000000001718ace6c5251dee5d0bc6d4fbaae1460d879363ec6a1`), read through the `esplora` backend at detection level 1. Specification 0.3.0, scenario set 2026-12.
+Chain state at block 979092 (`0000000000000000000083fa27bd294454151546c033bf9d97e6be7ad323a632`), read through the `esplora` backend at detection level 1. Specification 0.4.0, scenario set 2026-12.
 
 ## Summary
 
@@ -294,6 +294,7 @@ All scripts of one key are one key group: a reveal of the key exposes every outp
 
 - `spend_only` means that no reveal was found at this detection level. It is not proof that nobody knows the key.
 - At detection level 1 a key is found on chain only where it was shown by a script of the scan set or its sibling scripts.
+- Coins of a key outside the scan set are found only on the P2PKH, P2WPKH and P2SH-P2WPKH scripts of its key hash, or of the key of a P2PK script.
 - Unconfirmed transactions were not read. A key shown by one is not reported, and an output it spends is missing.
 - Keys given away off chain are known only if they were declared.
 - `unknown` is never a sign that an output is safe.

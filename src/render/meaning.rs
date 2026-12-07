@@ -72,5 +72,10 @@ pub(super) fn plan_code_meaning(c: PlanCode) -> &'static str {
             "the size of the sweep cannot be computed, because the script behind a hash or the encoding of \
              the key is not known. The group is swept all the same."
         }
+        PlanCode::OutsideScanSet => {
+            "the keys of the group also hold coins on scripts outside the scan set, which this plan leaves \
+             out. Scan those scripts too, for example with the descriptor of their type, to plan them with \
+             the rest of the group."
+        }
     }
 }

@@ -103,6 +103,23 @@ pub fn load_chain(source: &mut MemorySource, v: &Value) {
     }
 }
 
+/// Puts the vector's outside examples into the source: unspent outputs of
+/// other scripts of the same key, which a scan of the vector's script alone
+/// reports outside the scan set.
+pub fn load_outside(source: &mut MemorySource, v: &Value) {
+    for u in v["outside_examples"].as_array().into_iter().flatten() {
+        source.add_utxo(
+            &hex::decode(u["script_pubkey"].as_str().unwrap()).unwrap(),
+            Utxo {
+                txid: u["txid"].as_str().unwrap().to_string(),
+                vout: u["vout"].as_u64().unwrap() as u32,
+                value_sat: u["value_sat"].as_u64().unwrap(),
+                height: u["height"].as_u64().unwrap() as u32,
+            },
+        );
+    }
+}
+
 pub fn declarations(v: &Value) -> Vec<Declaration> {
     v["declarations"]
         .as_array()

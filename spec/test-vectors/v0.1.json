@@ -5,7 +5,7 @@
     "height": 978700,
     "block_hash": "00000000000000000001d25d48bddbe862d92973336bfcbda402f3cec368a369"
   },
-  "context": "Each vector is one scriptPubKey scanned on its own, without descriptors, at the as_of block. utxo_examples are outputs that were unspent at that block; two of them mean MULTI_UTXO. fixtures/<txid>.hex holds the raw evidence transactions.",
+  "context": "Each vector is one scriptPubKey scanned on its own, without descriptors, at the as_of block. utxo_examples are outputs that were unspent at that block; two of them mean MULTI_UTXO. outside_examples are outputs that were unspent at that block on other scripts of the same key, which a scan of the script alone reports outside the scan set. fixtures/<txid>.hex holds the raw transactions of the evidence and of the examples.",
   "vectors": [
     {
       "id": "tv01-p2pk",
@@ -40,6 +40,22 @@
           "vout": 0,
           "value_sat": 5000,
           "height": 908451
+        }
+      ],
+      "outside_examples": [
+        {
+          "script_pubkey": "76a914119b098e2e980a229e139a9ed01a469e518e6f2688ac",
+          "txid": "d6be34ccf6edddc3cf69842dce99fe503bf632ba2c2adb0f95c63f6706ae0c52",
+          "vout": 1,
+          "value_sat": 2000000,
+          "height": 127659
+        },
+        {
+          "script_pubkey": "76a914119b098e2e980a229e139a9ed01a469e518e6f2688ac",
+          "txid": "cb2679bfd0a557b2dc0d8a6116822f3fcbe281ca3f3e18d3855aa7ea378fa373",
+          "vout": 0,
+          "value_sat": 1337,
+          "height": 190528
         }
       ],
       "notes": "The uncompressed key is the scriptPubKey. Two later payments went to the same P2PK script."
@@ -192,6 +208,22 @@
           "height": 973955
         }
       ],
+      "outside_examples": [
+        {
+          "script_pubkey": "76a914dc6bf86354105de2fcd9868a2b0376d6731cb92f88ac",
+          "txid": "9fe2f315866a8d740011c1195ecd6ca8cfc473e6450c1afc42525fc9d38cf1bd",
+          "vout": 1,
+          "value_sat": 600,
+          "height": 853392
+        },
+        {
+          "script_pubkey": "a914d40025b5afb37835bc59801338d805da96c512b887",
+          "txid": "9fe2f315866a8d740011c1195ecd6ca8cfc473e6450c1afc42525fc9d38cf1bd",
+          "vout": 2,
+          "value_sat": 600,
+          "height": 853392
+        }
+      ],
       "notes": "A high-turnover script: the UTXO examples are expected to be spent after as_of."
     },
     {
@@ -237,6 +269,29 @@
           "value_sat": 546,
           "height": 891978
         }
+      ],
+      "outside_examples": [
+        {
+          "script_pubkey": "76a9141c45f9eabea103af87125ca1e2546a5b4bb440f288ac",
+          "txid": "25a70b037a76051161dd621bd20539a63b50db49cd6d7fc9c8dcd9d7f36700e8",
+          "vout": 2,
+          "value_sat": 546,
+          "height": 876521
+        },
+        {
+          "script_pubkey": "76a9141c45f9eabea103af87125ca1e2546a5b4bb440f288ac",
+          "txid": "25a70b037a76051161dd621bd20539a63b50db49cd6d7fc9c8dcd9d7f36700e8",
+          "vout": 3,
+          "value_sat": 547,
+          "height": 876521
+        },
+        {
+          "script_pubkey": "00141c45f9eabea103af87125ca1e2546a5b4bb440f2",
+          "txid": "ea05ae48db1f0186dbb722063cecbcaea3f23ce4c785f3a7b112aa794c1e0d40",
+          "vout": 0,
+          "value_sat": 560,
+          "height": 899720
+        }
       ]
     },
     {
@@ -274,6 +329,36 @@
           "vout": 0,
           "value_sat": 560,
           "height": 899720
+        }
+      ],
+      "outside_examples": [
+        {
+          "script_pubkey": "76a9141c45f9eabea103af87125ca1e2546a5b4bb440f288ac",
+          "txid": "25a70b037a76051161dd621bd20539a63b50db49cd6d7fc9c8dcd9d7f36700e8",
+          "vout": 2,
+          "value_sat": 546,
+          "height": 876521
+        },
+        {
+          "script_pubkey": "76a9141c45f9eabea103af87125ca1e2546a5b4bb440f288ac",
+          "txid": "25a70b037a76051161dd621bd20539a63b50db49cd6d7fc9c8dcd9d7f36700e8",
+          "vout": 3,
+          "value_sat": 547,
+          "height": 876521
+        },
+        {
+          "script_pubkey": "a914d401a46b6d847399a45878b1f25f499aad95983087",
+          "txid": "6b1d3aaff63b9c3d7eea91fd2a5b81827077bc96151b3e4fc692c5a6fee3b262",
+          "vout": 0,
+          "value_sat": 546,
+          "height": 891919
+        },
+        {
+          "script_pubkey": "a914d401a46b6d847399a45878b1f25f499aad95983087",
+          "txid": "fbbf922a77d64ec425cd98138ffa387da771ce71a2f310bb4b9bec8a8c884e77",
+          "vout": 0,
+          "value_sat": 546,
+          "height": 891978
         }
       ],
       "notes": "Same key hash as tv06. A scanner that only reads this script's own history reports it as never revealed, which is wrong."

@@ -125,8 +125,9 @@ code_enum! {
 }
 
 code_enum! {
-    /// Plan code (section 11). The first six name the action and why; the
-    /// last two qualify a sweep.
+    /// Plan code (section 11). The first six name the action and why, the
+    /// next two qualify a sweep, and the last one says that the group's
+    /// keys hold coins the plan leaves out.
     PlanCode {
         ExposedAtRest => "EXPOSED_AT_REST";
         HoldNotExposed => "HOLD_NOT_EXPOSED";
@@ -136,6 +137,7 @@ code_enum! {
         NoUtxo => "NO_UTXO";
         Split => "SPLIT";
         SizeUnknown => "SIZE_UNKNOWN";
+        OutsideScanSet => "OUTSIDE_SCAN_SET";
     }
 }
 

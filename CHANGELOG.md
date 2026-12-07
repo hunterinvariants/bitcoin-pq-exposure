@@ -43,6 +43,16 @@ of its own; a report names the one it follows in `spec_version`.
   too, and so are those of a P2SH-P2WPKH script whose own spend shows its
   redeem script. The keys of many early P2PK block rewards hold coins on
   their P2PKH addresses.
+- A key group that holds coins outside the scan set gets the plan code
+  `OUTSIDE_SCAN_SET`, whatever its action. The plan leaves those coins
+  out, since the signer may not know their scripts; scanning them with the
+  rest brings them into the plan.
+- The Markdown report shows coins outside the scan set in the summary, in
+  the plan and with each key group, apart from the scan set's totals.
+- Four test vectors name outputs on other scripts of their key, which a
+  scan of the vector alone reports outside the scan set. The vector checker
+  proves from the transactions that each pays such a script, and the vector
+  sample shows those that are not vectors themselves.
 
 ## 0.3.0
 

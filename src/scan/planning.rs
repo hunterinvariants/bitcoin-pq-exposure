@@ -7,7 +7,7 @@ use super::report::KeyGroup;
 use super::sightings::KeyLengths;
 use crate::plan::{self, InputKind, PlanGroup, PlanUtxo, Planning, COMPRESSED_KEY_BYTES};
 use crate::script::{parse_script, ParsedScript};
-use crate::taxonomy::Flag;
+use crate::taxonomy::{Flag, PlanCode};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// One unspent output of a key group, with what spending it takes.
@@ -76,12 +76,17 @@ pub(super) fn plan_group(group: &KeyGroup, coins: &[Coin]) -> PlanGroup {
 }
 
 /// Plans the groups and writes options, plan and `UNECONOMIC` into them.
-/// `plan_groups` are in the order of `key_groups`.
+/// `plan_groups` are in the order of `key_groups`. A group that holds
+/// coins outside the scan set gets `OUTSIDE_SCAN_SET`: the plan is made for
+/// the scan set and leaves them out.
 pub(super) fn apply(key_groups: &mut [KeyGroup], plan_groups: &[PlanGroup], planning: &Planning) {
-    for (group, answer) in key_groups.iter_mut().zip(plan::plan(plan_groups, planning)) {
+    for (group, mut answer) in key_groups.iter_mut().zip(plan::plan(plan_groups, planning)) {
         debug_assert_eq!(group.id, answer.id);
         if answer.uneconomic {
             group.flags.push(Flag::Uneconomic);
+        }
+        if group.outside_scan_set.is_some() {
+            answer.plan.codes.push(PlanCode::OutsideScanSet);
         }
         group.options = answer.options;
         group.plan = Some(answer.plan);

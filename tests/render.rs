@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{load_chain, spk, Vectors};
+use common::{load_chain, load_outside, spk, Vectors};
 use pq_exposure::plan::{Planning, Registry};
 use pq_exposure::render::{markdown, OUTPOINTS_SHOWN};
 use pq_exposure::source::{AsOf, MemorySource, Utxo};
@@ -11,7 +11,9 @@ use pq_exposure::{scan, Declaration, Report, ScanRequest, Target};
 use std::path::PathBuf;
 
 /// All 19 vectors in one scan, with the declaration of tv13 made for its
-/// script, and a plan at 6 sat/vB. The note keeps the sample from saying
+/// script, and a plan at 6 sat/vB. The outside examples of the vectors are
+/// on the chain too; those on scripts that are not vectors stay outside the
+/// scan set. The note keeps the sample from saying
 /// anything about the real owner of that address.
 fn vector_report() -> Report {
     let vectors = Vectors::load();
@@ -20,6 +22,7 @@ fn vector_report() -> Report {
     let mut request = ScanRequest { plan: Some(planning), ..Default::default() };
     for v in vectors.all() {
         load_chain(&mut source, v);
+        load_outside(&mut source, v);
         request.scripts.push(spk(v));
         for d in common::declarations(v) {
             let note = Some(format!("invented for test vector {}, says nothing about the owner", common::id(v)));
@@ -139,4 +142,33 @@ fn long_lists_of_outputs_are_cut() {
     assert!(text.contains("- `SIGNED_MESSAGE` for everything scanned: \"proof of funds\""));
     assert!(text.contains("- Flags: `MULTI_UTXO`"));
     assert!(text.contains("100.0 % of the value scanned"));
+}
+
+/// Coins outside the scan set are shown in the summary, with their group
+/// and in the plan, and kept out of the totals of the scan set.
+#[test]
+fn coins_outside_the_scan_set_are_shown_apart() {
+    let vectors = Vectors::load();
+    let mut source = vectors.source();
+    for id in ["tv06", "tv07"] {
+        load_chain(&mut source, vectors.get(id));
+    }
+    let planning = Planning { registry: Registry::builtin(), feerate: "6".parse().unwrap() };
+    let request = ScanRequest { scripts: vec![spk(vectors.get("tv07"))], plan: Some(planning), ..Default::default() };
+    let text = markdown(&scan(&request, &source).unwrap());
+    for expected in [
+        "**Outside the scan set:** the keys of 1 key group also hold 0.00001092 BTC in 2 unspent outputs on \
+         other scripts, 0.00001092 BTC of it exposed at rest.",
+        "| **Total** | | **1** | **1** | **0.00000560 BTC** |",
+        "1 key group, 0.00000560 BTC, and 0.00001092 BTC outside the scan set.",
+        "   - Outside the scan set: `3M219KR5vEneNb47ewrPfWyb5jQ2DjxRP6`: **0.00001092 BTC** in 2 unspent outputs",
+        "   - Plan: `hold` (`HOLD_UNECONOMIC`, `OUTSIDE_SCAN_SET`)",
+        "   - Unspent outputs: `ea05ae48db1f0186dbb722063cecbcaea3f23ce4c785f3a7b112aa794c1e0d40:0` (0.00000560 BTC)\n",
+        "   - Unspent outputs outside the scan set: \
+         `6b1d3aaff63b9c3d7eea91fd2a5b81827077bc96151b3e4fc692c5a6fee3b262:0` (0.00000546 BTC), ",
+        "- The keys of 1 key group also hold 0.00001092 BTC on scripts outside the scan set (`OUTSIDE_SCAN_SET`).",
+        "- `OUTSIDE_SCAN_SET`: the keys of the group also hold coins on scripts outside the scan set",
+    ] {
+        assert!(text.contains(expected), "missing: {expected}\n{text}");
+    }
 }

@@ -483,6 +483,12 @@ and a registry version, both stated in the report.
   `keys_total` is 1. A sweep whose size the cost model cannot give carries
   `SIZE_UNKNOWN` next to `EXPOSED_AT_REST`; it is still a sweep.
 
+  A group that holds unspent outputs outside the scan set (section 3)
+  carries `OUTSIDE_SCAN_SET` after its other codes, whatever its action.
+  The plan is made for the scan set and leaves those outputs out: the
+  signer that holds the keys may not know their scripts. Scanned with the
+  scan set, they join the group and its plan.
+
   `hold` is the correct answer for a `spend_only` group as long as no selected
   target protects against `short_exposure`: moving it to another hashed
   elliptic-curve output reveals the old key and buys nothing.
@@ -510,6 +516,7 @@ and a registry version, both stated in the report.
 | `NO_UTXO` | The group holds nothing at the as-of block. |
 | `SPLIT` | The sweep needs more than one transaction (rule P1). |
 | `SIZE_UNKNOWN` | The cost model cannot size the sweep: the key or the script behind a hash is not known. |
+| `OUTSIDE_SCAN_SET` | The group's keys also hold coins on scripts outside the scan set. The plan leaves them out. |
 
 **Options.** A group in an `at_rest_*` class or `spend_only` with at least
 one unspent output lists, in registry order, every target that takes it. An
@@ -775,12 +782,18 @@ evidence for history reasons.
 - `utxo_examples` lists outputs of the script that were unspent at the as-of
   block. It is a sample, not the full set. Two entries are given where the
   vector expects `MULTI_UTXO`.
+- `outside_examples` (since 0.4.0) lists outputs that were unspent at the
+  as-of block on other scripts of the vector's key: the sibling scripts that
+  level 1 duty 3 reads (section 7). Each entry names its `script_pubkey`. A
+  scan of the vector's script alone reports them outside the scan set, with
+  the vector's key group, and with none of them in the group's totals. It is
+  a sample too. Vectors `tv01`, `tv05`, `tv06` and `tv07` have them.
 - `min_level` is the detection level needed to reach the expected result. A
   level 1 scanner given only the script of `tv09` or `tv10` reports
   `spend_only`; it reaches the expected result once the script that shows the
   key is in the scan set too.
 - `fixtures/<txid>.hex` holds the raw transaction of every evidence object
-  and of every example UTXO, so that a scanner can be tested without a
+  and of every example output, so that a scanner can be tested without a
   backend. Each file hashes to its name.
 
 | Vector | Script | Class | Reasons | Tests |
@@ -824,7 +837,11 @@ Proven locally, from bytes:
 - each evidence transaction hashes to its txid, and the cited input or output
   really contains the key or script that opens the vector's hash commitment;
 - each example UTXO is an output of its transaction that pays the vector's
-  script the stated value.
+  script the stated value;
+- each outside example is an output of its transaction that pays the stated
+  value to a sibling script of the vector's key hash, of the hash of its P2PK
+  key, or of the key hash in the nested P2WPKH redeem script its evidence
+  shows, and not to the vector's own script.
 
 The transactions are read from `fixtures/` where present, so these also hold
 with `--offline`.
@@ -833,7 +850,10 @@ Taken from the backend:
 
 - that an evidence transaction is confirmed at the stated height;
 - that a "never spent from" script has no spend, and that each example UTXO
-  exists at the stated height and is unspent.
+  and each outside example exists at the stated height and is unspent.
+
+It also warns about a sibling script that holds unspent outputs at the tip
+and has no outside example; a payment after the as-of block is no failure.
 
 The backend is asked about its tip, not about the as-of block. For `at_rest_*`
 vectors this makes no difference (rule C3). A `spend_only` vector goes stale
@@ -945,9 +965,11 @@ tests it in `tests/build.rs`.
 reads hold (sections 3, 7 and 12): `outside_scan_set` in the key group, in
 `outputs` and in the summary. It also reads the sibling scripts of the key
 hash a spend from a P2SH-P2WPKH script shows, and of the hash of the key of a
-P2PK script (section 7). Sections 4 to 6 did not change, so the
-exposure vectors still apply, and neither did section 13, so the batch
-vectors do too: a batch built now differs from theirs only in
+P2PK script (section 7). A group that holds coins outside the scan set
+carries the plan code `OUTSIDE_SCAN_SET` (section 11). Sections 4 to 6 did
+not change, so the exposure vectors still apply; four of them gain
+`outside_examples` (section 14). Section 13 did not change either, so the
+batch vectors apply too: a batch built now differs from theirs only in
 `spec_version`. Reports and batches now carry `spec_version` 0.4.0.
 
 **0.3.0.** Adds unsigned transactions (section 13): destinations from

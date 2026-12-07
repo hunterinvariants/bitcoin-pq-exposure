@@ -3,8 +3,9 @@
 
 This is NOT the scanner. It checks that every claim in a test-vector file is
 backed by data: addresses match scripts, script types parse as stated, evidence
-transactions hash to their txid and really reveal the key or script, and
-"never revealed" scripts have no spends at the backend's tip.
+transactions hash to their txid and really reveal the key or script, example
+outputs pay the scripts they are listed for, and "never revealed" scripts have
+no spends at the backend's tip.
 
     python3 tools/check_vectors.py spec/test-vectors/v0.1.json
     python3 tools/check_vectors.py --offline spec/test-vectors/v0.1.json
@@ -433,6 +434,26 @@ class Esplora:
         return json.loads(self.get(path))
 
 
+def siblings(keyhash):
+    """The P2PKH, P2WPKH and P2SH-P2WPKH scripts of a key hash (rule G2)."""
+    p2wpkh = b"\x00\x14" + keyhash
+    return [b"\x76\xa9\x14" + keyhash + b"\x88\xac", p2wpkh, b"\xa9\x14" + hash160(p2wpkh) + b"\x87"]
+
+
+def key_hashes(typ, detail, redeems):
+    """The key hashes whose siblings a level 1 scan of one script reads
+    (section 7, duty 3): the script's own, the hash of a P2PK key, and that
+    of a nested P2WPKH redeem script that a spend has shown."""
+    hashes = [detail["keyhash"]] if "keyhash" in detail else []
+    if typ == "p2pk":
+        hashes += [hash160(k) for k in detail["pubkeys"] if valid_point(k)]
+    for r in redeems:
+        t, d = classify_spk(r)
+        if typ == "p2sh" and t == "p2wpkh":
+            hashes.append(d["keyhash"])
+    return hashes
+
+
 def keys_shown(items):
     """Public keys among the items, and among the pushes of items that parse as scripts."""
     keys = [it for it in items if is_pubkey(it)]
@@ -514,6 +535,7 @@ def check_vector(v, api, as_of, fixtures):
                 return bytes.fromhex(f.read().strip())
         return bytes.fromhex(api.get("/tx/%s/hex" % txid).strip()) if api else None
 
+    redeems = []  # scripts that a spend from this script has shown
     for ev in v.get("evidence", []):
         raw = raw_tx(ev["txid"])
         if raw is None:
@@ -539,6 +561,8 @@ def check_vector(v, api, as_of, fixtures):
             ok(rev is not None, "%s opens this script's commitment" % where)
             if rev:
                 out.append(("note", "revealed " + (rev if len(rev) < 100 else rev[:97] + "...")))
+            if rev and rev.startswith("redeem script "):
+                redeems.append(bytes.fromhex(rev.split()[-1]))
         elif ev["reason"] == "SPENT_SIBLING_SCRIPT":
             sib = bytes.fromhex(ev["sibling_script"])
             ok(sib != spk and revealed_for(sib, items) is not None, "%s opens the sibling script" % where)
@@ -550,18 +574,32 @@ def check_vector(v, api, as_of, fixtures):
         else:
             ok(False, "evidence reason %s is not checkable" % ev["reason"])
 
+    def pays(u, script, what):
+        raw = raw_tx(u["txid"])
+        if raw is None:
+            out.append(("note", "%s %s...: offline and no fixture, not checked" % (what, u["txid"][:12])))
+            return
+        tx = parse_tx(raw)
+        o = tx["vout"][u["vout"]] if u["vout"] < len(tx["vout"]) else None
+        ok(tx["txid"] == u["txid"] and o is not None and o["spk"] == script and o["value"] == u["value_sat"],
+           "%s %s...:%d pays %s the stated value"
+           % (what, u["txid"][:12], u["vout"], "this script" if script == spk else "its script"))
+
     examples = v.get("utxo_examples", [])
     if len(examples) >= 2:
         ok("MULTI_UTXO" in flags, "two example UTXOs imply MULTI_UTXO")
     for u in examples:
-        raw = raw_tx(u["txid"])
-        if raw is None:
-            out.append(("note", "utxo example %s...: offline and no fixture, not checked" % u["txid"][:12]))
-            continue
-        tx = parse_tx(raw)
-        o = tx["vout"][u["vout"]] if u["vout"] < len(tx["vout"]) else None
-        ok(tx["txid"] == u["txid"] and o is not None and o["spk"] == spk and o["value"] == u["value_sat"],
-           "utxo example %s...:%d pays this script the stated value" % (u["txid"][:12], u["vout"]))
+        pays(u, spk, "utxo example")
+
+    # Outputs of other scripts of the key, which a scan of this script alone
+    # reports outside the scan set.
+    others = list(dict.fromkeys(s for h in key_hashes(typ, detail, redeems) for s in siblings(h) if s != spk))
+    outside = v.get("outside_examples", [])
+    for u in outside:
+        script = bytes.fromhex(u["script_pubkey"])
+        ok(script in others, "outside example %s...:%d is on another script of this script's key"
+           % (u["txid"][:12], u["vout"]))
+        pays(u, script, "outside example")
     if api is None:
         return out
 
@@ -582,14 +620,23 @@ def check_vector(v, api, as_of, fixtures):
     if ("MULTI_UTXO" in flags) != (utxos >= 2):
         # the flag is defined at as_of_height; the tip can differ, so this is not a failure
         out.append(("warn", "MULTI_UTXO expectation differs from the tip (%d unspent outputs now)" % utxos))
-    for u in examples:
+    for what, u in [("utxo example", u) for u in examples] + [("outside example", u) for u in outside]:
         st = api.json("/tx/%s/status" % u["txid"])
         ok(st.get("confirmed") and st["block_height"] == u["height"] <= as_of,
-           "utxo example existed at as_of_height (height %d)" % u["height"])
+           "%s existed at as_of_height (height %d)" % (what, u["height"]))
         osp = api.json("/tx/%s/outspend/%d" % (u["txid"], u["vout"]))
         h = (osp.get("status") or {}).get("block_height")
         ok(not osp.get("spent") or h is None or h > as_of,
-           "utxo example was unspent at as_of_height" + (" (spent since)" if osp.get("spent") else ""))
+           "%s was unspent at as_of_height" % what + (" (spent since)" if osp.get("spent") else ""))
+    named = {u["script_pubkey"] for u in outside}
+    for script in others:
+        if script.hex() in named:
+            continue
+        st = api.json("/scripthash/" + sha256(script).hex())["chain_stats"]
+        if st["funded_txo_count"] > st["spent_txo_count"]:
+            # the tip, not as_of_height: a later payment is not a failure
+            out.append(("warn", "script %s of the same key holds %d unspent outputs now and has no outside example"
+                        % (script.hex(), st["funded_txo_count"] - st["spent_txo_count"])))
     return out
 
 

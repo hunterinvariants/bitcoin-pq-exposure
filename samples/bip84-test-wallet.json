@@ -1,10 +1,10 @@
 {
-  "spec_version": "0.3.0",
+  "spec_version": "0.4.0",
   "scenario_set": "2026-12",
   "registry_version": "2026-12",
   "as_of": {
-    "height": 978844,
-    "block_hash": "00000000000000000001718ace6c5251dee5d0bc6d4fbaae1460d879363ec6a1"
+    "height": 979092,
+    "block_hash": "0000000000000000000083fa27bd294454151546c033bf9d97e6be7ad323a632"
   },
   "backend": {
     "kind": "esplora",

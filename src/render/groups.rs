@@ -31,11 +31,13 @@ pub(super) fn write_groups(out: &mut String, report: &Report) -> std::fmt::Resul
         }
         groups.sort_by(|a, b| b.value_sat.cmp(&a.value_sat).then_with(|| a.id.cmp(&b.id)));
         let value: u64 = groups.iter().map(|g| g.value_sat).sum();
+        let outside: u64 = groups.iter().filter_map(|g| g.outside_scan_set.as_ref()).map(|o| o.value_sat).sum();
         writeln!(out, "### `{}`: {}\n", class.as_str(), class_meaning(class))?;
         let scenarios = groups[0].scenarios;
+        let outside = if outside > 0 { format!(", and {} outside the scan set", btc(outside)) } else { String::new() };
         writeln!(
             out,
-            "{}, {}. Long-exposure attack: {}. Short-exposure attack: {}.\n",
+            "{}, {}{outside}. Long-exposure attack: {}. Short-exposure attack: {}.\n",
             count(groups.len(), "key group"),
             btc(value),
             outcome(scenarios.long_exposure),
@@ -57,9 +59,21 @@ fn write_group(out: &mut String, n: usize, g: &KeyGroup, outputs: &[&OutputEntry
         let _ = write!(about, ", account `{account}`");
     }
     writeln!(out, "   - {}", capitalized(&about))?;
+    if let Some(outside) = &g.outside_scan_set {
+        let scripts: Vec<String> = outside.scripts.iter().map(|s| script_label(s)).collect();
+        writeln!(
+            out,
+            "   - Outside the scan set: {}: **{}** in {}",
+            scripts.join(", "),
+            btc(outside.value_sat),
+            count(outside.utxos, "unspent output")
+        )?;
+    }
     write_exposure(out, g)?;
     write_plan_entry(out, g)?;
-    write_outputs(out, outputs)
+    let (outside, inside): (Vec<&OutputEntry>, Vec<&OutputEntry>) = outputs.iter().partition(|o| o.outside_scan_set);
+    write_outputs(out, "Unspent outputs", &inside)?;
+    write_outputs(out, "Unspent outputs outside the scan set", &outside)
 }
 
 /// Reasons, evidence, flags and the keys needed.
@@ -105,13 +119,13 @@ fn write_plan_entry(out: &mut String, g: &KeyGroup) -> std::fmt::Result {
 }
 
 /// The first [`OUTPOINTS_SHOWN`] unspent outputs.
-fn write_outputs(out: &mut String, outputs: &[&OutputEntry]) -> std::fmt::Result {
+fn write_outputs(out: &mut String, label: &str, outputs: &[&OutputEntry]) -> std::fmt::Result {
     if outputs.is_empty() {
         return Ok(());
     }
     let shown: Vec<String> =
         outputs.iter().take(OUTPOINTS_SHOWN).map(|o| format!("`{}` ({})", o.outpoint, btc(o.value_sat))).collect();
-    write!(out, "   - Unspent outputs: {}", shown.join(", "))?;
+    write!(out, "   - {label}: {}", shown.join(", "))?;
     if outputs.len() > OUTPOINTS_SHOWN {
         write!(out, ", and {} more in the JSON report", outputs.len() - OUTPOINTS_SHOWN)?;
     }

@@ -23,6 +23,7 @@ pub(super) fn write_plan(out: &mut String, report: &Report) -> std::fmt::Result 
     write_action_totals(out, report)?;
     write_sweeps(out, report)?;
     write_empty_exposed(out, report)?;
+    write_left_out(out, report)?;
     writeln!(out)
 }
 
@@ -84,6 +85,22 @@ fn write_sweeps(out: &mut String, report: &Report) -> std::fmt::Result {
          - The standard targets protect coins at rest against `long_exposure` only. A sweep shows the old \
          key while it waits for confirmation, and coins moved now have to move again once a target that \
          protects against `short_exposure` is active."
+    )
+}
+
+/// Coins of the groups' keys outside the scan set (`OUTSIDE_SCAN_SET`).
+fn write_left_out(out: &mut String, report: &Report) -> std::fmt::Result {
+    let outside: Vec<u64> =
+        report.key_groups.iter().filter_map(|g| g.outside_scan_set.as_ref()).map(|o| o.value_sat).collect();
+    if outside.is_empty() {
+        return Ok(());
+    }
+    writeln!(
+        out,
+        "- The keys of {} also hold {} on scripts outside the scan set (`OUTSIDE_SCAN_SET`). This plan \
+         leaves those coins out. Scan their scripts too to move them with the rest of their groups.",
+        count(outside.len(), "key group"),
+        btc(outside.iter().sum()),
     )
 }
 

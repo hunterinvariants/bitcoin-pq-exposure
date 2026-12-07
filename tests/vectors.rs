@@ -2,10 +2,11 @@
 
 mod common;
 
-use common::{declarations, id, load_chain, spk, strings, Vectors};
+use common::{declarations, id, load_chain, load_outside, spk, strings, Vectors};
 use pq_exposure::script::parse_script;
-use pq_exposure::{scan, ScanRequest};
+use pq_exposure::{scan, KeyGroup, OutputEntry, ScanRequest};
 use serde_json::{json, to_value, Value};
+use std::collections::BTreeSet;
 
 #[test]
 fn script_layer_matches_every_vector() {
@@ -23,14 +24,16 @@ fn script_layer_matches_every_vector() {
 }
 
 /// Each vector is one script scanned on its own, with only the chain data
-/// that belongs to it.
+/// that belongs to it: its own and that of the other scripts of its key
+/// named in `outside_examples`.
 #[test]
 fn level_1_scan_reproduces_the_vectors() {
     let vectors = Vectors::load();
-    let (mut matched, mut beyond_level_1) = (0, 0);
+    let (mut matched, mut beyond_level_1, mut with_outside) = (0, 0, 0);
     for v in vectors.all() {
         let mut source = vectors.source();
         load_chain(&mut source, v);
+        load_outside(&mut source, v);
         let request = ScanRequest { scripts: vec![spk(v)], declarations: declarations(v), ..Default::default() };
         let report = scan(&request, &source).unwrap_or_else(|e| panic!("{}: {e}", id(v)));
         assert_eq!(report.key_groups.len(), 1, "{}", id(v));
@@ -53,14 +56,42 @@ fn level_1_scan_reproduces_the_vectors() {
         let evidence = v.get("evidence").cloned().unwrap_or_else(|| json!([]));
         assert_eq!(got["exposure"]["evidence"], evidence, "{}", id(v));
         let examples = v["utxo_examples"].as_array().map_or(0, Vec::len);
-        assert_eq!(report.outputs.len(), examples, "{}", id(v));
+        let (outside, own): (Vec<_>, Vec<_>) = report.outputs.iter().partition(|o| o.outside_scan_set);
+        assert_eq!(own.len(), examples, "{}", id(v));
         for output in &report.outputs {
-            assert_eq!(output.script_type, expected["script_type"], "{}", id(v));
             assert_eq!(output.key_group, group.id, "{}", id(v));
         }
+        for output in own {
+            assert_eq!(output.script_type, expected["script_type"], "{}", id(v));
+        }
+        with_outside += check_outside(v, group, &outside) as usize;
         matched += 1;
     }
-    assert_eq!((matched, beyond_level_1), (17, 2));
+    assert_eq!((matched, beyond_level_1, with_outside), (17, 2, 4));
+}
+
+/// The outputs a lone scan reports outside the scan set are the vector's
+/// outside examples, on scripts other than its own. Returns whether there
+/// are any.
+fn check_outside(v: &Value, group: &KeyGroup, outside: &[&OutputEntry]) -> bool {
+    let examples = v["outside_examples"].as_array().cloned().unwrap_or_default();
+    let field = |u: &Value, name: &str| u[name].as_str().unwrap().to_string();
+    let want: BTreeSet<(String, String)> =
+        examples.iter().map(|u| (format!("{}:{}", field(u, "txid"), u["vout"]), field(u, "script_pubkey"))).collect();
+    let got: BTreeSet<(String, String)> =
+        outside.iter().map(|o| (o.outpoint.clone(), o.script_pubkey.clone())).collect();
+    assert_eq!(got, want, "{}", id(v));
+    let Some(totals) = &group.outside_scan_set else {
+        assert!(examples.is_empty(), "{}", id(v));
+        return false;
+    };
+    let scripts: BTreeSet<String> = examples.iter().map(|u| field(u, "script_pubkey")).collect();
+    assert!(!scripts.contains(v["script_pubkey"].as_str().unwrap()), "{}", id(v));
+    assert_eq!(totals.scripts.iter().cloned().collect::<BTreeSet<_>>(), scripts, "{}", id(v));
+    assert_eq!(totals.utxos, examples.len(), "{}", id(v));
+    let value: u64 = examples.iter().map(|u| u["value_sat"].as_u64().unwrap()).sum();
+    assert_eq!(totals.value_sat, value, "{}", id(v));
+    true
 }
 
 #[test]

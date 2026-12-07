@@ -36,6 +36,8 @@ pub(super) fn write_limits(out: &mut String) -> std::fmt::Result {
          nobody knows the key.\n\
          - At detection level 1 a key is found on chain only where it was shown by a script of the scan \
          set or its sibling scripts.\n\
+         - Coins of a key outside the scan set are found only on the P2PKH, P2WPKH and P2SH-P2WPKH \
+         scripts of its key hash, or of the key of a P2PK script.\n\
          - Unconfirmed transactions were not read. A key shown by one is not reported, and an output it \
          spends is missing.\n\
          - Keys given away off chain are known only if they were declared.\n\
