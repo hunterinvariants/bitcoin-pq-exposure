@@ -152,6 +152,56 @@ fn genesis_coinbase_key_exposes_its_p2pkh_script() {
     assert_eq!(report.key_groups[0].exposure.exposed_since_height, Some(0));
 }
 
+/// `<key> OP_CHECKSIGVERIFY OP_1` with the uncompressed key of tv01's P2PK
+/// output, whose P2PKH script is tv09: a bare script of no standard shape.
+fn key_under_a_check(vectors: &Vectors) -> Vec<u8> {
+    let p2pk = spk(vectors.get("tv01"));
+    [&[0x41][..], &p2pk[1..66], &[0xad, 0x51]].concat()
+}
+
+/// Section 5.1 and rule G4: another bare script with a valid key under a
+/// signature check is at rest by type and its own group, and once it has
+/// appeared on chain its key exposes the hashed scripts of that key.
+#[test]
+fn a_key_under_a_check_in_another_bare_script_is_at_rest() {
+    let vectors = Vectors::load();
+    let other = key_under_a_check(&vectors);
+    let (mut source, scripts) = loaded(&vectors, &["tv09"]);
+    let txid = "11".repeat(32);
+    source.add_utxo(&other, Utxo { txid: txid.clone(), vout: 0, value_sat: 10_000, height: 200_000 });
+    let scan_set = [other.clone(), scripts[0].clone()];
+    let report = scan(&request(&scan_set), &source).unwrap();
+    assert_eq!(report.key_groups.len(), 2, "a script with a key under a check is its own group");
+    let group_of = |script: &[u8]| report.key_groups.iter().find(|g| g.scripts == [hex::encode(script)]).unwrap();
+    let own = group_of(&other);
+    assert_eq!(own.exposure.class, ExposureClass::AtRestByType);
+    assert_eq!(own.exposure.reasons, [Reason::BareOtherKey]);
+    assert!(own.attributes.is_none(), "no keys_required and keys_total");
+    let tv09 = group_of(&scripts[0]);
+    assert_eq!(tv09.exposure.reasons, [Reason::KeySeenElsewhere]);
+    assert_eq!(
+        to_value(&tv09.exposure.evidence).unwrap(),
+        json!([{"reason": "KEY_SEEN_ELSEWHERE", "kind": "output", "txid": txid, "vout": 0, "height": 200_000}])
+    );
+    let json = to_value(&report).unwrap();
+    let output = json["outputs"].as_array().unwrap().iter().find(|o| o["key_group"] == own.id).unwrap();
+    assert_eq!(output["script_type"], "nonstandard", "the type names the shape only");
+
+    // rule C6: never on chain, it publishes nothing, and is classified as it stands
+    let (source, _) = loaded(&vectors, &["tv09"]);
+    let report = scan(&request(&scan_set), &source).unwrap();
+    let reasons: Vec<Vec<Reason>> = report.key_groups.iter().map(|g| g.exposure.reasons.clone()).collect();
+    assert!(reasons.contains(&vec![Reason::BareOtherKey]) && reasons.contains(&vec![Reason::HashedNeverShown]));
+
+    // declarations are about keys, and this script has one
+    let declared = ScanRequest {
+        declarations: vec![Declaration { code: Reason::XpubShared, target: Target::Script(other.clone()), note: None }],
+        ..request(&[other])
+    };
+    let report = scan(&declared, &source).unwrap();
+    assert_eq!(report.key_groups[0].exposure.reasons, [Reason::BareOtherKey, Reason::XpubShared]);
+}
+
 /// Rule C6: a script that never appeared on chain publishes nothing.
 #[test]
 fn unfunded_p2pk_form_does_not_expose_the_funded_p2pkh() {

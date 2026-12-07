@@ -114,7 +114,7 @@ fn report_uses_the_spec_field_names() {
     load_chain(&mut source, v);
     let report: Value = to_value(scan(&common::request(&[spk(v)]), &source).unwrap()).unwrap();
     // the exposure vectors of 0.1.0 still apply: sections 4 to 8 did not change
-    assert_eq!(report["spec_version"], "0.4.0");
+    assert_eq!(report["spec_version"], "0.5.0");
     assert_eq!(report["scenario_set"], "2026-12");
     assert_eq!(report["as_of"]["height"], 978700);
     assert_eq!(report["backend"], json!({"kind": "memory", "detection_level": 1}));

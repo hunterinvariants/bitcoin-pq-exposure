@@ -24,9 +24,8 @@
 //! assert_eq!(report.key_groups[0].exposure.class.as_str(), "at_rest_by_type");
 //! ```
 //!
-//! Not implemented: `MEMPOOL_REVEAL` (confirmed history only), `BARE_OTHER_KEY`
-//! (such scripts are reported as `unknown`, which is never shown as safe),
-//! and showing the saving of batching several key groups (rule P5).
+//! Not implemented: `MEMPOOL_REVEAL` (confirmed history only), and showing the
+//! saving of batching several key groups (rule P5).
 
 #![forbid(unsafe_code)]
 

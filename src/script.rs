@@ -44,6 +44,11 @@ pub enum ParsedScript {
         m: u8,
         keys: Vec<Vec<u8>>,
     },
+    /// Any other script with a valid key under a signature check: the keys
+    /// that `checked_keys` finds, each byte string once, in script order.
+    BareOtherKey {
+        keys: Vec<Vec<u8>>,
+    },
     OpReturn,
     /// Pay-to-anchor.
     P2a,
@@ -107,6 +112,46 @@ fn small_int(op: u8) -> Option<u8> {
     (0x51..=0x60).contains(&op).then(|| op - 0x50)
 }
 
+const OP_CHECKSIG: u8 = 0xac;
+const OP_CHECKSIGVERIFY: u8 = 0xad;
+const OP_CHECKMULTISIG: u8 = 0xae;
+const OP_CHECKMULTISIGVERIFY: u8 = 0xaf;
+
+/// The valid keys a script checks a signature against (`BARE_OTHER_KEY`),
+/// each byte string once, in script order: a key pushed right before
+/// `OP_CHECKSIG` or `OP_CHECKSIGVERIFY`, and the keys among the pushes of
+/// `m <push>… n` right before `OP_CHECKMULTISIG` or `OP_CHECKMULTISIGVERIFY`.
+pub(crate) fn checked_keys(ops: &[Op<'_>]) -> Vec<Vec<u8>> {
+    let mut keys: Vec<Vec<u8>> = Vec::new();
+    for (i, &(op, _)) in ops.iter().enumerate() {
+        let pushes = match op {
+            OP_CHECKSIG | OP_CHECKSIGVERIFY => i.checked_sub(1).map(|start| &ops[start..i]),
+            OP_CHECKMULTISIG | OP_CHECKMULTISIGVERIFY => multisig_pushes(&ops[..i]),
+            _ => None,
+        };
+        for &(_, data) in pushes.unwrap_or_default() {
+            if let Some(key) = data.filter(|d| parse_key(d).is_some()) {
+                if !keys.iter().any(|k| k == key) {
+                    keys.push(key.to_vec());
+                }
+            }
+        }
+    }
+    keys
+}
+
+/// The `n` pushes of `m <push>… n` at the end of `ops`, where `m` and `n`
+/// are `OP_1` to `OP_16` and `m` is at most `n`.
+fn multisig_pushes<'s, 'a>(ops: &'s [Op<'a>]) -> Option<&'s [Op<'a>]> {
+    let (&(n_op, _), rest) = ops.split_last()?;
+    let n = small_int(n_op)?;
+    let start = rest.len().checked_sub(usize::from(n))?;
+    let (&(m_op, _), _) = rest[..start].split_last()?;
+    let m = small_int(m_op)?;
+    let pushes = &rest[start..];
+    (m <= n && pushes.iter().all(|(_, data)| data.is_some())).then_some(pushes)
+}
+
 pub fn parse_script(spk: &[u8]) -> ParsedScript {
     use ParsedScript::*;
     let n = spk.len();
@@ -138,7 +183,7 @@ pub fn parse_script(spk: &[u8]) -> ParsedScript {
         };
     }
     if let Some(ops) = script_ops(spk) {
-        if ops.len() >= 4 && ops[ops.len() - 1].0 == 0xae {
+        if ops.len() >= 4 && ops[ops.len() - 1].0 == OP_CHECKMULTISIG {
             let pushes = &ops[1..ops.len() - 2];
             if let (Some(m), Some(total)) = (small_int(ops[0].0), small_int(ops[ops.len() - 2].0)) {
                 let keys: Option<Vec<Vec<u8>>> = pushes
@@ -149,6 +194,10 @@ pub fn parse_script(spk: &[u8]) -> ParsedScript {
                     return BareMultisig { m, keys };
                 }
             }
+        }
+        let keys = checked_keys(&ops);
+        if !keys.is_empty() {
+            return BareOtherKey { keys };
         }
     }
     Nonstandard
@@ -164,11 +213,11 @@ impl ParsedScript {
             Self::P2wsh { .. } => "p2wsh",
             Self::P2tr { .. } => "p2tr",
             Self::BareMultisig { .. } => "bare_multisig",
+            Self::BareOtherKey { .. } | Self::Nonstandard => "nonstandard",
             Self::OpReturn => "op_return",
             Self::P2a => "p2a",
             Self::WitnessInvalid => "witness_invalid",
             Self::WitnessUnknown { .. } => "witness_unknown",
-            Self::Nonstandard => "nonstandard",
         }
     }
 
@@ -185,6 +234,7 @@ impl ParsedScript {
             } else {
                 Reason::Unspendable
             }),
+            Self::BareOtherKey { .. } => Some(Reason::BareOtherKey),
             Self::OpReturn | Self::WitnessInvalid => Some(Reason::Unspendable),
             Self::P2a => Some(Reason::NoEcKey),
             Self::WitnessUnknown { .. } => Some(Reason::UnknownWitnessVersion),
@@ -210,7 +260,9 @@ impl ParsedScript {
     pub fn own_keys(&self) -> Vec<PublicKey> {
         match self {
             Self::P2pk { key } => parse_key(key).into_iter().collect(),
-            Self::BareMultisig { keys, .. } => keys.iter().filter_map(|k| parse_key(k)).collect(),
+            Self::BareMultisig { keys, .. } | Self::BareOtherKey { keys } => {
+                keys.iter().filter_map(|k| parse_key(k)).collect()
+            }
             _ => Vec::new(),
         }
     }
@@ -362,8 +414,49 @@ mod tests {
     }
 
     #[test]
+    fn other_bare_scripts_with_a_checked_key() {
+        let key = h(&format!("02{G}"));
+        let full = h(&format!("04{G}{GY}"));
+        let other_key = |p: &ParsedScript| match p {
+            ParsedScript::BareOtherKey { keys } => keys.clone(),
+            other => panic!("not BARE_OTHER_KEY: {other:?}"),
+        };
+        // a key pushed right before OP_CHECKSIG or OP_CHECKSIGVERIFY
+        let checksigverify = [&[0x21][..], &key, &[0xad, 0x51]].concat();
+        assert_eq!(classify(&checksigverify), ("nonstandard", Some(Reason::BareOtherKey)));
+        let pushdata1 = [&[0x4c, 0x21][..], &key, &[0xac]].concat();
+        assert_eq!(other_key(&parse_script(&pushdata1)), vec![key.clone()], "P2PK with a longer push");
+        let two_keys = [&[0x21][..], &key, &[0xad, 0x41], &full, &[0xac]].concat();
+        assert_eq!(other_key(&parse_script(&two_keys)), vec![key.clone(), full.clone()]);
+        let same_key_twice = [&[0x21][..], &key, &[0xad, 0x21], &key, &[0xac]].concat();
+        assert_eq!(other_key(&parse_script(&same_key_twice)), vec![key.clone()]);
+        assert_eq!(parse_script(&two_keys).own_keys().len(), 2, "one public key, both encodings");
+        assert_eq!(parse_script(&two_keys).key_counts(), None);
+        assert!(!parse_script(&two_keys).is_hashed());
+        // the keys of m <push>… n right before OP_CHECKMULTISIG(VERIFY), inside a longer script
+        let multisig =
+            |m: u8, n: u8, end: u8| [&[0x75, m, 0x21][..], &off_curve_key(), &[0x21], &key, &[n, end, 0x51]].concat();
+        assert_eq!(other_key(&parse_script(&multisig(0x51, 0x52, 0xae))), vec![key.clone()]);
+        assert_eq!(other_key(&parse_script(&multisig(0x52, 0x52, 0xaf))), vec![key.clone()]);
+        // no valid key under a check: still a script the scanner does not understand
+        let unparsed = ("nonstandard", Some(Reason::UnparsedScript));
+        assert_eq!(classify(&multisig(0x53, 0x52, 0xae)), unparsed, "m above n");
+        assert_eq!(classify(&multisig(0x00, 0x52, 0xae)), unparsed, "m is OP_0");
+        assert_eq!(classify(&multisig(0x51, 0x53, 0xae)), unparsed, "n is not the number of pushes");
+        assert_eq!(classify(&[&[0x4c, 0x21][..], &off_curve_key(), &[0xac]].concat()), unparsed);
+        assert_eq!(classify(&[&[0x21][..], &key, &[0x75, 0xac]].concat()), unparsed, "key not right before");
+        assert_eq!(classify(&[&[0x21][..], &key, &[0x87]].concat()), unparsed, "key under OP_EQUAL");
+        assert_eq!(classify(&[&[0x21][..], &key, &[0xac, 0x05, 0x01]].concat()), unparsed, "truncated push");
+        // OP_RETURN and the shapes with a type of their own come first
+        assert_eq!(classify(&[&[0x6a, 0x21][..], &key, &[0xac]].concat()), ("op_return", Some(Reason::Unspendable)));
+        assert_eq!(classify(&p2pk_script(&key)), ("p2pk", Some(Reason::P2pk)));
+    }
+
+    #[test]
     fn degenerate_scripts_do_not_panic() {
-        for spk in [&[][..], &[0x51], &[0x00], &[0x4c], &[0x4e, 0xff, 0xff, 0xff, 0xff], &[0x21, 0x02], &[0xae]] {
+        for spk in
+            [&[][..], &[0x51], &[0x00], &[0x4c], &[0x4e, 0xff, 0xff, 0xff, 0xff], &[0x21, 0x02], &[0xae], &[0xac]]
+        {
             let _ = classify(spk);
         }
         assert_eq!(classify(&[]), ("nonstandard", Some(Reason::UnparsedScript)));

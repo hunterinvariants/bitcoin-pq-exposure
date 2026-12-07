@@ -1,6 +1,6 @@
 # Exposure report
 
-Chain state at block 979091 (`0000000000000000000051599192a8c833f4be7b73d8c435e15aae3f30d93235`), read through the `esplora` backend at detection level 1. Specification 0.4.0, scenario set 2026-12.
+Chain state at block 979091 (`0000000000000000000051599192a8c833f4be7b73d8c435e15aae3f30d93235`), read through the `esplora` backend at detection level 1. Specification 0.5.0, scenario set 2026-12.
 
 ## Summary
 

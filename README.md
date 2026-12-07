@@ -7,7 +7,7 @@
 [![SBOM: CycloneDX](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://github.com/hunterinvariants/bitcoin-pq-exposure/releases/latest)
 [![Unsafe code: forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen)](src/lib.rs)
 [![Private keys: never needed](https://img.shields.io/badge/private%20keys-never%20needed-brightgreen)](SECURITY.md)
-[![Spec: exposure taxonomy 0.4.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.4.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
+[![Spec: exposure taxonomy 0.5.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.5.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
 
 This scanner finds Bitcoin outputs whose public keys are already exposed to
 an attacker with a quantum computer. It only reads public chain data, and for
@@ -132,8 +132,6 @@ and how each transaction is built.
 ## Still missing
 
 - `MEMPOOL_REVEAL`. Only confirmed history is read.
-- `BARE_OTHER_KEY`. A bare script that is neither P2PK nor multisig is
-  reported as `unknown`, never as safe.
 - The fee saved by moving several key groups in one transaction (rule P5).
 - Detection level 2 (a chain-wide index of revealed keys).
 

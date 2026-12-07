@@ -3,6 +3,17 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
+## Unreleased
+
+Spec 0.5.0 defines `BARE_OTHER_KEY`.
+
+- A bare script without a shape of its own that has a valid key right
+  before `OP_CHECKSIG` or `OP_CHECKSIGVERIFY`, or in an `m <key>… n`
+  sequence before `OP_CHECKMULTISIG` or `OP_CHECKMULTISIGVERIFY`, is
+  `at_rest_by_type` with `BARE_OTHER_KEY`; it was `unknown` with
+  `UNPARSED_SCRIPT`. Its keys expose the hashed scripts of the same keys in
+  the scan set, it takes declarations, and its sweep has no size.
+
 ## 0.4.0
 
 Spec 0.4.0 reports what the scripts outside the scan set hold, and gives

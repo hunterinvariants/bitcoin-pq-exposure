@@ -9,7 +9,7 @@ use common::{declarations, fixture, load_chain, spk, Vectors};
 use pq_exposure::plan::{
     self, transaction_weight, vbytes, Action, Feerate, InputKind, Item, PlanGroup, PlanUtxo, Planning, Registry,
 };
-use pq_exposure::source::MemorySource;
+use pq_exposure::source::{MemorySource, Utxo};
 use pq_exposure::taxonomy::{ExposureClass, PlanCode};
 use pq_exposure::{scan, Declaration, KeyGroup, Report, ScanRequest, Target};
 use serde_json::{json, to_value, Value};
@@ -308,6 +308,28 @@ fn a_declared_key_is_swept_after_the_public_ones() {
     assert_eq!(summary["sweep"]["key_groups"], 2);
     assert_eq!(summary["sweep"]["transactions"], 2);
     assert!(summary["sweep"].get("size_unknown").is_none());
+}
+
+/// The cost model has no input for a bare script of no standard shape. Its
+/// key is at rest all the same, so the group is swept without a size.
+#[test]
+fn a_key_under_a_check_in_another_bare_script_is_swept_without_a_size() {
+    let vectors = Vectors::load();
+    let p2pk = spk(vectors.get("tv01"));
+    let other = [&[0x41][..], &p2pk[1..66], &[0xad, 0x51]].concat();
+    let mut source = vectors.source();
+    source.add_utxo(&other, Utxo { txid: "11".repeat(32), vout: 0, value_sat: 10_000, height: 200_000 });
+    let request = ScanRequest { scripts: vec![other], plan: Some(planning("1")), ..Default::default() };
+    let report = scan(&request, &source).unwrap();
+    let g = only_group(&report);
+    assert_eq!(g.exposure.class, ExposureClass::AtRestByType);
+    assert_eq!(
+        to_value(&g.plan).unwrap(),
+        json!({"action": "sweep", "codes": ["EXPOSED_AT_REST", "SIZE_UNKNOWN"], "rank": 1, "target": "p2wsh_fresh"}),
+        "without keys_total only a target for any script takes it"
+    );
+    assert!(g.options.iter().all(|o| o.est_vbytes.is_none() && o.fee_sat.is_none()));
+    assert_eq!(to_value(&report).unwrap()["summary"]["by_action"]["sweep"]["size_unknown"], 1);
 }
 
 #[test]

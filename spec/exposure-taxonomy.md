@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec version | 0.4.0 (draft) |
+| Spec version | 0.5.0 (draft) |
 | Scenario set | 2026-12 |
 | Registry | [`registry/2026-12.json`](registry/2026-12.json) |
 | Report schema | [`report.schema.json`](report.schema.json) |
@@ -90,8 +90,8 @@ A key group is a set of scriptPubKeys from the scan set, joined by these rules:
   uncompressed key are non-standard to spend but valid under current
   consensus, so they are included. Matches join the group. Expanding to the
   BIP-86 P2TR script of the key is OPTIONAL.
-- **G4.** A multi-key script is its own group. Its keys are learned keys for
-  G3.
+- **G4.** A multi-key script is its own group, and so is a script with
+  `BARE_OTHER_KEY` (section 5.1). Their keys are learned keys for G3.
 
 The group id is `kg_` followed by the first 16 hex characters of the SHA-256 of
 the lexicographically smallest scriptPubKey in the group.
@@ -165,7 +165,8 @@ For a multi-key script the report also carries `keys_required` and
 `keys_total`. A revealed 3-of-5 script is at rest; the attacker needs three of
 the five keys. For P2TR `keys_required` is always 1, including outputs whose
 output key is a MuSig or FROST aggregate: the attacker targets the single
-output key.
+output key. A script with `BARE_OTHER_KEY` carries neither: its shape does not
+say how many of its keys a spend needs.
 
 ## 5. Reason codes
 
@@ -178,7 +179,17 @@ Each code belongs to exactly one class.
 | `P2PK` | The script is `<key> OP_CHECKSIG` with a valid key. |
 | `BARE_MULTISIG` | The script is `m <key>… n OP_CHECKMULTISIG` and at least `m` of the pushes are valid keys. |
 | `P2TR_OUTPUT_KEY` | Witness v1 with a 32-byte program that is a valid x coordinate. |
-| `BARE_OTHER_KEY` | Any other bare script that contains a valid key under a signature-checking opcode. |
+| `BARE_OTHER_KEY` | Any other bare script with a valid key under a signature check (below). |
+
+`BARE_OTHER_KEY` applies to a scriptPubKey that has none of the shapes of
+sections 5.1 and 5.4 and is not hashed, whose pushes all end within the
+script, and that has a valid key under a signature check: a push of the key
+right before `OP_CHECKSIG` or `OP_CHECKSIGVERIFY`, or the key among the pushes
+of `m <push>… n` right before `OP_CHECKMULTISIG` or `OP_CHECKMULTISIGVERIFY`,
+where `m` and `n` are `OP_1` to `OP_16`, `m` is at most `n`, and there are `n`
+pushes. Any push opcode counts, not only the shortest. The scanner does not
+check whether the rest of the script can be satisfied: the key is in the
+clear either way. A script without such a key is `UNPARSED_SCRIPT`.
 
 `P2TR_OUTPUT_KEY` applies to every Taproot output, whether or not the wallet
 intends to use the key path. An internal key with no known discrete logarithm
@@ -193,7 +204,7 @@ tree.
 |---|---|---|
 | `SPENT_SAME_SCRIPT` | A confirmed input spent an output with this exact scriptPubKey. The input shows the key (P2PKH, P2WPKH), or the redeem or witness script and with it every key inside (P2SH, P2WSH). | 1 |
 | `SPENT_SIBLING_SCRIPT` | A confirmed input spent a sibling script under rule G2 and showed the key. | 1 |
-| `KEY_SEEN_ELSEWHERE` | The key appears on chain anywhere else: in the clear in an output (P2PK, bare multisig), or inside a script or witness shown by an unrelated input. | 2, or 1 if the other script is in the scan set |
+| `KEY_SEEN_ELSEWHERE` | The key appears on chain anywhere else: in the clear in an output (P2PK, bare multisig, `BARE_OTHER_KEY`), or inside a script or witness shown by an unrelated input. | 2, or 1 if the other script is in the scan set |
 | `MEMPOOL_REVEAL` | An unconfirmed transaction the backend currently holds shows the key. | 1, if the backend has a mempool |
 
 Receiving more than once on an address is **not** a reason code. Only a spend
@@ -235,7 +246,7 @@ report.
 | `UNSPENDABLE` | `not_applicable` | `OP_RETURN`; a version 0 witness program that is neither 20 nor 32 bytes long (BIP-141 fails it); or a P2PK, bare multisig or P2TR shape without enough valid keys to ever be satisfied. |
 | `NO_EC_KEY` | `not_applicable` | Spendable without any elliptic-curve signature (for example pay-to-anchor). |
 | `UNKNOWN_WITNESS_VERSION` | `unknown` | A witness program whose version has no active consensus meaning. |
-| `UNPARSED_SCRIPT` | `unknown` | Any other script the scanner does not understand. |
+| `UNPARSED_SCRIPT` | `unknown` | Any other script the scanner does not understand: none of the shapes above and no key under a signature check (section 5.1). |
 
 ## 6. Flags
 
@@ -396,7 +407,8 @@ larger, and is usually a few bytes smaller.
 The satisfaction of `<key> OP_CHECKSIG` is one signature. The satisfaction of
 `m <key>… n OP_CHECKMULTISIG` is one empty item and m signatures, because
 OP_CHECKMULTISIG takes one item more than it needs. For any other script, and
-for a P2SH or P2WSH whose script is not known, the model gives no size.
+for a P2SH or P2WSH whose script is not known, the model gives no size. This
+includes a scriptPubKey with `BARE_OTHER_KEY`, which has no row in the table.
 
 **Item sizes.**
 
@@ -515,7 +527,7 @@ and a registry version, both stated in the report.
 | `REVIEW_UNKNOWN` | The scanner cannot analyse the script. |
 | `NO_UTXO` | The group holds nothing at the as-of block. |
 | `SPLIT` | The sweep needs more than one transaction (rule P1). |
-| `SIZE_UNKNOWN` | The cost model cannot size the sweep: the key or the script behind a hash is not known. |
+| `SIZE_UNKNOWN` | The cost model cannot size the sweep: the key or the script behind a hash is not known, or the cost model has no input for the script (section 10). |
 | `OUTSIDE_SCAN_SET` | The group's keys also hold coins on scripts outside the scan set. The plan leaves them out. |
 
 **Options.** A group in an `at_rest_*` class or `spend_only` with at least
@@ -530,7 +542,7 @@ Exposure lives on the key group. Outputs point to their group.
 
 ```json
 {
-  "spec_version": "0.4.0",
+  "spec_version": "0.5.0",
   "scenario_set": "2026-12",
   "registry_version": "2026-12",
   "as_of": {"height": 978700, "block_hash": "0000…a369"},
@@ -612,7 +624,7 @@ and `exposed_since_height` may differ.
 `bare_multisig`, `op_return`, `p2a`, `witness_invalid`, `witness_unknown` and
 `nonstandard`. It names the shape of the scriptPubKey only. A `bare_multisig`
 whose pushes are not keys is still `bare_multisig`; the reason code says
-whether it holds keys.
+whether it holds keys. A script with `BARE_OTHER_KEY` is `nonstandard`.
 
 A report that covers exposure only omits `registry_version`, `parameters`,
 `options`, `plan` and `summary.by_action`, and no group carries
@@ -732,7 +744,7 @@ on, and the batch names the holder's new addresses.
 
 ```json
 {
-  "spec_version": "0.4.0",
+  "spec_version": "0.5.0",
   "registry_version": "2026-12",
   "as_of": {"height": 978799, "block_hash": "00000000000000000001ed66...0f8e51"},
   "parameters": {"feerate_sat_vb": 6, "max_fee_sat": 10000},
@@ -962,6 +974,16 @@ tests it in `tests/build.rs`.
    plan should leave those behind, exposed, is open.
 
 ## 16. Changes
+
+**0.5.0.** Defines `BARE_OTHER_KEY` (section 5.1): which keys of a bare script
+without a shape of its own are under a signature check. Such a script was
+`UNPARSED_SCRIPT` and is now `at_rest_by_type`. It is its own key group and
+its keys are learned keys (rule G4): once it is on chain, they expose the
+hashed scripts of the same keys in the scan set (`KEY_SEEN_ELSEWHERE`). It
+carries no `keys_required` or `keys_total` (section 4), and its sweep has no
+size (sections 10 and 11). No vector holds such a script, so the exposure,
+plan and batch vectors still apply. Reports and batches now carry
+`spec_version` 0.5.0.
 
 **0.4.0.** Level 1 reports what the scripts outside the scan set that it
 reads hold (sections 3, 7 and 12): `outside_scan_set` in the key group, in

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/hunterinvariants/bitcoin-pq-exposure/spec/batch.schema.json",
-  "title": "Batch of unsigned transactions, spec version 0.4.0",
+  "title": "Batch of unsigned transactions, spec version 0.5.0",
   "description": "The batch of section 13 of spec/exposure-taxonomy.md. The schema checks names, types and codes. What the transactions hold is checked by tools/check_batch.py against the batch vectors.",
   "type": "object",
   "required": ["spec_version", "registry_version", "as_of", "parameters", "destinations", "transactions", "not_built"],
   "additionalProperties": false,
   "properties": {
-    "spec_version": {"const": "0.4.0"},
+    "spec_version": {"const": "0.5.0"},
     "registry_version": {"type": "string", "minLength": 1},
     "as_of": {
       "type": "object",
