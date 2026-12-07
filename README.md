@@ -12,10 +12,10 @@
 
 `pq-exposure` classifies Bitcoin outputs by how exposed their public keys
 are to an attacker with a quantum computer. It reads public chain data
-only, creates no keys and signs nothing. For each key it says whether the
-key is already public and which transaction made it so, and it can write
-the move of the exposed coins as unsigned transactions (PSBT) for the
-wallet that holds them to check and sign.
+only. For each key it says whether the key is already public and which
+transaction made it so, and it can write the move of the exposed coins as
+unsigned transactions (PSBT) for the wallet that holds them to check and
+sign.
 
 [Quick start](#quick-start) · [Why](#why) · [Scan](#scan) ·
 [Plan a migration](#plan-a-migration) · [Check it yourself](#check-it-yourself) ·
@@ -157,7 +157,7 @@ scriptPubKey.
 - Detection level 1: keys are followed through the scripts of the scan and
   their sibling scripts. A key shown by an unrelated transaction elsewhere
   on chain (`KEY_SEEN_ELSEWHERE`) needs a chain-wide index of revealed keys,
-  level 2, which the scanner does not build.
+  detection level 2.
 - Exposure off chain, such as an extended public key given to a service, is
   invisible unless declared.
 - Each key group moves on its own. The fee saved by moving several in one

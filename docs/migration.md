@@ -2,8 +2,8 @@
 
 `pq-exposure scan` can plan how to move the coins whose keys are exposed,
 and write the moves as unsigned transactions for the wallet that holds the
-keys to check and sign. The tool never signs and never needs a private
-key. This page describes the plan, its targets and the build;
+keys to check and sign. The tool needs no private key. This page
+describes the plan, its targets and the build;
 [`scan.md`](scan.md) describes the scan itself.
 
 ## The plan
