@@ -65,6 +65,9 @@ of its own; a report names the one it follows in `spec_version`.
   against the wallet of the node that signs: the key, the fingerprint and
   the path must be those the wallet derives the script from, and a P2TR
   input names its internal key with no script tree.
+- CI runs the regtest tests on every push to `main` and every pull
+  request: Fulcrum 2.1.4 with `max_history = 1000` in front of Bitcoin
+  Core 32.1, on a new chain, both downloaded at a pinned SHA-256.
 
 ## 0.3.0
 

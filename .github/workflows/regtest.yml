@@ -1,0 +1,86 @@
+name: Regtest
+
+# The tests in tests/regtest_*.rs, which the other jobs leave out: the
+# client against Fulcrum in front of a Bitcoin Core node on regtest, and a
+# whole migration whose batch the node's wallet signs and accepts. Both
+# downloads are pinned to the SHA-256 their builders sign in the release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CORE_VERSION: '32.1'
+  CORE_SHA256: 61545c17c3120fb7412f896d248b11993af04ec8817aad3649c55b2afb044963
+  FULCRUM_VERSION: '2.1.4'
+  FULCRUM_SHA256: faf7cb36266c1694c834ad551d9592c0aef357bca66fdb5efdfe0d131c4b38ae
+  PQ_ELECTRUM_URL: tcp://127.0.0.1:50001
+
+jobs:
+  regtest:
+    name: Fulcrum and Bitcoin Core on regtest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
+      - name: Build the tests
+        run: cargo test --locked --all-features --test regtest_electrum --test regtest_migration --no-run
+      - name: Bitcoin Core and Fulcrum
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir bin
+          curl -fsSL --retry 3 -o core.tar.gz \
+            "https://bitcoincore.org/bin/bitcoin-core-$CORE_VERSION/bitcoin-$CORE_VERSION-x86_64-linux-gnu.tar.gz"
+          echo "$CORE_SHA256  core.tar.gz" | sha256sum -c -
+          tar xzf core.tar.gz
+          cp "bitcoin-$CORE_VERSION/bin/bitcoind" "bitcoin-$CORE_VERSION/bin/bitcoin-cli" bin/
+          curl -fsSL --retry 3 -o fulcrum.tar.gz \
+            "https://github.com/cculianu/Fulcrum/releases/download/v$FULCRUM_VERSION/Fulcrum-$FULCRUM_VERSION-x86_64-linux.tar.gz"
+          echo "$FULCRUM_SHA256  fulcrum.tar.gz" | sha256sum -c -
+          tar xzf fulcrum.tar.gz
+          cp "Fulcrum-$FULCRUM_VERSION-x86_64-linux/Fulcrum" bin/
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # As in docs/self-hosted.md: a new chain with one block, and Fulcrum
+      # with its smallest max_history. The node and the server run until the
+      # job ends.
+      - name: Start the node and the server
+        run: |
+          datadir="$RUNNER_TEMP/regtest"
+          mkdir -p "$datadir/fulcrum"
+          echo "PQ_REGTEST_DATADIR=$datadir" >> "$GITHUB_ENV"
+          bitcoind -regtest -daemon -datadir="$datadir" -server -rest -txindex -fallbackfee=0.0002
+          bitcoin-cli -regtest -datadir="$datadir" -rpcwait generatetodescriptor 1 'raw(51)'
+          printf '%s\n' "datadir = $datadir/fulcrum" 'bitcoind = 127.0.0.1:18443' \
+            "rpccookie = $datadir/regtest/.cookie" 'tcp = 127.0.0.1:50001' 'max_history = 1000' > "$datadir/fulcrum.conf"
+          nohup Fulcrum "$datadir/fulcrum.conf" > "$datadir/fulcrum.log" 2>&1 &
+          for _ in $(seq 120); do
+            if (exec 3<> /dev/tcp/127.0.0.1/50001) 2> /dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "::error::Fulcrum did not open its port"
+          cat "$datadir/fulcrum.log"
+          exit 1
+      - name: The server against the node
+        env:
+          PQ_ELECTRUM_MAX_HISTORY: '1000'
+        run: cargo test --locked --all-features --test regtest_electrum -- --ignored --nocapture --test-threads 1
+      - name: A migration on the node
+        run: cargo test --locked --all-features --test regtest_migration -- --ignored --nocapture
+      - name: Logs
+        if: failure()
+        run: |
+          tail -n 200 "$PQ_REGTEST_DATADIR/fulcrum.log" || true
+          tail -n 200 "$PQ_REGTEST_DATADIR/regtest/debug.log" || true

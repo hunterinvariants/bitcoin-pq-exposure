@@ -247,6 +247,12 @@ Use a node you can throw away. The three tests together mine about 480
 blocks, and regtest halves the block reward every 150 blocks: after three
 or four runs, start with a new datadir.
 
+CI runs the three tests with Fulcrum on every push to `main` and every
+pull request, as above, on a new chain each time:
+[`.github/workflows/regtest.yml`](../.github/workflows/regtest.yml). It
+downloads Bitcoin Core and Fulcrum and checks each against the SHA-256 in
+the workflow, which is the one their builders sign in the release.
+
 electrs 0.12.1 and Fulcrum 2.1.4 with `max_history = 1000`, each in
 front of Bitcoin Core 32.1, pass all three tests, also twice in a row on
 the same node. Fulcrum also passes the first over TLS with a pinned

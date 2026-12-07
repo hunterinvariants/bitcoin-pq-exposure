@@ -1,6 +1,7 @@
 # Post-quantum exposure scanner
 
 [![CI](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/ci.yml?query=branch%3Amain)
+[![Regtest](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/regtest.yml/badge.svg?branch=main)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/regtest.yml?query=branch%3Amain)
 [![Mainnet vectors](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/mainnet.yml/badge.svg)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/mainnet.yml)
 [![Dependencies](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/dependencies.yml/badge.svg)](https://github.com/hunterinvariants/bitcoin-pq-exposure/actions/workflows/dependencies.yml)
 [![SBOM: CycloneDX](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://github.com/hunterinvariants/bitcoin-pq-exposure/releases/latest)
@@ -22,8 +23,9 @@ Needs Rust 1.82 or newer and Python 3. The first three steps need no
 network.
 
 **The tests.** 154 tests pass. Five more need a live server or a regtest node
-and run only with `--ignored`. Without `--all-features`, only the 82 that need
-no optional feature run.
+and run only with `--ignored`. CI runs the three regtest tests on every change,
+against Fulcrum in front of Bitcoin Core. Without `--all-features`, only the 82
+that need no optional feature run.
 
 ```bash
 cargo test --all-features
@@ -368,8 +370,8 @@ its own descriptors.
 `tests/regtest_migration.rs` goes all the way on a regtest node: it scans a
 wallet with exposed coins of four input types, writes the batch, checks the
 key origins of each input against the node's wallet, has that wallet sign
-it, and scans again to find nothing exposed.
-[`docs/self-hosted.md`](docs/self-hosted.md) says how to run it.
+it, and scans again to find nothing exposed. CI runs it on every change;
+[`docs/self-hosted.md`](docs/self-hosted.md) says how to run it yourself.
 
 The build asks the server for the history of every script it tries as a
 destination and for the transactions it spends. The server then knows your
