@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec version | 0.3.0 (draft) |
+| Spec version | 0.4.0 (draft) |
 | Scenario set | 2026-12 |
 | Registry | [`registry/2026-12.json`](registry/2026-12.json) |
 | Report schema | [`report.schema.json`](report.schema.json) |
@@ -104,6 +104,16 @@ attacker, every unhardened child public key is known to them, so every group of
 that account is already exposed at rest. The fact that one recovered child
 private key then yields all the others lowers the attacker's cost. It does not
 change the class.
+
+**Scripts outside the scan set.** A key of the scan set can lock scripts that
+are not in it, and what they hold is the holder's as much as what the scan set
+holds. The scanner reads some of them (section 7, level 1 duty 3). Those that
+hold unspent outputs at the as-of block are reported with the key group of
+the script they were read for, apart from what the group holds in the scan
+set: they are not members of the group, their outputs are marked in `outputs`,
+and they count towards none of the group's `utxos`, `value_sat`, flags,
+options or plan (section 12). A spend from one of them is evidence like a
+spend from any script the scanner reads.
 
 The account id is `acct_` followed by the first 16 hex characters of the
 SHA-256 of the account's scriptPubKeys at index 0, one for each derivation
@@ -248,9 +258,12 @@ conforming.
    (backends disagree: see vector `tv02`);
 2. read the spend history of every script in the scan set up to the as-of
    block;
-3. read the spend history of the sibling scripts of every key hash in the scan
-   set (rule G2), whether or not those siblings are in the scan set. This
-   includes the key hash of a P2SH-P2WPKH script that a descriptor names;
+3. read the history of the sibling scripts of every key hash in the scan set
+   (rule G2), whether or not those siblings are in the scan set, and report
+   the unspent outputs of those outside it (section 3). This includes the key
+   hash of a P2SH-P2WPKH script that a descriptor names or a spend from it
+   shows, and the hash of the key of a P2PK script in the encoding the script
+   has (rule G3);
 4. apply rule G3 to every key it learns.
 
 **Level 2** (optional). Level 1 plus a chain-wide index of revealed public
@@ -265,6 +278,9 @@ Limits that hold at every level:
   reorganised away, still happened. The scanner sees it only while its backend
   does.
 - Keys shared with wallets or chains outside the scan set are not linked.
+  Coins of a key of the scan set on a script outside it are found on the
+  scripts of level 1 duty 3 only: not on the P2PK scripts of a key behind a
+  hash, and not on the scripts over the hash of a key's other encoding.
 - The result is only as complete as the backend's history.
 
 **Backends.** A scanner MUST derive scripts locally and MUST NOT send xpubs or
@@ -507,7 +523,7 @@ Exposure lives on the key group. Outputs point to their group.
 
 ```json
 {
-  "spec_version": "0.3.0",
+  "spec_version": "0.4.0",
   "scenario_set": "2026-12",
   "registry_version": "2026-12",
   "as_of": {"height": 978700, "block_hash": "0000…a369"},
@@ -555,6 +571,22 @@ The plan entry of a sweep names its rank and its default target:
 {"action": "sweep", "codes": ["EXPOSED_AT_REST"], "rank": 1, "target": "p2wpkh_fresh"}
 ```
 
+Unspent outputs on scripts outside the scan set (section 3) are listed in
+`outputs` with `"outside_scan_set": true`, and the key group they belong to
+sums them up apart from its own:
+
+```json
+{"outpoint": "6b1d…b262:0", "value_sat": 546, "script_pubkey": "a914…87", "script_type": "p2sh", "key_group": "kg_…", "outside_scan_set": true}
+{"id": "kg_…", "scripts": ["0014…"], "utxos": 1, "value_sat": 560, "outside_scan_set": {"scripts": ["a914…87"], "utxos": 2, "value_sat": 1092}}
+```
+
+- `outside_scan_set` of a key group lists the scripts outside the scan set
+  that hold unspent outputs, and their number and value. A group without
+  such a script has no `outside_scan_set`, and an output of the scan set has
+  no `outside_scan_set` field.
+- `summary.outside_scan_set` gives these totals by class: the key groups
+  that hold something outside the scan set, and what they hold there.
+  `summary.by_class` and `summary.by_action` count the scan set only.
 - `parameters.feerate_sat_vb` is a JSON number in sat/vB with at most three
   decimals.
 - `summary.by_action` counts key groups, unspent outputs and value per
@@ -565,7 +597,8 @@ The plan entry of a sweep names its rank and its default target:
 **Determinism.** Given the same scan set, declarations, as-of block, spec
 version, scenario set, registry version, feerate and detection level, two
 conforming scanners MUST agree on every group's membership, class, reasons,
-flags, scenario outcomes, options, action, codes, rank and target. Evidence
+flags, scenario outcomes, options, action, codes, rank and target, and, read
+from the same chain, on the scripts outside the scan set it lists. Evidence
 and `exposed_since_height` may differ.
 
 `script_type` is one of `p2pk`, `p2pkh`, `p2sh`, `p2wpkh`, `p2wsh`, `p2tr`,
@@ -686,7 +719,7 @@ on, and the batch names the holder's new addresses.
 
 ```json
 {
-  "spec_version": "0.3.0",
+  "spec_version": "0.4.0",
   "registry_version": "2026-12",
   "as_of": {"height": 978799, "block_hash": "00000000000000000001ed66...0f8e51"},
   "parameters": {"feerate_sat_vb": 6, "max_fee_sat": 10000},
@@ -907,6 +940,15 @@ tests it in `tests/build.rs`.
    signer can be used without a wallet in front of it.
 
 ## 16. Changes
+
+**0.4.0.** Level 1 reports what the scripts outside the scan set that it
+reads hold (sections 3, 7 and 12): `outside_scan_set` in the key group, in
+`outputs` and in the summary. It also reads the sibling scripts of the key
+hash a spend from a P2SH-P2WPKH script shows, and of the hash of the key of a
+P2PK script (section 7). Sections 4 to 6 did not change, so the
+exposure vectors still apply, and neither did section 13, so the batch
+vectors do too: a batch built now differs from theirs only in
+`spec_version`. Reports and batches now carry `spec_version` 0.4.0.
 
 **0.3.0.** Adds unsigned transactions (section 13): destinations from
 watch-only descriptors, rules T1 to T6, the build codes, the batch with its

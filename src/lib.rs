@@ -51,5 +51,6 @@ mod scan;
 pub use scan::{
     account_id, scan, scan_with_data, Account, AccountEcho, AccountScript, ActionTotals, Attributes, Backend,
     ClassTotals, Coin, Declaration, DeclarationEcho, Evidence, EvidenceKind, Exposure, KeyGroup, OutputEntry,
-    Parameters, Report, ScanData, ScanError, ScanRequest, Summary, Target, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
+    OutsideScanSet, Parameters, Report, ScanData, ScanError, ScanRequest, Summary, Target, DETECTION_LEVEL,
+    SCENARIO_SET, SPEC_VERSION,
 };

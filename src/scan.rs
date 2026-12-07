@@ -31,7 +31,7 @@ pub(crate) use chain::{history_as_of, on_chain};
 pub use planning::{Coin, ScanData};
 pub use report::{
     AccountEcho, ActionTotals, Attributes, Backend, ClassTotals, DeclarationEcho, Evidence, EvidenceKind, Exposure,
-    KeyGroup, OutputEntry, Parameters, Report, Summary, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
+    KeyGroup, OutputEntry, OutsideScanSet, Parameters, Report, Summary, DETECTION_LEVEL, SCENARIO_SET, SPEC_VERSION,
 };
 pub use request::{account_id, Account, AccountScript, Declaration, ScanError, ScanRequest, Target};
 
@@ -55,9 +55,9 @@ pub fn scan_with_data(request: &ScanRequest, source: &dyn ChainSource) -> Result
     let mut set = ScanSet::read(request, source)?;
     set.apply_accounts(&request.accounts)?;
     set.note_own_spends();
-    let outside = set.link_siblings(source)?;
+    set.link_siblings(source)?;
 
-    let histories = set.histories(outside);
+    let histories = set.histories();
     let sightings = sightings::collect(&histories, &request.accounts);
     sightings::link_keys(&mut set, &sightings);
     let key_bytes = sightings::key_lengths(&sightings, &histories, &request.accounts);
@@ -70,7 +70,7 @@ pub fn scan_with_data(request: &ScanRequest, source: &dyn ChainSource) -> Result
     for members in set.key_groups() {
         let group = classify::key_group(&members);
         outputs.extend(classify::outputs(&members, &group.id));
-        let coins = planning::coins(&members, &key_bytes);
+        let coins = planning::coins(&members.entries, &key_bytes);
         if request.plan.is_some() {
             plan_groups.push(planning::plan_group(&group, &coins));
         }

@@ -6,7 +6,7 @@
 [![SBOM: CycloneDX](https://img.shields.io/badge/SBOM-CycloneDX-blue)](https://github.com/hunterinvariants/bitcoin-pq-exposure/releases/latest)
 [![Unsafe code: forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen)](src/lib.rs)
 [![Private keys: never needed](https://img.shields.io/badge/private%20keys-never%20needed-brightgreen)](SECURITY.md)
-[![Spec: exposure taxonomy 0.3.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.3.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
+[![Spec: exposure taxonomy 0.4.0 (draft)](https://img.shields.io/badge/spec-exposure%20taxonomy%200.4.0%20%28draft%29-blue)](spec/exposure-taxonomy.md)
 
 This scanner finds Bitcoin outputs whose public keys are already exposed to
 an attacker with a quantum computer. It only reads public chain data, and for
@@ -145,6 +145,11 @@ wallet (next section).
 Blank lines and lines starting with `#` are skipped. `--delay-ms` is the pause
 before each request (500 by default) and `--max-pages` is how many history
 pages to read before stopping (40 by default).
+
+For a script with one key the scan also reads the other scripts of its key
+hash: P2PKH, P2WPKH and P2SH-P2WPKH, up to three more lookups. For a P2PK
+script these are the scripts over the hash of its key. What they hold is
+reported with the key group, apart from the scan set.
 
 There is no default server. A request to someone else's backend tells that
 server which addresses belong together.

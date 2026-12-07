@@ -10,8 +10,9 @@ use bitcoin::transaction::Version;
 use bitcoin::{consensus, Amount, OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness};
 use common::{declarations, fixture, id, spk, Vectors};
 use pq_exposure::esplora::{EsploraSource, HttpGet};
-use pq_exposure::script::{parse_script, sha256, sibling_scripts};
-use pq_exposure::source::{ChainSource, SourceError};
+use pq_exposure::reveal::{opening, Opening};
+use pq_exposure::script::{hash160, parse_script, sha256, sibling_scripts, ParsedScript};
+use pq_exposure::source::{spend_from_tx, ChainSource, SourceError};
 use pq_exposure::{scan, ScanRequest};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -152,12 +153,33 @@ fn with_tip(vectors: &Vectors) -> Mock {
     mock
 }
 
+/// The key hashes whose sibling scripts a level 1 scan of the vector reads:
+/// the script's own, the hash of a P2PK script's key, and the one in a
+/// P2SH-P2WPKH redeem script that a spend from the script shows.
+fn key_hashes(v: &Value) -> Vec<[u8; 20]> {
+    let script = spk(v);
+    let parsed = parse_script(&script);
+    let mut hashes: Vec<[u8; 20]> = parsed.key_hash().into_iter().collect();
+    if let ParsedScript::P2pk { key } = &parsed {
+        hashes.push(hash160(key));
+    }
+    for ev in v["evidence"].as_array().into_iter().flatten().filter(|e| e["reason"] == "SPENT_SAME_SCRIPT") {
+        let spend = spend_from_tx(&fixture(ev["txid"].as_str().unwrap()), ev["vin"].as_u64().unwrap() as u32, 0);
+        if let Some(Opening::Script(redeem_script)) = opening(&parsed, &spend.unwrap().items) {
+            hashes.extend(parse_script(&redeem_script).key_hash());
+        }
+    }
+    hashes
+}
+
 fn source_for(vectors: &Vectors, chain: &HashMap<Vec<u8>, View>, v: &Value) -> EsploraSource<Mock> {
     let mut mock = with_tip(vectors);
     let script = spk(v);
     let mut scripts = vec![script.clone()];
-    if let Some(key_hash) = parse_script(&script).key_hash() {
-        scripts.extend(sibling_scripts(&key_hash).into_iter().filter(|s| s != &script));
+    for sibling in key_hashes(v).iter().flat_map(sibling_scripts) {
+        if !scripts.contains(&sibling) {
+            scripts.push(sibling);
+        }
     }
     for script in &scripts {
         install(&mut mock, script, chain.get(script));

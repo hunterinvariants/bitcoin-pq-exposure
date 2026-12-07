@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/hunterinvariants/bitcoin-pq-exposure/spec/report.schema.json",
-  "title": "Exposure report, spec version 0.3.0",
+  "title": "Exposure report, spec version 0.4.0",
   "description": "The report of section 12 of spec/exposure-taxonomy.md. The schema checks names, types and codes. Rules that tie fields to each other are checked by the test vectors.",
   "type": "object",
   "required": ["spec_version", "scenario_set", "as_of", "backend", "declarations", "outputs", "key_groups", "summary"],
   "additionalProperties": false,
   "properties": {
-    "spec_version": {"const": "0.3.0"},
+    "spec_version": {"const": "0.4.0"},
     "scenario_set": {"const": "2026-12"},
     "registry_version": {"type": "string", "minLength": 1},
     "as_of": {
@@ -79,7 +79,8 @@
           "value_sat": {"$ref": "#/$defs/sat"},
           "script_pubkey": {"$ref": "#/$defs/script"},
           "script_type": {"$ref": "#/$defs/script_type"},
-          "key_group": {"$ref": "#/$defs/group_id"}
+          "key_group": {"$ref": "#/$defs/group_id"},
+          "outside_scan_set": {"const": true}
         }
       }
     },
@@ -91,6 +92,12 @@
       "properties": {
         "by_class": {
           "type": "object",
+          "propertyNames": {"$ref": "#/$defs/class"},
+          "additionalProperties": {"$ref": "#/$defs/totals"}
+        },
+        "outside_scan_set": {
+          "type": "object",
+          "minProperties": 1,
           "propertyNames": {"$ref": "#/$defs/class"},
           "additionalProperties": {"$ref": "#/$defs/totals"}
         },
@@ -240,6 +247,16 @@
         "accounts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/account_id"}},
         "utxos": {"type": "integer", "minimum": 0},
         "value_sat": {"$ref": "#/$defs/sat"},
+        "outside_scan_set": {
+          "type": "object",
+          "required": ["scripts", "utxos", "value_sat"],
+          "additionalProperties": false,
+          "properties": {
+            "scripts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/script"}},
+            "utxos": {"type": "integer", "minimum": 1},
+            "value_sat": {"$ref": "#/$defs/sat"}
+          }
+        },
         "exposure": {
           "type": "object",
           "required": ["class", "reasons", "evidence"],

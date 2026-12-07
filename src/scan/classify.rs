@@ -3,14 +3,16 @@
 
 use super::chain::on_chain;
 use super::entry::Entry;
-use super::report::{Attributes, Evidence, Exposure, KeyGroup, OutputEntry};
-use crate::script::sha256;
+use super::report::{Attributes, Evidence, Exposure, KeyGroup, OutputEntry, OutsideScanSet};
+use super::set::Members;
+use crate::script::{parse_script, sha256};
 use crate::taxonomy::{class_of, scenarios, ExposureClass, Flag, Reason};
 use std::collections::BTreeSet;
 
 /// The key group of these scripts, without options or a plan. The first
-/// member names the group.
-pub(super) fn key_group(members: &[&Entry]) -> KeyGroup {
+/// entry names the group.
+pub(super) fn key_group(group: &Members) -> KeyGroup {
+    let members = group.entries.as_slice();
     let (class, reasons) = class_and_reasons(members);
     let evidence = evidence(members);
     let utxos = members.iter().map(|e| e.history.utxos.len()).sum();
@@ -20,6 +22,7 @@ pub(super) fn key_group(members: &[&Entry]) -> KeyGroup {
         accounts: members.iter().flat_map(|e| &e.accounts).cloned().collect::<BTreeSet<_>>().into_iter().collect(),
         utxos,
         value_sat: members.iter().flat_map(|e| &e.history.utxos).map(|u| u.value_sat).sum(),
+        outside_scan_set: outside_scan_set(group),
         exposure: Exposure {
             class,
             reasons: reasons.into_iter().collect(),
@@ -34,17 +37,35 @@ pub(super) fn key_group(members: &[&Entry]) -> KeyGroup {
     }
 }
 
-/// The unspent outputs of the group, as the report lists them.
-pub(super) fn outputs(members: &[&Entry], group_id: &str) -> Vec<OutputEntry> {
+/// What the group holds outside the scan set, if anything.
+fn outside_scan_set(group: &Members) -> Option<OutsideScanSet> {
+    if group.outside.is_empty() {
+        return None;
+    }
+    let utxos = || group.outside.iter().flat_map(|(_, history)| &history.utxos);
+    Some(OutsideScanSet {
+        scripts: group.outside.iter().map(|(spk, _)| hex::encode(spk)).collect(),
+        utxos: utxos().count(),
+        value_sat: utxos().map(|u| u.value_sat).sum(),
+    })
+}
+
+/// The unspent outputs of the group, in the scan set and outside it, as the
+/// report lists them.
+pub(super) fn outputs(group: &Members, group_id: &str) -> Vec<OutputEntry> {
+    let inside = group.entries.iter().map(|e| (e.spk.as_slice(), &e.history, false));
+    let outside = group.outside.iter().map(|(spk, history)| (*spk, *history, true));
     let mut outputs = Vec::new();
-    for e in members {
-        for u in &e.history.utxos {
+    for (spk, history, outside_scan_set) in inside.chain(outside) {
+        let script_type = parse_script(spk).type_name();
+        for u in &history.utxos {
             outputs.push(OutputEntry {
                 outpoint: format!("{}:{}", u.txid, u.vout),
                 value_sat: u.value_sat,
-                script_pubkey: hex::encode(&e.spk),
-                script_type: e.parsed.type_name(),
+                script_pubkey: hex::encode(spk),
+                script_type,
                 key_group: group_id.to_string(),
+                outside_scan_set,
             });
         }
     }

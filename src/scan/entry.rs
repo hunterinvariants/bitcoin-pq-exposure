@@ -4,7 +4,7 @@
 use super::report::Evidence;
 use super::request::{ScanError, Target};
 use crate::reveal::{opening, Opening};
-use crate::script::{has_key_form, hash160, p2wpkh_script, parse_script, sha256, ParsedScript};
+use crate::script::{has_key_form, hash160, p2wpkh_script, parse_key, parse_script, sha256, ParsedScript};
 use crate::source::ScriptHistory;
 use crate::taxonomy::{ExposureClass, Reason};
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,7 +26,8 @@ pub(super) struct Entry {
     pub(super) witness_script: Option<Vec<u8>>,
     pub(super) key_counts: Option<(u8, u8)>,
     /// The key hash of a single-key script: read from P2PKH and P2WPKH, and
-    /// for P2SH-P2WPKH known once a descriptor names the redeem script.
+    /// for P2SH-P2WPKH known once a descriptor names the redeem script or a
+    /// spend shows it.
     pub(super) key_hash: Option<[u8; 20]>,
 }
 
@@ -112,7 +113,6 @@ impl Entry {
                     if !preimages.iter().any(|p| has_key_form(p) && hash160(p) == *key_hash) {
                         return Err(mismatch());
                     }
-                    self.key_hash = Some(*key_hash);
                 }
                 self.note_opened(&script, preimages);
             }
@@ -138,11 +138,24 @@ impl Entry {
             ParsedScript::P2wsh { .. } => self.witness_script = Some(script.to_vec()),
             ParsedScript::P2sh { .. } => {
                 self.redeem_script = Some(script.to_vec());
-                if let ParsedScript::P2wsh { program } = parse_script(script) {
-                    self.witness_script = items.iter().find(|it| sha256(it) == program).cloned();
+                match parse_script(script) {
+                    ParsedScript::P2wsh { program } => {
+                        self.witness_script = items.iter().find(|it| sha256(it) == program).cloned();
+                    }
+                    ParsedScript::P2wpkh { key_hash } => self.key_hash = Some(key_hash),
+                    _ => {}
                 }
             }
             _ => {}
+        }
+    }
+
+    /// The hash of the key of a P2PK script, in the encoding the script has:
+    /// the hash its P2PKH, P2WPKH and P2SH-P2WPKH scripts commit to (rule G3).
+    pub(super) fn p2pk_key_hash(&self) -> Option<[u8; 20]> {
+        match &self.parsed {
+            ParsedScript::P2pk { key } if parse_key(key).is_some() => Some(hash160(key)),
+            _ => None,
         }
     }
 }

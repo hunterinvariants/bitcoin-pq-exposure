@@ -32,6 +32,17 @@ of its own; a report names the one it follows in `spec_version`.
 - Electrum: the answers to one group of requests must arrive within 300
   seconds, all of them. Until now each read could take 300 seconds, so a
   server sending a byte at a time could hold the scan for good.
+- Coins on a sibling script of a key hash that is not in the scan set
+  are reported. The scan read those scripts already, for the keys their
+  spends show, and dropped what they hold. It now appears with the key
+  group under `outside_scan_set`, in `outputs` marked `outside_scan_set`,
+  and in `summary.outside_scan_set`, apart from the totals of the scan set
+  and from the plan. Reports follow spec 0.4.0.
+- The sibling scripts of a P2PK script's key, P2PKH, P2WPKH and
+  P2SH-P2WPKH over the hash of the key as the script encodes it, are read
+  too, and so are those of a P2SH-P2WPKH script whose own spend shows its
+  redeem script. The keys of many early P2PK block rewards hold coins on
+  their P2PKH addresses.
 
 ## 0.3.0
 

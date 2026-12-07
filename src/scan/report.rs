@@ -7,7 +7,7 @@ use crate::taxonomy::{ExposureClass, Flag, Reason, Scenarios};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const SPEC_VERSION: &str = "0.3.0";
+pub const SPEC_VERSION: &str = "0.4.0";
 pub const SCENARIO_SET: &str = "2026-12";
 /// This crate implements detection level 1 (spec section 7).
 pub const DETECTION_LEVEL: u8 = 1;
@@ -82,6 +82,15 @@ pub struct Attributes {
     pub keys_total: u8,
 }
 
+/// The scripts outside the scan set that a key of a group can lock and that
+/// hold unspent outputs (section 7, level 1 duty 3), with what they hold.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct OutsideScanSet {
+    pub scripts: Vec<String>,
+    pub utxos: usize,
+    pub value_sat: u64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct KeyGroup {
     pub id: String,
@@ -89,8 +98,12 @@ pub struct KeyGroup {
     /// The accounts its scripts were derived from.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub accounts: Vec<String>,
+    /// The unspent outputs of its scripts in the scan set.
     pub utxos: usize,
     pub value_sat: u64,
+    /// Not in `utxos`, `value_sat`, the options or the plan.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outside_scan_set: Option<OutsideScanSet>,
     pub exposure: Exposure,
     pub flags: Vec<Flag>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -110,6 +123,14 @@ pub struct OutputEntry {
     pub script_pubkey: String,
     pub script_type: &'static str,
     pub key_group: String,
+    /// The script is not in the scan set: one of the group's
+    /// [`OutsideScanSet`] scripts.
+    #[serde(skip_serializing_if = "is_false")]
+    pub outside_scan_set: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !b
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -168,6 +189,10 @@ pub struct ActionTotals {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Summary {
     pub by_class: BTreeMap<ExposureClass, ClassTotals>,
+    /// What the groups of each class hold outside the scan set: the groups
+    /// that hold something there, and their outputs.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub outside_scan_set: BTreeMap<ExposureClass, ClassTotals>,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub by_action: BTreeMap<Action, ActionTotals>,
 }

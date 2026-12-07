@@ -9,7 +9,7 @@ use pq_exposure::source::{
 };
 use pq_exposure::taxonomy::{ExposureClass, Flag, Reason};
 use pq_exposure::{scan, Declaration, EvidenceKind, ScanError, ScanRequest, Target};
-use serde_json::to_value;
+use serde_json::{json, to_value, Value};
 
 fn loaded(vectors: &Vectors, ids: &[&str]) -> (MemorySource, Vec<Vec<u8>>) {
     let mut source = vectors.source();
@@ -36,6 +36,86 @@ fn sibling_scripts_form_one_group() {
     let sibling = group.exposure.evidence.iter().find(|e| e.reason == Reason::SpentSiblingScript).unwrap();
     assert_eq!(sibling.sibling_script.as_deref(), Some(hex::encode(&scripts[0]).as_str()));
     assert!(report.outputs.iter().all(|o| o.key_group == group.id));
+}
+
+/// Level 1 duty 3 reads the siblings of a key hash outside the scan set.
+/// What they hold is reported with the group and kept apart from what the
+/// scan set holds.
+#[test]
+fn coins_on_a_sibling_outside_the_scan_set_are_reported() {
+    let vectors = Vectors::load();
+    let (source, scripts) = loaded(&vectors, &["tv06", "tv07"]);
+    let (tv06, tv07) = (&scripts[0], &scripts[1]);
+    let report = scan(&request(&scripts[1..]), &source).unwrap();
+    assert_eq!(report.key_groups.len(), 1);
+    let group = &report.key_groups[0];
+    assert_eq!(group.scripts, [hex::encode(tv07)]);
+    assert_eq!((group.utxos, group.value_sat), (1, 560), "the scan set's own outputs");
+    let outside = group.outside_scan_set.as_ref().expect("tv06 holds two outputs");
+    assert_eq!(outside.scripts, [hex::encode(tv06)]);
+    assert_eq!((outside.utxos, outside.value_sat), (2, 1092));
+    assert_eq!(group.flags, [], "flags are about the scan set");
+
+    assert_eq!(report.outputs.len(), 3);
+    for o in &report.outputs {
+        assert_eq!(o.key_group, group.id);
+        assert_eq!(o.outside_scan_set, o.script_pubkey == hex::encode(tv06), "{}", o.outpoint);
+    }
+    let json = to_value(&report).unwrap();
+    assert_eq!(
+        json["summary"]["by_class"]["at_rest_by_history"],
+        json!({"key_groups": 1, "utxos": 1, "value_sat": 560})
+    );
+    assert_eq!(
+        json["summary"]["outside_scan_set"]["at_rest_by_history"],
+        json!({"key_groups": 1, "utxos": 2, "value_sat": 1092})
+    );
+    let flagged: Vec<&Value> =
+        json["outputs"].as_array().unwrap().iter().filter(|o| o.get("outside_scan_set").is_some()).collect();
+    assert_eq!(flagged.len(), 2, "the field is left out where it is false");
+    assert!(flagged.iter().all(|o| o["outside_scan_set"] == true && o["script_type"] == "p2sh"));
+}
+
+#[test]
+fn a_sibling_in_the_scan_set_or_without_coins_is_not_outside() {
+    let vectors = Vectors::load();
+    let (source, scripts) = loaded(&vectors, &["tv06", "tv07"]);
+    let both = scan(&request(&scripts), &source).unwrap();
+    assert_eq!(both.key_groups[0].outside_scan_set, None);
+    assert!(both.outputs.iter().all(|o| !o.outside_scan_set));
+    let json = to_value(&both).unwrap();
+    assert!(json["key_groups"][0].get("outside_scan_set").is_none());
+    assert!(json["summary"].get("outside_scan_set").is_none());
+
+    // tv07 with only its own chain: tv06 shows the key and holds nothing
+    let (only_tv07, _) = loaded(&vectors, &["tv07"]);
+    let report = scan(&request(&scripts[1..]), &only_tv07).unwrap();
+    assert_eq!(report.key_groups[0].exposure.reasons, [Reason::SpentSiblingScript]);
+    assert_eq!(report.key_groups[0].outside_scan_set, None, "a sibling that holds nothing is not listed");
+}
+
+/// The hash of a P2PK script's key, and the key hash a spend from a
+/// P2SH-P2WPKH script shows, have sibling scripts too: they are read like
+/// those of any key hash in the scan set.
+#[test]
+fn the_siblings_of_a_p2pk_key_and_of_an_opened_p2sh_are_read() {
+    let vectors = Vectors::load();
+    let cases = [
+        // the block 1 key: its P2PKH script is tv09, over the uncompressed key
+        ("tv01", "tv09", Reason::P2pk, 2, 2_001_337),
+        // a spend from tv06 shows the redeem script 0014 h: tv07 is P2WPKH(h)
+        ("tv06", "tv07", Reason::SpentSameScript, 1, 560),
+    ];
+    for (scanned, outside, reason, utxos, value_sat) in cases {
+        let (source, scripts) = loaded(&vectors, &[scanned, outside]);
+        let report = scan(&request(&scripts[..1]), &source).unwrap();
+        assert_eq!(report.key_groups.len(), 1, "{scanned}");
+        let group = &report.key_groups[0];
+        assert_eq!(group.exposure.reasons, [reason], "{scanned}");
+        let found = group.outside_scan_set.as_ref().unwrap_or_else(|| panic!("{scanned}: nothing outside"));
+        assert_eq!(found.scripts, [hex::encode(&scripts[1])], "{scanned}");
+        assert_eq!((found.utxos, found.value_sat), (utxos, value_sat), "{scanned}");
+    }
 }
 
 #[test]
@@ -225,7 +305,8 @@ fn a_source_cannot_fake_a_reveal() {
 #[test]
 fn a_source_cannot_list_more_than_there_is() {
     const MAX_MONEY: u64 = 21_000_000 * 100_000_000;
-    let scripts = [p2wpkh_script(&hash160(&[2; 33])), p2wpkh_script(&hash160(&[3; 33]))];
+    let scripts =
+        [p2wpkh_script(&hash160(&[2; 33])), p2wpkh_script(&hash160(&[3; 33])), p2pkh_script(&hash160(&[2; 33]))];
     let utxo = |n: u8, vout: u32, value_sat: u64| Utxo { txid: hex::encode([n; 32]), vout, value_sat, height: 100 };
     let cases = [
         ("all there is, in one output", vec![(0, utxo(1, 0, MAX_MONEY))], None),
@@ -242,13 +323,24 @@ fn a_source_cannot_list_more_than_there_is() {
             vec![(0, utxo(1, 0, 1000)), (1, utxo(1, 0, 1000))],
             Some("listed as unspent twice"),
         ),
+        // script 2 is outside the scan set: a sibling of script 0
+        (
+            "one output in the scan set and outside it",
+            vec![(0, utxo(1, 0, 1000)), (2, utxo(1, 0, 1000))],
+            Some("listed as unspent twice"),
+        ),
+        (
+            "more than there is, outside the scan set",
+            vec![(0, utxo(1, 0, MAX_MONEY)), (2, utxo(2, 0, 1))],
+            Some("21 million"),
+        ),
     ];
     for (case, listed, refusal) in cases {
         let mut source = MemorySource::new(AsOf { height: 900_000, block_hash: String::new() });
         for (script, utxo) in listed {
             source.add_utxo(&scripts[script], utxo);
         }
-        match (scan(&request(&scripts), &source), refusal) {
+        match (scan(&request(&scripts[..2]), &source), refusal) {
             (Ok(report), None) => {
                 assert_eq!(report.summary.by_class.values().map(|t| t.value_sat).sum::<u64>(), MAX_MONEY)
             }

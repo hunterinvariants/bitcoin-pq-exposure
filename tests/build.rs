@@ -156,7 +156,12 @@ fn the_batch_vectors_hold() {
         }
     }
     for (case, batch) in cases.iter().zip(&batches) {
-        assert_eq!(serde_json::to_value(batch).unwrap(), case["expected"], "{}", case["id"]);
+        // made for 0.3.0: a batch carries the version it was built under, and
+        // section 13 has not changed since
+        let mut expected = case["expected"].clone();
+        assert_eq!(expected["spec_version"], vectors["spec_version"], "{}", case["id"]);
+        expected["spec_version"] = pq_exposure::SPEC_VERSION.into();
+        assert_eq!(serde_json::to_value(batch).unwrap(), expected, "{}", case["id"]);
     }
 }
 
