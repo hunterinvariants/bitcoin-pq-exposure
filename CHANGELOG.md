@@ -3,7 +3,7 @@
 The changes in each version of pq-exposure. The specification has versions
 of its own; a report names the one it follows in `spec_version`.
 
-## Unreleased
+## 0.5.2
 
 Reports still follow spec 0.5.0.
 
