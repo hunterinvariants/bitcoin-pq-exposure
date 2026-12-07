@@ -366,8 +366,9 @@ script given on its own carries none; the wallet that signs adds them from
 its own descriptors.
 
 `tests/regtest_migration.rs` goes all the way on a regtest node: it scans a
-wallet with exposed coins of four input types, writes the batch, has the
-node's wallet sign it, and scans again to find nothing exposed.
+wallet with exposed coins of four input types, writes the batch, checks the
+key origins of each input against the node's wallet, has that wallet sign
+it, and scans again to find nothing exposed.
 [`docs/self-hosted.md`](docs/self-hosted.md) says how to run it.
 
 The build asks the server for the history of every script it tries as a

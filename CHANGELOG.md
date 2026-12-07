@@ -61,6 +61,10 @@ of its own; a report names the one it follows in `spec_version`.
   given on its own carries none, nor does one with an uncompressed key,
   which a PSBT cannot name. Library: `AccountScript` and `Coin` have a new
   field, `descriptor`.
+- `tests/regtest_migration.rs` checks the key origins of every input
+  against the wallet of the node that signs: the key, the fingerprint and
+  the path must be those the wallet derives the script from, and a P2TR
+  input names its internal key with no script tree.
 
 ## 0.3.0
 

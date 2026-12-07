@@ -235,9 +235,11 @@ lists is cut.
 `regtest_migration` runs a whole migration. The holder's wallet reuses a
 P2PKH, a P2SH-P2WPKH and a P2WPKH address and is paid to a taproot
 address. The scan reads the wallet's descriptors through the server and
-writes a batch that pays to a second wallet of the node. The holder's
-wallet signs each transaction, and the node must accept it as built, with
-the fee in `batch.json`. Once they are mined, a second scan finds nothing
+writes a batch that pays to a second wallet of the node. Each input must
+name its key with the fingerprint and path that the holder's wallet derives
+it from, as the node shows them, and a taproot input its internal key. The
+holder's wallet signs each transaction, and the node must accept it as
+built, with the fee in `batch.json`. Once they are mined, a second scan finds nothing
 of the holder exposed, and a scan of the second wallet finds the coins
 behind keys that only their hashes show.
 

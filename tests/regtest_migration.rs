@@ -5,8 +5,10 @@
 //! taproot, and is paid to a taproot address, so that four key groups are
 //! exposed. `pq-exposure scan` reads the wallet's descriptors through the
 //! Electrum server, plans at 2 sat/vB, and writes unsigned transactions that
-//! pay to a second wallet of the node. The holder's wallet signs them, as any
-//! signer would, and the node must accept them as they are. Once they are
+//! pay to a second wallet of the node. Each input must name its key with the
+//! fingerprint and path the holder's wallet derives it from. The holder's
+//! wallet signs them, as any signer would, and the node must accept them as
+//! they are. Once they are
 //! mined, a second scan finds nothing of the holder exposed, and a scan of
 //! the second wallet finds the coins behind keys that only their hashes
 //! show. Use a node you can throw away.
@@ -23,13 +25,14 @@
 mod common;
 
 use base64::Engine;
-use bitcoin::bip32::Xpub;
+use bitcoin::bip32::{DerivationPath, Fingerprint, KeySource, Xpub};
 use bitcoin::psbt::Psbt;
-use bitcoin::{Address, Network, NetworkKind, ScriptBuf, Sequence};
+use bitcoin::secp256k1::{PublicKey, XOnlyPublicKey};
+use bitcoin::{Address, Network, NetworkKind, Script, ScriptBuf, Sequence};
 use common::regtest::{server_from_env, wait_until, Node};
 use pq_exposure::electrum::Connection;
 use serde_json::{json, Value};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::process::Command;
 use std::str::FromStr;
 
@@ -104,6 +107,43 @@ fn sat(btc: &Value) -> u64 {
     (btc.as_f64().unwrap() * 1e8).round() as u64
 }
 
+/// The key of a script of the holder's wallet and where the wallet derives
+/// it from, as the descriptor that the node gives for its address shows
+/// them: `wpkh([fingerprint/path]key)` and alike.
+fn wallet_key(node: &Node, script: &Script) -> (String, KeySource) {
+    let address = Address::from_script(script, Network::Regtest).unwrap().to_string();
+    let info = node.json(Some(&node.holder), &["getaddressinfo", &address]);
+    assert_eq!(info["ismine"], true, "{info}");
+    let desc = info["desc"].as_str().unwrap();
+    let (origin, rest) = desc.split_once('[').and_then(|(_, r)| r.split_once(']')).unwrap();
+    let key: String = rest.chars().take_while(char::is_ascii_hexdigit).collect();
+    let (fingerprint, path) = origin.split_once('/').unwrap();
+    assert_eq!(info["hdmasterfingerprint"], fingerprint, "{info}");
+    assert_eq!(info["hdkeypath"], format!("m/{path}"), "{info}");
+    (key, (Fingerprint::from_str(fingerprint).unwrap(), DerivationPath::from_str(path).unwrap()))
+}
+
+/// Rule T6: each input names the key of the holder's wallet that signs it,
+/// with the fingerprint and path the wallet derives it from, and nothing
+/// else. A taproot input names its internal key, with no script tree.
+fn assert_origins(node: &Node, psbt: &Psbt) {
+    for (input, txin) in psbt.inputs.iter().zip(&psbt.unsigned_tx.input) {
+        let script = &input.non_witness_utxo.as_ref().unwrap().output[txin.previous_output.vout as usize].script_pubkey;
+        let (key, origin) = wallet_key(node, script);
+        if script.is_p2tr() {
+            let key = XOnlyPublicKey::from_str(&key).unwrap();
+            assert_eq!(input.tap_internal_key, Some(key));
+            assert_eq!(input.tap_key_origins, BTreeMap::from([(key, (vec![], origin))]));
+            assert_eq!(input.tap_merkle_root, None);
+            assert!(input.tap_scripts.is_empty() && input.bip32_derivation.is_empty());
+        } else {
+            let key = PublicKey::from_str(&key).unwrap();
+            assert_eq!(input.bip32_derivation, BTreeMap::from([(key, origin)]));
+            assert!(input.tap_key_origins.is_empty() && input.tap_internal_key.is_none());
+        }
+    }
+}
+
 #[test]
 #[ignore]
 fn migration_on_a_regtest_node() {
@@ -174,6 +214,10 @@ fn migration_on_a_regtest_node() {
             .collect();
         assert_eq!(scripts.len(), 1, "{t}");
         assert!(spent_from.insert(scripts.into_iter().next().unwrap()));
+
+        // Rule T6: the key origins by which a signer finds its keys, as a
+        // hardware signer does, are those of the holder's wallet.
+        assert_origins(&node, &psbt);
 
         // Rule T3: one output, to a script of the second wallet that was
         // never paid.
