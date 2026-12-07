@@ -239,9 +239,9 @@ writes a batch that pays to a second wallet of the node. Each input must
 name its key with the fingerprint and path that the holder's wallet derives
 it from, as the node shows them, and a taproot input its internal key. The
 holder's wallet signs each transaction, and the node must accept it as
-built, with the fee in `batch.json`. Once they are mined, a second scan finds nothing
-of the holder exposed, and a scan of the second wallet finds the coins
-behind keys that only their hashes show.
+built, with the fee in `batch.json`. Once they are mined, a second scan
+finds nothing of the holder exposed, and a scan of the second wallet finds
+the coins behind keys that only their hashes show.
 
 Use a node you can throw away. The three tests together mine about 480
 blocks, and regtest halves the block reward every 150 blocks: after three

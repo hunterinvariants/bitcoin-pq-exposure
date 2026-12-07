@@ -3,7 +3,8 @@
 `pq-exposure scan` reads the chain through a server and reports, for each
 key of the scan, whether it is exposed and why. This page describes the
 items it takes, the declarations, the servers it reads and their limits,
-and the report.
+and the report. [`migration.md`](migration.md) describes the plan and the
+unsigned transactions.
 
 ## Items
 
