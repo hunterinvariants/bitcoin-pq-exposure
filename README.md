@@ -40,26 +40,19 @@ transaction.
 
 ## Why
 
-Most outputs lock coins to a hash of a public key, and the key appears on
-chain only when the output is spent. An attacker who can compute a private
-key from its public key, as a large enough quantum computer could, can take
-every coin whose key is already public. Many are: the key is in the output
-itself for P2PK, bare multisig and taproot outputs, and once a key has
-signed, it is public for every coin still on it. By Glassnode's count,
-6.04M BTC, 30.2% of the issued supply, sat on public keys in May 2026:
-1.92M BTC in output types that show the key, and 4.12M BTC on keys that
-address reuse, partial spends or custody practice made public
-([Measuring Bitcoin's Quantum-Exposed Supply](https://research.glassnode.com/measuring-bitcoins-quantum-exposed-supply/),
-20 May 2026).
+Most Bitcoin outputs lock coins to a hash of a public key, and the key
+appears on chain only when the output is spent. An attacker who can compute
+a private key from its public key, as a large enough quantum computer
+could, can take every coin whose key is already public. P2PK, bare multisig
+and taproot outputs show the key themselves, and a key that has signed once
+is public for every coin still on it.
 
-A holder needs to know which of their own coins those are, and the
-addresses alone do not tell. One key hash stands behind three scripts,
-P2PKH, P2WPKH and P2SH-P2WPKH, and a spend from any of them shows the key
-for all three. The scanner therefore counts keys, not addresses: it reads
-the history of the sibling scripts of every key, reads a whole wallet from
-its descriptor, names the transaction behind every verdict, and ranks what
-to move first. What it decides follows a written
-[specification](spec/exposure-taxonomy.md) with test vectors from mainnet.
+By Glassnode's count, 6.04 million BTC (30.2 % of the issued supply) sat on
+public keys in May 2026
+([Measuring Bitcoin's Quantum-Exposed Supply](https://research.glassnode.com/measuring-bitcoins-quantum-exposed-supply/)).
+The scanner counts keys, not addresses: one key hash stands behind three
+scripts, and a spend from any of them shows the key for all three. It names
+the transaction behind every verdict and ranks what to move first.
 
 ## Scan
 
@@ -69,18 +62,19 @@ cargo run --features cli -- scan --electrum tcp://127.0.0.1:50001 \
   --input wallet.txt --markdown report.md > report.json
 ```
 
-An item is a mainnet address, `script:` and the scriptPubKey in hex, an
-output descriptor or an extended public key; `--input FILE` reads one per
-line. A wallet's scripts are derived on this machine, and the report names
-the wallet by an account id, never by its key. Private keys are refused.
-The report is JSON as the specification defines it, and `--format markdown`
-prints it for people to read (see [`samples/`](samples/)).
+An item is a mainnet address, a script (`script:` and the scriptPubKey in
+hex), an output descriptor or an extended public key. `--input FILE` reads
+one per line. Private keys are refused.
+
+The tool derives a wallet's scripts on this machine, and the report names
+the wallet by an account id, never by its key. The report is JSON as the
+specification defines it; `--format markdown` prints a readable version
+(see [`samples/`](samples/)). [`docs/scan.md`](docs/scan.md) describes every
+item and option.
 
 There is no default server. The server sees which scripts are looked up
-together, so use your own Electrum server for a wallet that matters;
-[`docs/self-hosted.md`](docs/self-hosted.md) says how.
-[`docs/scan.md`](docs/scan.md) describes every item and option, the
-declarations, and the limits of each server.
+together, so use your own Electrum server for a wallet that matters
+([`docs/self-hosted.md`](docs/self-hosted.md)).
 
 ## Plan a migration
 
@@ -94,32 +88,24 @@ cargo run --features cli -- scan --esplora https://blockstream.info/api \
 `--feerate` adds a migration plan to the report. A key group whose key is
 exposed at rest gets `sweep` and a rank; one whose key is still behind a
 hash gets `hold`, because moving it would show the key. `--to` writes each
-sweep as an unsigned transaction (PSBT, BIP-174) to a watch-only
-descriptor of the new wallet, and the wallet that holds the old keys checks
-and signs it. The batch names your new addresses and key origins: keep it
-to yourself.
+sweep as an unsigned transaction (PSBT, BIP-174) to a watch-only descriptor
+of the new wallet.
 
-The targets protect coins at rest against an attacker who needs longer
-than a block to find a key. Coins moved now will have to move again once
-an output type that protects against a faster attacker is active.
-[`docs/migration.md`](docs/migration.md) describes the plan, the targets
-and how each transaction is built.
+The wallet that holds the old keys checks and signs the PSBT; the tool
+needs no private key. The batch names your new addresses and key origins:
+keep it to yourself. [`docs/migration.md`](docs/migration.md) describes the
+plan, the targets and how each transaction is built.
 
 ## Check it yourself
 
 The results can be checked without trusting the scanner.
-[`docs/verify.md`](docs/verify.md) has the commands and what each prints:
-
-- the tests, among them a regtest run in CI that scans a wallet with
-  exposed coins, has Bitcoin Core sign the batch, and scans again to find
-  nothing exposed;
-- three checkers written apart from the library, in Python with the
-  standard library only, for the exposure, plan and batch vectors;
-- sample reports in [`samples/`](samples/) that the tests write again byte
-  for byte;
-- a check of the 19 exposure vectors against mainnet as of block 978700.
+[`docs/verify.md`](docs/verify.md) has the commands: the tests (including a
+regtest run that has Bitcoin Core sign a batch), three independent Python
+checkers, and a check of the 19 exposure vectors against mainnet.
 
 ## Use the library
+
+The same classification is available as a Rust library.
 
 ```rust
 use pq_exposure::source::{AsOf, MemorySource, Utxo};
@@ -177,6 +163,10 @@ scriptPubKey.
 - Each key group moves on its own. The fee saved by moving several in one
   transaction (rule P5) is not computed.
 - A result is only as complete as the server's history.
+- The migration targets protect coins at rest against an attacker who needs
+  longer than a block to find a key. A sweep shows the old key until it
+  confirms, and coins moved now will have to move again once an output
+  type that protects against a faster attacker is active.
 
 ## License
 
