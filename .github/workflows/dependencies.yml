@@ -5,9 +5,9 @@ name: Dependencies
 on:
   push:
     branches: [main]
-    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/dependencies.yml]
+    paths: [Cargo.toml, Cargo.lock, deny.toml, tools/check_msrv.py, .github/workflows/dependencies.yml]
   pull_request:
-    paths: [Cargo.toml, Cargo.lock, deny.toml, .github/workflows/dependencies.yml]
+    paths: [Cargo.toml, Cargo.lock, deny.toml, tools/check_msrv.py, .github/workflows/dependencies.yml]
   schedule:
     - cron: '17 5 * * 1'
   workflow_dispatch:
@@ -24,7 +24,7 @@ env:
 
 jobs:
   deny:
-    name: Advisories, licenses and sources
+    name: Advisories, licenses, sources and Rust versions
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,6 +32,10 @@ jobs:
           persist-credentials: false
       - name: Toolchain
         run: rustup toolchain install 1.97.0 --profile minimal && rustup default 1.97.0
+      # An update can pull in a crate that needs a newer Rust than the
+      # rust-version in Cargo.toml; this names it.
+      - name: Rust version of every crate
+        run: python3 tools/check_msrv.py
       - name: Install cargo-deny
         run: cargo install --locked cargo-deny --version 0.22.3
       # deny.toml says what is accepted and lists every exception with its

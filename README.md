@@ -158,8 +158,9 @@ and how each transaction is built.
   extended public keys and builds unsigned transactions, and `cli` is the
   command.
 - [`tools/`](tools/): the three checkers, in Python with the standard
-  library only, and `check_reports.py`, which validates reports and batches
-  against the schemas.
+  library only, `check_reports.py`, which validates reports and batches
+  against the schemas, and `check_msrv.py`, which checks the Rust version
+  every crate in `Cargo.lock` needs.
 - [`samples/`](samples/): sample reports, as JSON and as Markdown: the test
   vectors, a public test wallet, and the rewards of blocks 1 to 100.
 - [`docs/scan.md`](docs/scan.md): the items, options, declarations and

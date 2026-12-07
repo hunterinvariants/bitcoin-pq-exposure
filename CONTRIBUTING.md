@@ -115,3 +115,5 @@ indexes, the fees and every field of every PSBT of the batch vectors.
 A change to `Cargo.toml` or `Cargo.lock` also passes `cargo deny check`
 (cargo-deny 0.22.3). `deny.toml` says which licenses and sources are
 accepted, and an advisory is ignored only with its reason written there.
+`python3 tools/check_msrv.py` names every crate in `Cargo.lock` that needs
+a newer Rust than the `rust-version` in `Cargo.toml`.
