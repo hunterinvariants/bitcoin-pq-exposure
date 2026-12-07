@@ -89,6 +89,8 @@ def type_reason(typ, detail):
         return "BARE_MULTISIG" if usable >= detail["m"] else "UNSPENDABLE"
     if typ == "p2tr":
         return "P2TR_OUTPUT_KEY" if valid_x(int.from_bytes(detail["output_key"], "big")) else "UNSPENDABLE"
+    if typ == "nonstandard" and detail.get("checked_keys"):
+        return "BARE_OTHER_KEY"
     return {"op_return": "UNSPENDABLE", "witness_invalid": "UNSPENDABLE", "p2a": "NO_EC_KEY",
             "witness_unknown": "UNKNOWN_WITNESS_VERSION", "nonstandard": "UNPARSED_SCRIPT"}.get(typ)
 
@@ -285,6 +287,27 @@ def is_pubkey(b):
     return (len(b) == 33 and b[0] in (2, 3)) or (len(b) == 65 and b[0] in (4, 6, 7))
 
 
+def checked_keys(ops):
+    """The valid keys a script checks a signature against, each once: a key
+    pushed right before OP_CHECKSIG(VERIFY), and the keys among the pushes of
+    `m <push>... n` right before OP_CHECKMULTISIG(VERIFY), 1 <= m <= n <= 16."""
+    keys = []
+    for i, (op, _) in enumerate(ops):
+        pushes = []
+        if op in (0xAC, 0xAD) and i >= 1:
+            pushes = [ops[i - 1][1]]
+        elif op in (0xAE, 0xAF) and i >= 1 and 0x51 <= ops[i - 1][0] <= 0x60:
+            first = i - 1 - (ops[i - 1][0] - 0x50)
+            if first >= 1 and 0x51 <= ops[first - 1][0] <= ops[i - 1][0]:
+                pushes = [d for _, d in ops[first:i - 1]]
+                if None in pushes:
+                    pushes = []
+        for d in pushes:
+            if d is not None and valid_point(d) and d not in keys:
+                keys.append(d)
+    return keys
+
+
 def classify_spk(spk):
     """Return (script_type, detail) from the scriptPubKey alone."""
     n = len(spk)
@@ -317,7 +340,8 @@ def classify_spk(spk):
             and 0x51 <= ops[-2][0] <= 0x60 and len(ops) - 3 == ops[-2][0] - 0x50
             and all(d is not None and len(d) in (33, 65) for _, d in ops[1:-2])):
         return "bare_multisig", {"m": ops[0][0] - 0x50, "pubkeys": [d for _, d in ops[1:-2]]}
-    return "nonstandard", {}
+    keys = checked_keys(ops)
+    return "nonstandard", ({"checked_keys": keys} if keys else {})
 
 # ------------------------------------------------------------ transactions ---
 

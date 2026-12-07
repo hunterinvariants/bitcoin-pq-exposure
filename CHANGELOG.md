@@ -13,6 +13,7 @@ Spec 0.5.0 defines `BARE_OTHER_KEY`.
   `at_rest_by_type` with `BARE_OTHER_KEY`; it was `unknown` with
   `UNPARSED_SCRIPT`. Its keys expose the hashed scripts of the same keys in
   the scan set, it takes declarations, and its sweep has no size.
+  `tools/check_vectors.py` applies the same rule.
 
 ## 0.4.0
 
