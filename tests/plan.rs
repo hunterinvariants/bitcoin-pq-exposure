@@ -347,3 +347,42 @@ fn without_a_feerate_the_report_covers_exposure_only() {
     assert!(json["summary"].get("by_action").is_none());
     assert_eq!(json["key_groups"][0]["flags"], json!([]), "UNECONOMIC needs a feerate");
 }
+
+#[test]
+fn unknown_witness_outputs_do_not_change_existing_sweep_plans() {
+    let vectors = Vectors::load();
+    let known = vectors.get("tv04");
+    let baseline = scan_vectors(&["tv04"], "2");
+    let expected = only_group(&baseline);
+
+    assert_eq!(expected.plan.as_ref().unwrap().action, Action::Sweep);
+
+    let scripts = [
+        // BIP 360 example.
+        spk(vectors.get("tv18")),
+        // Golditree bip-p2staddr.md, valid address vector 4.
+        hex::decode("522056503ced35b98d06ed13831dfd265977969af1cb5ef75342f1f388c452750e91").unwrap(),
+    ];
+
+    for script in scripts {
+        let mut source = vectors.source();
+        load_chain(&mut source, known);
+
+        source.add_utxo(&script, Utxo { txid: "ab".repeat(32), vout: 0, value_sat: 100_000_000, height: 900_000 });
+
+        let request =
+            ScanRequest { scripts: vec![spk(known), script.clone()], plan: Some(planning("2")), ..Default::default() };
+
+        let report = scan(&request, &source).unwrap();
+        assert_eq!(report.key_groups.len(), 2);
+
+        let existing = report.key_groups.iter().find(|g| g.id == expected.id).unwrap();
+        assert_eq!(existing.plan, expected.plan);
+
+        let unknown = report.key_groups.iter().find(|g| g.scripts.contains(&hex::encode(&script))).unwrap();
+
+        assert_eq!(unknown.exposure.class, ExposureClass::Unknown);
+        assert!(unknown.options.is_empty());
+        assert_eq!(to_value(&unknown.plan).unwrap(), json!({"action": "review", "codes": ["REVIEW_UNKNOWN"]}));
+    }
+}
